@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>PECI Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=r114">
+<style>
+/* Desktop only: below 1024px the dashboard is covered by one screen that sends the admin to a laptop or computer */
+.desk-only{display:none;}
+@media (max-width:1023px){
+  .desk-only{display:flex;position:fixed;inset:0;width:100vw;box-sizing:border-box;z-index:10000;flex-direction:column;justify-content:center;gap:16px;padding:32px 28px;background:#F3F3F3;color:#1A1A1A;font-family:"Open Sans",system-ui,sans-serif;overflow:auto;}
+  body > *:not(.desk-only):not(script){display:none !important;}
+  html,body{min-width:0 !important;width:100% !important;overflow:hidden;}
+  .desk-only img{width:48px;height:auto;margin-bottom:8px;}
+  .desk-only h1{font-size:24px;line-height:30px;font-weight:600;max-width:420px;}
+  .desk-only p{font-size:15px;line-height:23px;color:#6B6B6B;max-width:420px;}
+  .desk-only .dk-url{font-size:13px;color:#1A1A1A;background:#fff;border:1px solid #E5E5E5;border-radius:6px;padding:10px 12px;word-break:break-all;max-width:420px;}
+  .desk-only a{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:6px;background:#007932;color:#fff;font-size:14px;font-weight:600;text-decoration:none;}
+}
+</style>
+</head>
+<body>
+<div class="desk-only" role="alertdialog" aria-labelledby="dk-t" aria-describedby="dk-d">
+  <img src="../assets/wwf-logo.svg" alt="WWF">
+  <h1 id="dk-t">Buka Admin PECI di laptop atau komputer</h1>
+  <p id="dk-d">Dashboard ini dibuat untuk layar lebar (minimal 1024 px) supaya tabel, form, dan peta bisa dikelola dengan aman. Buka alamat berikut dari perangkat desktop.</p>
+  <p class="dk-url" id="dk-url">peci/admin</p>
+  <a href="../index.html">Kembali ke website</a>
+</div>
+<script>document.getElementById('dk-url').textContent = location.origin + location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');</script>
+
+<!-- LOGIN (F-AUT-01, F-AUT-02, F-AUT-03) -->
+<main id="login" class="login" hidden>
+  <div class="login-col">
+    <img class="login-logo" src="../assets/wwf-logo.svg" alt="WWF" width="48" height="54">
+    <h1 class="login-title">PECI Admin</h1>
+    <p class="login-lead">Kelola website Peusangan Elephant Conservation Initiative.</p>
+
+    <div class="login-panel">
+      <div id="login-msg" class="login-msg" role="alert" hidden></div>
+      <button type="button" id="ms-btn" class="btn btn-ms">
+        <svg class="ms-logo" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
+        <span class="ms-label">Masuk dengan Microsoft</span>
+      </button>
+      <p class="login-note">Gunakan akun Microsoft WWF Indonesia. Microsoft akan meminta verifikasi tambahan (MFA), misalnya kode dari aplikasi Authenticator.</p>
+    </div>
+
+    <div class="demo-box">
+      <label for="demo-result"><span class="tag-demo">Demo</span> Hasil login yang disimulasikan</label>
+      <select id="demo-result">
+        <option value="super">Berhasil: Super Admin</option>
+        <option value="konten">Berhasil: Admin Konten</option>
+        <option value="data">Berhasil: Admin Data</option>
+        <option value="fail">Gagal login</option>
+        <option value="notlisted">Akun tidak terdaftar</option>
+      </select>
+    </div>
+  </div>
+</main>
+
+<!-- SHELL -->
+<div id="app" class="app" hidden>
+  <a class="skip" href="#main">Lewati ke konten</a>
+
+  <aside class="sidebar" aria-label="Menu admin">
+    <div class="brand">
+      <img src="../assets/wwf-logo.svg" alt="" width="28" height="32">
+      <span class="brand-name">PECI Admin</span>
+    </div>
+    <nav id="nav" class="nav" aria-label="Navigasi utama"></nav>
+    <div class="sidebar-foot">
+      <button type="button" id="collapse-btn" class="nav-link" data-tip="Lebarkan sidebar" aria-expanded="true">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7l-5 5 5 5M18 7l-5 5 5 5"/></svg>
+        <span class="nav-label">Ciutkan sidebar</span>
+      </button>
+      <button type="button" class="nav-link js-logout" data-tip="Keluar">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>
+        <span class="nav-label">Keluar</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <nav aria-label="Breadcrumb"><ol id="crumbs" class="crumbs"></ol></nav>
+      <div class="topbar-right">
+        <a class="btn btn-sm" href="../index.html" target="_blank" rel="noopener">
+          Lihat website
+          <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+          <span class="sr-only">(tab baru)</span>
+        </a>
+        <div class="acct">
+          <button type="button" id="acct-btn" class="acct-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="acct-menu">
+            <span class="avatar" aria-hidden="true">D</span>
+            <span class="acct-text"><span class="acct-name">Superadmin</span><span id="acct-role" class="acct-role"></span></span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="acct-menu" class="menu" role="menu" aria-label="Menu akun" hidden>
+            <div class="menu-head">
+              <span class="acct-name">Superadmin</span>
+              <span class="menu-meta">Nama dan email diambil dari akun Microsoft saat SSO aktif.</span>
+            </div>
+            <div class="menu-sep" role="separator"></div>
+            <div class="menu-label" id="role-label">Simulasi role <span class="tag-demo">Demo</span></div>
+            <div role="group" aria-labelledby="role-label" id="role-items"></div>
+            <div class="menu-sep" role="separator"></div>
+            <button type="button" class="menu-item js-logout" role="menuitem">Keluar</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="content" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/js/news-data.js"></script>
+<script src="live.js?v=1"></script>
+<script src="ui.js?v=r9ndf"></script>
+<script src="samples-more.js?v=6"></script>
+<script src="taxonomy.js"></script>
+<script src="ringkasan.js?v=r3"></script>
+<script src="berita.js?v=r7"></script>
+<script src="../assets/js/gallery-data.js"></script>
+<script src="gallery.js?v=r3"></script>
+<script src="../assets/js/docs-data.js"></script>
+<script src="knowledge.js?v=r3"></script>
+<script src="../assets/js/courses-data.js"></script>
+<script src="hero-editor.js?v=4nd"></script>
+<script src="elearning.js?v=r5"></script>
+<script src="dataset.js?v=r22nd"></script>
+<script src="angka.js?v=r13nd"></script>
+<script src="katalog.js?v=r8nd"></script>
+<script src="pakan.js?v=r2nd"></script>
+<script src="teknologi.js?v=r4nd"></script>
+<script src="layer.js?v=r9"></script>
+<script src="master.js?v=r2nd"></script>
+<script src="home.js?v=r25nd"></script>
+<script src="profil.js?v=r1nd"></script>
+<script src="faq.js?v=r3nd"></script>
+<script src="contact.js?v=r6nd"></script>
+<script src="topik.js?v=r10nd"></script>
+<script src="log.js?v=r2nd"></script>
+<script src="navigasi.js?v=r10"></script>
+<script src="role.js?v=r2nd"></script>
+<script src="pengguna.js?v=r3"></script>
+<script src="admin.js?v=r23"></script>
+</body>
+</html>

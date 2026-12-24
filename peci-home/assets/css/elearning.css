@@ -1,0 +1,24 @@
+/* E-Learning: a doorway to the WWF LMS (learning.wwf.id). The courses are not on this site,
+   so the page has one action (the hero button) and four plain recommendation cards with no buttons. */
+.el-body .t-wildlife{--bar:var(--bar-wildlife);}
+.el-body .t-habitat{--bar:var(--bar-habitat);}
+.el-body .t-community{--bar:var(--bar-community);}
+.el-body .t-livelihood{--bar:var(--bar-livelihood);}
+
+.el-hero .t-hero-text{justify-content:flex-end;}
+.el-hero .lead{max-width:520px;}
+.el-cta{display:flex;align-items:center;gap:16px;margin-top:8px;}
+.el-cta .btn{gap:10px;}
+.el-cta .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.el-hero .topic-bar{background:var(--accent-yellow);}
+
+.el-courses{padding:88px 0 112px;}
+.el-title{margin-bottom:32px;}
+.el-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;list-style:none;}
+.el-card{display:flex;flex-direction:column;background:#fff;border-radius:var(--radius-md);overflow:hidden;}
+.el-card img{width:100%;aspect-ratio:4/3;object-fit:cover;}
+.el-card-body{display:flex;flex-direction:column;gap:10px;padding:20px 22px 24px;flex:1;}
+.el-meta{display:flex;align-items:center;gap:8px;font-family:var(--font-wwf);font-size:16px;line-height:18px;text-transform:uppercase;}
+.el-meta .rule{width:3px;height:16px;border-radius:1px;background:var(--bar);}
+.el-card h3{font-size:18px;line-height:25px;font-weight:700;}
+.el-desc{font-size:14px;line-height:21px;color:var(--text-secondary);}

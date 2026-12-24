@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habitat: Perlindungan dan Pengelolaan Habitat | PECI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/WWF.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="assets/css/base.css?v=20261224e">
+<link rel="stylesheet" href="assets/css/topic.css?v=20261224a">
+<link rel="stylesheet" href="assets/css/mobile.css?v=14">
+</head>
+<body class="topic-page t-habitat">
+
+<!-- ================= HEADER ================= -->
+<header class="site-header" id="top">
+  <div class="left">
+    <a class="logo-box" href="index.html" aria-label="Beranda PECI"><img src="assets/wwf-logo.svg" alt="WWF" width="64" height="72"></a>
+    <nav class="main-nav" aria-label="Menu utama">
+      <div class="nav-item">
+        <button class="nav-link" aria-expanded="false" aria-haspopup="true">ABOUT <img src="assets/ic-chevron.svg" alt=""></button>
+        <div class="dropdown">
+          <a href="profil.html">PROFIL PROGRAM</a>
+          <a href="faq.html">FAQ</a>
+          <a href="contact.html">CONTACT US</a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <button class="nav-link active" aria-expanded="false" aria-haspopup="true">TOPIC <img src="assets/ic-chevron-white.svg" alt=""></button>
+        <div class="dropdown">
+          <a href="peta-interaktif.html">PETA INTERAKTIF</a>
+          <a href="wildlife.html">WILDLIFE</a>
+          <a href="habitat.html" class="active" aria-current="page">HABITAT</a>
+          <a href="community.html">COMMUNITY</a>
+          <a href="livelihood.html">LIVELIHOOD</a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <button class="nav-link" aria-expanded="false" aria-haspopup="true">KNOWLEDGE &amp; E-LEARNING <img src="assets/ic-chevron.svg" alt=""></button>
+        <div class="dropdown">
+          <a href="knowledge.html">KNOWLEDGE</a>
+          <a href="elearning.html">E-LEARNING</a>
+        </div>
+      </div>
+      <div class="nav-item"><a class="nav-link" href="berita.html">BERITA &amp; ARTIKEL</a></div>
+      <div class="nav-item"><a class="nav-link" href="galeri.html">GALERI</a></div>
+      <div class="nav-item"><a class="nav-link" href="volunteer.html">VOLUNTEER</a></div>
+    </nav>
+  </div>
+  <div class="right">
+    <div class="nav-item lang-item">
+        <button class="nav-link lang-switch" aria-expanded="false" aria-haspopup="true" aria-label="Pilih bahasa, sekarang Bahasa Indonesia"><span class="lang-code">IND</span> <img src="assets/ic-chevron-white.svg" alt=""></button>
+        <div class="dropdown lang-menu">
+          <a href="#" data-lang="id" lang="id" class="active" aria-current="true">BAHASA INDONESIA</a>
+          <a href="#" data-lang="en" lang="en">ENGLISH</a>
+        </div>
+      </div>
+    <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+    <a class="account-action" href="#">MASUK</a>
+    <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+<!-- ================= HERO ================= -->
+<section class="t-hero" aria-label="Habitat">
+  <img class="slide on" src="assets/hero-forest.jpg" alt="Hutan hujan berkabut di perbukitan" width="2000" height="1125" style="object-position:center 40%" fetchpriority="high">
+  <img class="slide" src="assets/gajah/bukit.webp" alt="Gajah di padang rumput dengan perbukitan berhutan di belakangnya" width="2000" height="1500" style="object-position:center 55%" loading="lazy">
+  <img class="slide" src="assets/gajah/lumpur.webp" alt="Gajah berjalan di jalan tanah di tepi kebun sawit" width="2000" height="1500" style="object-position:center 50%" loading="lazy">
+  <div class="scrim"></div>
+  <div class="wrap">
+    <div class="t-hero-text">
+      <div class="meta"><span class="rule"></span><span>TOPIK 02</span></div>
+      <h1>Habitat</h1>
+      <p class="sub">Perlindungan dan Pengelolaan Habitat</p>
+      <p class="lead">Upaya menjaga, memulihkan, dan mengelola bentang alam agar tetap mampu mendukung keberlangsungan hidup satwa liar sekaligus memberikan ruang yang aman bagi masyarakat.</p>
+      <div class="slide-ctrl" aria-label="Kontrol foto">
+        <button class="dash" aria-current="true" aria-label="Foto 1 dari 3"><span><i></i></span></button>
+        <button class="dash" aria-current="false" aria-label="Foto 2 dari 3"><span><i></i></span></button>
+        <button class="dash" aria-current="false" aria-label="Foto 3 dari 3"><span><i></i></span></button>
+        <button class="pause" aria-label="Jeda pergantian foto" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1"/><rect x="8.5" y="1" width="3.5" height="12" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" style="display:none"><path d="M3 1.5v11a.6.6 0 0 0 .9.5l9-5.5a.6.6 0 0 0 0-1l-9-5.5a.6.6 0 0 0-.9.5z"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="topic-index" aria-label="Topik lain">
+      <a href="wildlife.html" data-topic="wildlife">Wildlife</a>
+      <a href="habitat.html" data-topic="habitat" class="active" aria-current="page"><span class="topic-mk" aria-hidden="true"></span>Habitat</a>
+      <a href="community.html" data-topic="community">Community</a>
+      <a href="livelihood.html" data-topic="livelihood">Livelihood</a>
+    </nav>
+  </div>
+  <span class="topic-bar" aria-hidden="true"></span>
+</section>
+
+<!-- ================= TABS ================= -->
+<div class="t-tabs">
+  <div class="wrap">
+    <div role="tablist" aria-label="Bagian topik Habitat">
+      <a class="t-tab" role="tab" id="tab-overview" href="#overview" aria-controls="overview" aria-selected="true">Overview</a>
+      <a class="t-tab" role="tab" id="tab-pengelolaan" href="#pengelolaan" aria-controls="pengelolaan" aria-selected="false" tabindex="-1">Pengelolaan Habitat</a>
+    </div>
+    <p class="updated">Data diperbarui: 2025</p>
+  </div>
+</div>
+
+<!-- ================= OVERVIEW ================= -->
+<div class="t-panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+  <div class="wrap">
+    <!-- DR-005: pintu umum ke Berita & Artikel topik ini. Di luar section data, di kiri; section data pertama di kanan.
+         CMS: foto (bukan foto hero), judul, kalimat pendek. Tautan selalu ke Berita & Artikel dengan filter topik. -->
+    <div class="t-lead">
+    <a class="t-stories" href="berita.html#topik=habitat">
+      <img src="assets/habitat/koridor.webp" alt="" loading="lazy" width="800" height="1000">
+      <span class="t-stories-body">
+        <span class="t-stories-label"><span class="rule"></span>Berita &amp; artikel</span>
+        <span class="t-stories-title">Kabar dari lapangan</span>
+        <span class="t-stories-text">Restorasi lahan, koridor satwa, dan kerja warga memulihkan rumah gajah di Peusangan.</span>
+        <span class="btn btn-primary t-stories-btn">LIHAT CERITA</span>
+      </span>
+    </a>
+    <section class="t-section" aria-labelledby="h-umum">
+      <div class="section-head">
+        <h2 class="section-title" id="h-umum">Seberapa luas rumah gajah Peusangan?</h2>
+      </div>
+      <div class="fact-grid" data-facts="area"></div>
+    </section>
+    </div>
+
+    <section class="t-section" aria-labelledby="h-gambaran">
+      <div class="section-head">
+        <h2 class="section-title" id="h-gambaran">Bagaimana hutan berubah?</h2>
+      </div>
+      <div class="fact-grid" data-facts="cover"></div>
+    </section>
+
+    <aside class="t-next" aria-label="Dukung perlindungan habitat">
+      <div>
+        <h2 class="t-next-title">Hutan ini rumah mereka</h2>
+        <p>Donasi Anda membantu menjaga dan memulihkan habitat gajah di lanskap Peusangan.</p>
+      </div>
+      <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG HABITAT GAJAH<span class="visually-hidden"> (membuka tab baru)</span></a>
+    </aside>
+  </div>
+</div>
+
+<!-- ================= PENGELOLAAN ================= -->
+<div class="t-panel" id="pengelolaan" role="tabpanel" aria-labelledby="tab-pengelolaan" hidden>
+  <div class="wrap">
+    <section class="t-section" aria-labelledby="h-inti">
+      <div class="section-head">
+        <h2 class="section-title" id="h-inti">Bagaimana habitat inti dijaga?</h2>
+      </div>
+      <div class="fact-grid" data-facts="core"></div>
+    </section>
+
+    <section class="t-section" aria-labelledby="h-pakan">
+      <div class="section-head">
+        <h2 class="section-title" id="h-pakan">Apa yang dimakan gajah?</h2>
+      </div>
+      <div class="fact-grid" data-facts="forage"></div>
+    </section>
+
+    <aside class="t-next" aria-label="Dukung perlindungan habitat">
+      <div>
+        <h2 class="t-next-title">Bantu jaga ruang hidup mereka</h2>
+        <p>Donasi Anda membantu menjaga dan memulihkan habitat gajah di lanskap Peusangan.</p>
+      </div>
+      <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG HABITAT GAJAH<span class="visually-hidden"> (membuka tab baru)</span></a>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer id="kontak">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-left">
+        <div class="footer-info">
+          <div class="logo-box"><img src="assets/wwf-logo.svg" alt="WWF" width="64" height="72"></div>
+          <div>
+            <h5>ALAMAT</h5>
+            <p>Jl. Kuala Raja, Dusun Arun, Desa Ujong Blang,<br>Kec. Kuala, Kab. Bireuen, Aceh</p>
+          </div>
+          <div>
+            <h5>KONTAK</h5>
+            <p><a href="mailto:peusanganinitiative@wwf.id">peusanganinitiative@wwf.id</a></p>
+          </div>
+        </div>
+        <nav class="footer-nav" aria-label="Menu footer">
+          <a href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+          <a href="volunteer.html">VOLUNTEER</a>
+          <a href="contact.html">HUBUNGI KAMI</a>
+          <a href="faq.html">FAQ</a>
+        </nav>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/WWFIndonesia" target="_blank" rel="noopener" aria-label="Facebook"><img src="assets/ic-facebook.svg" alt=""></a>
+          <a href="https://www.instagram.com/wwf_id/" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/ic-instagram.svg" alt=""></a>
+          <a href="https://www.youtube.com/@WWFIndonesia" target="_blank" rel="noopener" aria-label="YouTube"><img src="assets/ic-youtube.svg" alt=""></a>
+          <a href="https://www.linkedin.com/company/wwf-indonesia/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/ic-linkedin.svg" alt=""></a>
+        </div>
+      </div>
+      <div class="footer-partners">
+        <h5>DIDUKUNG OLEH</h5>
+        <div class="logos">
+          <img src="assets/footer/partner1.svg" alt="Pemerintah Aceh" style="height:37.6px">
+          <img src="assets/footer/partner2.svg" alt="Mitra" style="height:37.6px">
+          <img src="assets/footer/partner3-hsbc.svg" alt="HSBC" style="height:30px">
+          <img src="assets/footer/partner4.svg" alt="UK International Development" style="height:29.6px">
+          <img src="assets/footer/partner5.svg" alt="Mitra" style="height:37.6px">
+        </div>
+      </div>
+    </div>
+    <div class="brand-wordmark" aria-hidden="true">PEUSANGAN ELEPHANT<br>CONSERVATION INITIATIVE</div>
+    <div class="footer-legal">
+      <p class="copy">© 2026 WWF Indonesia. Hak cipta dilindungi.</p>
+      <div class="right">
+        <a href="#">Kebijakan Privasi</a>
+        <a href="#">Syarat Penggunaan</a>
+        <a class="back-to-top" href="#top" aria-label="Kembali ke atas"><img src="assets/ic-backtotop.svg" alt="" width="48" height="48"></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/i18n.js?v=18"></script>
+<script src="admin/samples-more.js?v=6"></script>
+<script src="assets/js/cms.js?v=11"></script>
+<script src="assets/js/site.js?v=20261223zzy"></script>
+<script src="assets/js/role.js?v=20261223zzw"></script>
+<script src="assets/js/auth.js?v=20261224b"></script>
+<script src="assets/js/cookies.js?v=20261223zzw"></script>
+<script src="assets/js/facts.js?v=20261223zzwe"></script>
+<script src="assets/js/topic.js?v=20261223zzw"></script>
+<script src="assets/js/habitat.js?v=20261223zzw"></script>
+</body>
+</html>

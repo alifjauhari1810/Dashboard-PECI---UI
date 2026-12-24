@@ -1,0 +1,42 @@
+/* FAQ. Plain page, big type, thin rules (after wwf.fr/faq). Title sticks on the left, questions on the right.
+   Interaction: the answer slides open (grid rows 0fr -> 1fr), the + turns into a - on yellow,
+   and while one answer is open the other questions step back (dimmed) so the eye stays on it. */
+.fq{padding:72px 0 128px;}
+.fq-wrap{display:grid;grid-template-columns:4fr 8fr;gap:64px;align-items:start;}
+.fq-head{position:sticky;top:calc(var(--header-h) + 40px);display:flex;flex-direction:column;gap:14px;}
+.fq-head h1{font-family:var(--font-wwf);font-weight:400;font-size:56px;line-height:.9;text-transform:uppercase;}
+.fq-lead{font-size:18px;line-height:28px;color:var(--text-secondary);}
+.fq-ask{margin-top:24px;padding-top:20px;border-top:1px solid var(--border);font-size:15px;line-height:24px;color:var(--text-secondary);}
+.fq-ask a{font-weight:600;color:#000;text-decoration:underline;text-underline-offset:3px;}
+
+.fq-list{list-style:none;border-bottom:1.5px solid #000;}
+.fq-item{border-top:1.5px solid #000;}
+.fq-q button{width:100%;display:flex;align-items:center;gap:24px;padding:32px 0;text-align:left;color:#000;}
+.fq-n{flex:0 0 36px;font-family:var(--font-wwf);font-size:18px;line-height:1;color:var(--text-secondary);transition:color .3s;}
+.fq-t{flex:1;font-family:var(--font-wwf);font-weight:400;font-size:36px;line-height:38px;text-transform:uppercase;
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .35s;}
+.fq-icon{position:relative;flex:0 0 64px;height:64px;border-radius:var(--radius-md);background:#ECE9E1;transition:background .3s,transform .45s cubic-bezier(.2,.7,.2,1);}
+.fq-icon i{position:absolute;left:50%;top:50%;width:22px;height:2px;margin:-1px 0 0 -11px;background:#000;border-radius:1px;transition:transform .45s cubic-bezier(.2,.7,.2,1);}
+.fq-icon i + i{transform:rotate(90deg);}
+
+/* hover: the question leans in, the number wakes up */
+.fq-q button:hover .fq-t{transform:translateX(10px);}
+.fq-q button:hover .fq-n{color:#000;}
+.fq-q button:hover .fq-icon{background:#E0DCD0;}
+.fq-q button:focus-visible{outline:2px solid #000;outline-offset:4px;}
+
+/* open */
+.fq-item.open .fq-icon{background:var(--accent-yellow);transform:rotate(180deg);}
+.fq-item.open .fq-icon i + i{transform:rotate(0deg);}
+.fq-item.open .fq-n{color:#000;}
+.fq-list.has-open .fq-item:not(.open) .fq-t{opacity:.35;}
+.fq-list.has-open .fq-item:not(.open) .fq-q button:hover .fq-t{opacity:1;}
+
+.fq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.7,.2,1);}
+.fq-item.open .fq-a{grid-template-rows:1fr;}
+.fq-a-in{overflow:hidden;padding-left:60px;padding-right:88px;}
+.fq-a-in p{padding-bottom:36px;max-width:640px;font-size:18px;line-height:29px;color:#333;
+  opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .4s cubic-bezier(.2,.7,.2,1);}
+.fq-item.open .fq-a-in p{opacity:1;transform:none;transition-delay:.12s;}
+.fq-a-in a{font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px;}
+.fq-a-in a:hover{color:#000;}

@@ -1,0 +1,100 @@
+/* PECI Berita & Artikel (list page).
+   Built from the same parts as the elephant catalog: sticky tabs, outline chips, search field, 4:3 photo tiles.
+   The card meta (topic rule + topic name) is the one from the homepage highlight, so a story looks the same
+   wherever it appears. Topic color shows only on the rule, the topic name and a pressed topic chip. */
+.news-page{--topic:#000;}
+.news-page .t-wildlife{--topic:var(--wildlife);--bar:var(--bar-wildlife);}
+.news-page .t-habitat{--topic:var(--habitat);--bar:var(--bar-habitat);}
+.news-page .t-community{--topic:var(--community);--bar:var(--bar-community);}
+.news-page .t-livelihood{--topic:var(--livelihood);--bar:var(--bar-livelihood);}
+
+/* ---------- Hero: the topic page hero with a yellow bar ---------- */
+.news-page{--topic-bar:var(--accent-yellow);}
+
+/* Three filter layers, three weights: jenis = big tabs, topik = outline chips, label = quiet pills */
+.news-page .t-tab{height:84px;padding:0 28px;font-size:30px;line-height:32px;}
+.news-page .t-tab:first-child{padding-left:0;}
+.news-page .t-tab[aria-selected="true"]::after{left:28px;right:28px;}
+.news-page .t-tab:first-child[aria-selected="true"]::after{left:0;}
+.n-tab-n{margin-left:8px;align-self:flex-start;margin-top:22px;font-family:var(--font-body);font-size:14px;line-height:18px;font-weight:600;color:var(--text-secondary);}
+.news-page .t-tab[aria-selected="true"]::after{background:var(--accent-yellow);}
+
+/* ---------- Filter bar ---------- */
+.n-body{padding:8px 0 112px;}
+.n-bar{position:sticky;top:calc(var(--header-h) + 85px);z-index:5;background:var(--bg-page);padding:16px 0 14px;border-bottom:1px solid var(--border);}
+.n-bar-row{display:flex;align-items:center;gap:12px 16px;}
+.n-bar .field-search{flex:0 0 280px;}
+.n-bar .chip{gap:9px;}
+.n-bar .chip .n{font-family:var(--font-body);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary);}
+.n-bar .chip[aria-pressed="true"] .n{color:rgba(255,255,255,.75);}
+/* topic chip: the topic's rule from the card meta; pressed = filled with the topic color */
+.chip .rule{width:3px;height:16px;border-radius:1px;background:var(--bar);}
+.chip.t-wildlife[aria-pressed="true"],.chip.t-habitat[aria-pressed="true"],
+.chip.t-community[aria-pressed="true"],.chip.t-livelihood[aria-pressed="true"]{background:var(--topic);border-color:var(--topic);}
+.chip[aria-pressed="true"] .rule{background:#fff;}
+.chip:disabled{opacity:.35;cursor:default;}
+.chip:disabled:hover{background:transparent;}
+
+.n-year{position:relative;margin-left:auto;}
+.n-year select{appearance:none;-webkit-appearance:none;height:44px;min-width:150px;padding:0 40px 0 14px;border:1.5px solid #000;border-radius:var(--radius-md);
+  background:#fff;font-family:var(--font-wwf);font-size:18px;line-height:20px;text-transform:uppercase;color:#000;cursor:pointer;}
+.n-year svg{position:absolute;right:14px;top:50%;width:14px;height:14px;margin-top:-7px;fill:none;stroke:#000;stroke-width:1.8;pointer-events:none;}
+
+/* second row: that topic's own labels */
+.n-labels{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);}
+.n-labels[hidden]{display:none;}
+.n-labels-title{display:flex;align-items:center;gap:8px;font-size:13px;line-height:20px;color:var(--text-secondary);white-space:nowrap;}
+/* labels sit under the topic: smaller, grey, thin border; picked = tinted in the topic color, not filled */
+.n-labels .chip{height:32px;padding:0 12px;gap:6px;border:1px solid var(--border);border-radius:16px;background:transparent;
+  font-family:var(--font-body);font-size:13px;line-height:18px;font-weight:600;text-transform:none;color:var(--text-secondary);}
+.n-labels .chip:hover{background:transparent;border-color:#000;color:#000;}
+.n-labels .chip .n{font-weight:400;}
+.n-labels .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--topic) 10%,transparent);border-color:var(--topic);color:var(--topic);}
+.n-labels .chip[aria-pressed="true"] .n{color:var(--topic);}
+
+.n-meta{display:flex;align-items:center;gap:16px;padding:24px 0 20px;}
+.n-count{font-size:15px;line-height:20px;font-weight:600;}
+.n-clear{font-size:14px;line-height:20px;font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px;}
+.n-clear:hover{color:#000;}
+.n-clear[hidden]{display:none;}
+
+/* ---------- Shared card meta (same as homepage highlight) ---------- */
+.n-meta-line{display:flex;align-items:center;gap:10px;min-height:20px;}
+.n-meta-line .rule{width:3px;height:20px;background:var(--topic);flex:none;}
+.n-meta-line .topic{font-family:var(--font-wwf);font-size:16px;line-height:19px;text-transform:uppercase;color:var(--topic);}
+.n-meta-line .label{font-family:var(--font-wwf);font-size:16px;line-height:19px;text-transform:uppercase;color:var(--text-secondary);}
+.n-meta-line .label::before{content:"/";margin-right:10px;color:var(--border);}
+.n-foot{display:flex;align-items:center;gap:8px;font-size:13px;line-height:18px;color:var(--text-secondary);}
+.n-foot .kind{font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#000;}
+.n-foot .kind::after{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--text-secondary);margin-left:8px;vertical-align:middle;}
+
+/* ---------- Grid ---------- */
+.n-grid{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:48px 24px;}
+.n-card{display:flex;flex-direction:column;gap:12px;height:100%;}
+.n-card .photo{display:block;aspect-ratio:4/3;border-radius:var(--radius-md);overflow:hidden;background:var(--chart-track);margin-bottom:4px;}
+.n-card .photo img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.n-card:hover .photo img{transform:scale(1.04);}
+.n-card h3{font-family:var(--font-wwf);font-weight:400;font-size:24px;line-height:26px;text-transform:uppercase;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.n-card p{font-size:15px;line-height:23px;color:var(--text-secondary);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.n-card .n-foot{margin-top:auto;padding-top:4px;}
+.n-grid .c-empty{grid-column:1/-1;align-items:flex-start;}
+.n-grid .c-empty .btn{margin-top:10px;}
+.n-card mark{background:rgba(245,210,0,.45);color:inherit;padding:0 1px;}
+
+.n-more{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:64px;}
+.n-more[hidden]{display:none;}
+.n-more-text{font-size:14px;line-height:20px;color:var(--text-secondary);}
+.n-more .btn{min-width:240px;}
+
+.news-page :focus-visible{outline:2px solid #000;outline-offset:2px;}
+.news-page .site-header :focus-visible{outline-color:var(--accent-yellow);}
+
+@media (max-width:1320px){
+  .n-bar-row{flex-wrap:wrap;}
+  .n-year{margin-left:0;}
+}
+@media (max-width:1100px){
+  .n-grid{grid-template-columns:repeat(2,1fr);}
+}

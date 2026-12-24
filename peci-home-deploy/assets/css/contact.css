@@ -1,0 +1,78 @@
+/* Hubungi kami. Plain like FAQ: info sticks on the left, the form sits on the right in a white card. */
+.ct{padding:72px 0 128px;}
+.ct-wrap{display:grid;grid-template-columns:5fr 7fr;gap:80px;align-items:start;}
+.ct-info{position:sticky;top:calc(var(--header-h) + 40px);display:flex;flex-direction:column;gap:28px;}
+.ct-info h1{font-family:var(--font-wwf);font-weight:400;font-size:56px;line-height:.9;text-transform:uppercase;}
+.ct-lead{margin-top:-12px;font-size:18px;line-height:28px;color:var(--text-secondary);}
+.ct-list{display:flex;flex-direction:column;border-top:1.5px solid #000;}
+.ct-list > div{padding:18px 0;border-bottom:1px solid var(--border);}
+.ct-list dt{font-family:var(--font-wwf);font-size:18px;line-height:20px;text-transform:uppercase;color:var(--text-secondary);}
+.ct-list dd{margin-top:6px;font-size:16px;line-height:25px;}
+.ct-list dd a{font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.ct-list dd a:hover{color:var(--link);}
+.ct-links{display:flex;flex-direction:column;gap:8px;}
+.ct-links a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-radius:var(--radius-md);background:#fff;transition:background .2s;}
+.ct-links a:hover{background:#ECE9E1;}
+.ct-links span{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:20px;color:var(--text-secondary);}
+.ct-links b{font-size:15px;color:#000;}
+.ct-links svg{flex:none;width:16px;height:16px;fill:none;stroke:#000;stroke-width:1.8;transition:transform .2s;}
+.ct-links a:hover svg{transform:translateX(4px);}
+
+.ct-formbox{padding:40px 44px 36px;border-radius:var(--radius-md);background:#fff;display:flex;flex-direction:column;gap:24px;}
+.ct-formbox h2{font-family:var(--font-wwf);font-weight:400;font-size:36px;line-height:36px;text-transform:uppercase;}
+.ct-form{display:flex;flex-direction:column;gap:20px;}
+.ct-form[hidden],.ct-done[hidden]{display:none;}   /* display:flex would beat [hidden] */
+.ct-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.ct-field{display:flex;flex-direction:column;gap:6px;border:none;min-width:0;}
+.ct-field label,.ct-field legend{font-size:14px;font-weight:600;}
+.ct-field label span{font-weight:400;color:var(--text-secondary);}
+.ct-field legend{margin-bottom:8px;}
+.ct-field input:not([type=radio]),.ct-field textarea,.ct-field select{width:100%;border:1.5px solid #000;border-radius:var(--radius-md);background:#fff;padding:12px 14px;font:inherit;font-size:16px;color:#000;}
+.ct-field input:not([type=radio]){height:48px;padding-top:0;padding-bottom:0;}
+.ct-field textarea{resize:vertical;min-height:150px;line-height:24px;}
+.ct-field [aria-invalid="true"]{border-color:#B3261E !important;}
+.ct-field input:focus-visible,.ct-field textarea:focus-visible{outline:2px solid #000;outline-offset:1px;}
+.ct-err{font-size:13px;line-height:18px;color:#B3261E;}
+.ct-err:empty{display:none;}
+.ct-under{display:flex;justify-content:space-between;gap:12px;}
+.ct-count{margin-left:auto;font-size:13px;line-height:18px;color:var(--text-secondary);font-variant-numeric:tabular-nums;}
+/* topic: one pick, shown as chips (radio buttons underneath) */
+.ct-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.ct-chips label{position:relative;cursor:pointer;}
+.ct-chips input{position:absolute;opacity:0;width:1px;height:1px;}
+.ct-chips span{display:inline-flex;align-items:center;height:38px;padding:0 14px;border:1.5px solid var(--border);border-radius:19px;font-size:14px;white-space:nowrap;font-weight:600;color:var(--text-secondary);transition:border-color .2s,background .2s,color .2s;}
+.ct-chips label:hover span{border-color:#000;color:#000;}
+.ct-chips input:checked + span{background:#000;border-color:#000;color:#fff;}
+.ct-chips input:focus-visible + span{outline:2px solid #000;outline-offset:2px;}
+.ct-note{font-size:13px;line-height:19px;color:var(--text-secondary);}
+.ct-note a{font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px;}
+.ct-send{align-self:flex-start;height:48px;min-width:200px;}
+.ct-done{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:8px 0;}
+.ct-done:focus{outline:none;}
+.ct-done svg{width:48px;height:48px;fill:#E7F2EA;stroke:#00793F;stroke-width:1.6;}
+.ct-done h3{font-family:var(--font-wwf);font-weight:400;font-size:28px;line-height:30px;text-transform:uppercase;}
+.ct-done p{font-size:16px;line-height:25px;color:var(--text-secondary);}
+.ct-done p b{color:#000;}
+.ct-done .btn{margin-top:8px;}
+.ct-formbox .cat-sample{margin:0;}
+.ct-formbox:has(.ct-done:not([hidden])) > h2{display:none;}   /* the success message has its own title */
+.ct-topics[aria-invalid="true"] .ct-chips span{border-color:#B3261E;}
+.ct-topics .ct-err{margin-top:6px;}
+/* checkbox chips (Volunteer): a tick shows on the picked ones, so it reads as "several allowed" */
+.ct-chips input[type=checkbox]:checked + span::before{content:"";width:9px;height:5px;margin:-3px 8px 0 0;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg);}
+.ct-hint{margin-top:-4px;font-size:13px;line-height:18px;color:var(--text-secondary);}
+/* numbered steps on the left (Volunteer) */
+.ct-steps{counter-reset:s;display:flex;flex-direction:column;border-top:1.5px solid #000;}
+.ct-steps li{counter-increment:s;display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);font-size:15px;line-height:23px;color:var(--text-secondary);}
+.ct-steps li::before{content:counter(s,decimal-leading-zero);flex:0 0 28px;font-family:var(--font-wwf);font-size:18px;line-height:23px;color:#000;}
+.ct-steps b{display:block;color:#000;font-size:16px;}
+
+/* kabupaten select matches the inputs */
+.ct-field select{height:48px;padding:0 40px 0 14px;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center/12px;}
+.ct-field select:focus-visible{outline:2px solid #000;outline-offset:1px;}
+.ct-field select[aria-invalid="true"]{border-color:#C8102E;}
+/* honeypot: off screen for people, still in the form for bots */
+.ct-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+/* send failure / rate limit */
+.ct-fail{padding:12px 14px;border-radius:var(--radius-md);background:#FDECEC;color:#8A1C1C;font-size:14px;line-height:20px;}
+.ct-send:disabled{opacity:.6;cursor:progress;}

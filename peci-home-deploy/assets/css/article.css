@@ -1,0 +1,68 @@
+/* PECI detail page (baca.html). Loads after news.css and reuses its card meta, chips and related cards.
+   Reading column 720px, centered; copy-link button on its left, sticky under the header. */
+.article-page{background:var(--bg-surface);}
+
+/* ---------- Head ---------- */
+.a-head{padding:40px 0 36px;}
+.a-crumbs ol{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--text-secondary);}
+.a-crumbs li + li::before{content:"/";margin-right:8px;color:var(--border);}
+.a-crumbs a{text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px;}
+.a-crumbs a:hover{color:#000;text-decoration-color:#000;}
+.a-crumbs li:last-child a{color:#000;}
+.a-head .n-meta-line{margin-top:40px;}
+.a-title{margin-top:16px;max-width:980px;font-family:var(--font-wwf);font-weight:400;font-size:56px;line-height:.98;text-transform:uppercase;}
+.a-dateline{margin-top:24px;display:flex;align-items:center;gap:8px;font-size:15px;line-height:20px;color:var(--text-secondary);}
+.a-dateline .kind{font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#000;}
+.a-dateline .kind::after{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--text-secondary);margin-left:8px;vertical-align:middle;}
+
+/* ---------- Cover + captions ---------- */
+.a-cover img{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:center 45%;border-radius:var(--radius-md);}
+.a-cover figcaption,.a-figure figcaption{margin-top:10px;font-size:13px;line-height:19px;color:var(--text-secondary);}
+.a-cover figcaption span,.a-figure figcaption span{color:#8A877C;}
+
+/* ---------- Layout ---------- */
+.a-layout{display:grid;grid-template-columns:minmax(0,1fr) 720px minmax(0,1fr);gap:48px;align-items:start;margin-top:56px;}
+.a-share{position:sticky;top:calc(var(--header-h) + 32px);}
+.a-share{justify-self:end;display:flex;flex-direction:column;align-items:center;gap:10px;width:56px;}
+.a-share-title{font-family:var(--font-wwf);font-size:15px;line-height:18px;text-transform:uppercase;color:var(--text-secondary);}
+.a-share-btn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1.5px solid #000;border-radius:var(--radius-md);transition:background-color .2s,color .2s;}
+.a-share-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.a-share-btn:hover{background:#000;color:#fff;}
+.a-share-done{min-height:36px;font-size:12px;line-height:16px;text-align:center;color:var(--link);font-weight:600;}
+
+
+/* ---------- Reading column ---------- */
+.a-body > * + *,.a-full > * + *{margin-top:22px;}
+.a-lead{font-size:20px;line-height:31px;color:#000;}
+.a-body p{font-size:18px;line-height:31px;}
+.a-body .a-lead{font-size:20px;line-height:31px;}
+.a-body h2{margin-top:48px;font-family:var(--font-wwf);font-weight:400;font-size:30px;line-height:34px;text-transform:uppercase;}
+.a-body h2 + p{margin-top:16px;}
+.a-figure{margin:40px 0;}
+.a-figure img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-md);}
+/* testimoni: the topic rule from the card meta, drawn tall */
+.a-quote{margin:40px 0;padding:4px 0 4px 28px;border-left:4px solid var(--topic);}
+.a-body .a-quote p{font-family:var(--font-wwf);font-size:30px;line-height:35px;text-transform:uppercase;}
+.a-body .a-quote .a-quote-by{margin-top:14px;font-family:var(--font-body);font-size:15px;line-height:22px;font-weight:600;text-transform:none;}
+.a-quote-by span{font-weight:400;color:var(--text-secondary);}
+.a-body .a-pending{padding:20px 24px;border:1px dashed var(--border);border-radius:var(--radius-md);background:#FBFAF6;font-size:16px;line-height:24px;color:var(--text-secondary);}
+.a-body .a-sample{margin-top:40px;font-size:13px;line-height:18px;color:var(--text-secondary);}
+.a-tags{margin-top:24px;padding-top:24px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.a-tags-title{margin-right:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--text-secondary);}
+.a-tags .chip{height:36px;font-size:16px;padding:0 12px;}
+.a-tags .chip:hover{background:#000;color:#fff;}
+.a-tags .chip:hover .rule{background:#fff;}
+
+/* ---------- After the story ---------- */
+.a-donate{margin:96px 0 112px;}   /* space below too, so the black card never sits on the black footer */
+.a-related{padding:96px 0 112px;}
+.a-related-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:40px;}
+
+@media (max-width:1320px){
+  .a-layout{grid-template-columns:72px minmax(0,720px) minmax(0,1fr);gap:32px;}
+}
+@media (max-width:1100px){
+  .a-title{font-size:56px;}
+  .a-layout{grid-template-columns:1fr;}
+  .a-share{position:static;flex-direction:row;justify-self:start;width:auto;}
+}

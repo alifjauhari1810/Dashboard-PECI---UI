@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PECI — Peusangan Elephant Conservation Initiative</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/WWF.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="assets/css/base.css?v=20261224e">
+<style>
+  .hero-cta .btn{min-width:169px;}
+
+  /* ================= 01 HERO: four topics, one at a time ================= */
+  /* fills the screen under the header on any device; min-height keeps the copy from crowding on short windows */
+  .hero{position:relative;height:calc(100svh - var(--header-h));min-height:560px;background:#000;color:#fff;overflow:hidden;}
+  .hero-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s;}
+  .hero-slide.on{opacity:1;visibility:visible;transition:opacity .9s ease;}
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;}
+  .hero-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.25) 50%,rgba(0,0,0,0) 100%),linear-gradient(0deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 40%);}
+  .hero-inner{position:relative;z-index:2;max-width:1440px;height:100%;margin:0 auto;padding:0 144px 88px;display:flex;align-items:flex-end;}
+  .hero-content{width:640px;display:flex;flex-direction:column;gap:24px;}
+  .hero-content .hero-title{font-family:var(--font-wwf);font-weight:400;font-size:64px;line-height:65px;text-transform:uppercase;max-width:620px;}
+  .hero-content .lead{font-size:18px;line-height:27px;max-width:520px;}
+  .hero-cta{display:flex;gap:19px;flex-wrap:wrap;}
+  /* slow push-in on the visible photo only: gives the still photo life while it is on screen */
+  .hero-slide.on .hero-bg{animation:hero-zoom 8s ease-out both;}
+  @keyframes hero-zoom{from{transform:scale(1.06);}to{transform:scale(1);}}
+
+  /* progress: plain segments, one per slide; the running one fills in white. The carousel is a campaign
+     space, not a topic index, so it carries no topic names or colors. */
+  /* bottom right, level with the buttons on the left */
+  .hero-progress{position:absolute;z-index:3;left:0;right:0;bottom:88px;pointer-events:none;}
+  .hero-progress .row{max-width:1440px;margin:0 auto;padding:0 144px;display:flex;align-items:center;justify-content:flex-end;gap:8px;}
+  .hero-progress .row > *{pointer-events:auto;}
+  .hero-step{width:64px;height:44px;display:flex;align-items:center;cursor:pointer;}
+  .hero-step .track{position:relative;display:block;width:100%;height:3px;background:rgba(255,255,255,.35);overflow:hidden;transition:background-color .2s;}
+  .hero-step:hover .track{background:rgba(255,255,255,.6);}
+  .hero-step .fill{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:#fff;}
+  .hero-step[aria-current="true"] .fill{animation:hero-fill var(--dur,7s) linear both;}
+  .hero.paused .hero-step[aria-current="true"] .fill{animation-play-state:paused;}
+  @keyframes hero-fill{to{transform:scaleX(1);}}
+  .hero-step:focus-visible{outline:2px solid var(--accent-yellow);outline-offset:2px;}
+  .hero-pause{flex:none;width:44px;height:44px;margin-left:8px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.3);border-radius:var(--radius-md);cursor:pointer;}
+  .hero-pause:hover{background:rgba(255,255,255,.12);}
+  .hero-pause svg{width:14px;height:14px;fill:#fff;}
+  @media (prefers-reduced-motion:reduce){
+    .hero-slide.on .hero-bg{animation:none;}
+    .hero-step[aria-current="true"] .fill{animation:none;transform:scaleX(1);}
+  }
+
+  /* ================= 02 HIGHLIGHT ================= */
+  .highlight{background:#fff;padding:var(--space-section) 80px;}
+  .highlight-inner{max-width:1150px;margin:0 auto;display:flex;flex-direction:column;gap:var(--space-heading-content);}
+  .highlight-body{display:flex;gap:48px;align-items:flex-start;}
+  .featured{position:relative;flex:0 0 596px;display:flex;flex-direction:column;gap:14px;}
+  .featured-media{position:relative;height:320px;border-radius:var(--radius-md);overflow:hidden;}
+  .featured-media img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+  .featured:hover .featured-media img{transform:scale(1.03);}
+  .photo-credit{position:absolute;right:12px;bottom:12px;padding:4px 8px;border-radius:var(--radius-sm);
+    background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:11px;line-height:14px;}
+  .meta{display:flex;align-items:center;gap:10px;}
+  .meta .rule{width:3px;height:20px;}
+  .meta .topic{font-family:var(--font-wwf);font-size:16px;line-height:19px;text-transform:uppercase;}
+  .meta time{font-size:14px;line-height:20px;color:var(--text-secondary);}
+  .t-wildlife{--topic:var(--wildlife);} .t-habitat{--topic:var(--habitat);}
+  .t-community{--topic:var(--community);} .t-livelihood{--topic:var(--livelihood);}
+  .meta .rule{background:var(--topic);} .meta .topic{color:var(--topic);}
+  .featured h3{font-family:var(--font-wwf);font-weight:400;font-size:36px;line-height:38px;text-transform:uppercase;}
+  .featured .excerpt{font-size:16px;line-height:26px;color:var(--text-secondary);
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .featured a:hover h3,.news-item:hover h4{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+  .news-list{flex:1;min-width:0;display:flex;flex-direction:column;gap:15px;align-items:flex-start;}
+  .news-item{display:flex;gap:20px;width:100%;padding-bottom:15px;border-bottom:1px solid var(--border);}
+  .news-item:nth-child(3){border-bottom:none;padding-bottom:0;}
+  .news-item .thumb{width:150px;height:150px;flex-shrink:0;border-radius:var(--radius-md);overflow:hidden;}
+  .news-item .thumb img{width:100%;height:100%;object-fit:cover;}
+  .news-item .text{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
+  .news-item h4{font-family:var(--font-wwf);font-weight:400;font-size:20px;line-height:22px;text-transform:uppercase;}
+  .news-item p{font-size:14px;line-height:22px;color:var(--text-secondary);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+  /* ================= 03 PROFIL PECI ================= */
+  .profil{position:relative;height:880px;background:#000;color:#fff;overflow:hidden;}
+  .profil-photo{max-width:none;position:absolute;left:0;top:-127px;width:1306px;height:1007px;object-fit:fill;transform:scaleX(-1);}
+  .profil-overlay{position:absolute;top:0;bottom:0;left:354px;right:0;background:linear-gradient(90deg,rgba(0,0,0,.05),#000);}
+  .profil-legibility{position:absolute;top:0;bottom:0;left:634px;right:0;
+    background:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.6) 30%,rgba(0,0,0,.85) 55%,rgba(0,0,0,.92) 100%);}
+  .profil-inner{position:relative;z-index:2;max-width:1440px;height:100%;margin:0 auto;padding:91px 141px 0 0;display:flex;justify-content:flex-end;}
+  .profil-content{width:484px;display:flex;flex-direction:column;gap:36px;padding-bottom:36px;border-bottom:1px solid rgba(255,255,255,.12);align-self:flex-start;}
+  .profil-content .section-label{color:rgba(255,255,255,.6);}
+  .profil-content h2{font-family:var(--font-wwf);font-weight:400;font-size:44px;line-height:44px;text-transform:uppercase;}
+  .profil-body{display:flex;flex-direction:column;gap:20px;}
+  .profil-body .lead{font-size:18px;line-height:29px;color:rgba(255,255,255,.92);}
+  .profil-body .lead b{font-weight:600;}
+  .profil-body .sub{font-size:16px;line-height:26px;color:rgba(255,255,255,.7);}
+  .profil .cta-row{display:flex;gap:12px;flex-wrap:wrap;}
+  .profil .btn-primary{min-width:90px;padding:0 16px;}
+
+  /* ================= 04 FAKTA PROGRAM ================= */
+  .fakta{background:#fff;padding:var(--space-section) 144px;}
+  .fakta-inner{max-width:1152px;margin:0 auto;display:flex;flex-direction:column;gap:56px;}
+  .fakta .section-head{padding:0 1px;}
+  /* Capaian: same pattern as the topic statrow (left aligned, one number size, small body-font unit, rules) */
+  .capaian{background:var(--bg-stats);border-radius:var(--radius-md);padding:40px;}
+  .capaian-row{display:grid;grid-template-columns:repeat(4,1fr);}
+  .capaian-col{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:0 32px;}
+  .capaian-col:first-child{padding-left:0;}
+  .capaian-col:last-child{padding-right:0;}
+  .capaian-col + .capaian-col{border-left:1px solid var(--border);}
+  .capaian-icon{width:44px;height:44px;}
+  .capaian-num{font-family:var(--font-wwf);font-size:72px;line-height:.85;color:#000;white-space:nowrap;margin-top:8px;}
+  .capaian-num small{font-family:var(--font-body);font-size:18px;font-weight:600;margin-left:8px;}
+  .capaian-ctx{font-size:15px;line-height:22px;color:var(--text-secondary);}
+  .stats{background:var(--bg-stats);border-radius:var(--radius-md);display:flex;padding:40px 8px;}
+  .stat{flex:1;display:flex;flex-direction:column;align-items:center;gap:16px;padding:8px 24px;border-left:1px solid var(--border);}
+  .stat:first-child{border-left:none;}
+  .stat-icon{width:44px;height:44px;}
+  .stat-value{display:flex;align-items:baseline;gap:8px;white-space:nowrap;height:95px;}
+  .stat-value .num{font-family:var(--font-wwf);font-size:72px;line-height:85px;}
+  .stat-value .num.period{font-size:52px;}
+  .stat-value .unit{font-size:16px;line-height:20px;font-weight:700;color:var(--habitat);}
+  .stat-label{font-size:14px;line-height:20px;font-weight:600;color:var(--text-secondary);text-align:center;}
+  .peta{display:flex;flex-direction:column;gap:12px;}
+  .peta-frame{position:relative;height:640px;border-radius:var(--radius-md);overflow:hidden;background:#E3EDDB;}
+  .peta-frame img{max-width:none;position:absolute;left:-14px;top:-6px;width:calc(100% + 28px);height:652px;object-fit:cover;}
+  .peta-frame .btn-dark{position:absolute;right:23px;bottom:20px;}
+  /* Mapbox CSS sets .mapboxgl-map{position:relative}, which would collapse the map to 0 height: keep it absolute and sized */
+  .peta-frame .peta-map.mapboxgl-map,.peta-map{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity .4s;}
+  .peta-frame.live .peta-map{opacity:1;}
+  .peta-frame.live > img{visibility:hidden;}
+  .peta-legend{position:absolute;left:16px;top:16px;z-index:2;display:none;flex-direction:column;gap:2px;min-width:220px;padding:14px 16px;background:#fff;border-radius:var(--radius-md);box-shadow:0 2px 10px rgba(0,0,0,.12);}
+  .peta-frame.live .peta-legend{display:flex;}
+  .peta-legend-title{font-family:var(--font-wwf);font-size:20px;line-height:22px;text-transform:uppercase;}
+  .peta-legend-sub{font-size:13px;color:var(--text-secondary);margin-bottom:8px;}
+  .peta-views{display:flex;flex-direction:column;gap:2px;}
+  .peta-row{display:flex;align-items:center;gap:10px;padding:7px 10px;margin:0 -10px;border-radius:6px;font-size:14px;text-align:left;transition:background .15s;}
+  .peta-row:hover{background:var(--bg-page);}
+  .peta-row.on{background:#000;color:#fff;}
+  .peta-row.on em{color:rgba(255,255,255,.7);}
+  .peta-row i{width:12px;height:12px;border-radius:3px;flex:none;}
+  .peta-row i.all{background:conic-gradient(#007932 0 33%,#9A681C 0 66%,#00728F 0);}
+  .peta-row em{margin-left:auto;padding-left:16px;font-style:normal;font-size:12px;color:var(--text-secondary);}
+  /* focus: sits under Mapbox's +/- (top-right), same size */
+  /* Home = overview: the map leads, the panel stays quiet (smaller type), fixed width so switching lens never resizes it */
+  .peta-legend{padding:16px 16px 14px;width:244px;min-width:0;gap:2px;}
+  .peta-legend .peta-legend-title{font-size:16px;line-height:18px;}
+  .peta-legend .peta-legend-sub{font-size:12px;margin-bottom:12px;}
+  .peta-legend .peta-views{gap:1px;}
+  .peta-legend .peta-row{padding:6px 10px;margin:0 -10px;font-size:12px;gap:8px;}
+  .peta-legend .peta-row i{width:10px;height:10px;border-radius:2px;}
+  .peta-legend .peta-row em{font-size:11px;}
+  .peta-lens{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;margin:0 0 12px;background:var(--bg-page);border-radius:7px;}
+  .peta-lens button{padding:6px 8px;border-radius:5px;font-size:12px;font-weight:600;color:var(--text-secondary);white-space:nowrap;}
+  .peta-lens button[aria-pressed="true"]{background:#000;color:#fff;}
+  .peta-hutan{list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr;gap:6px;}
+  .peta-hutan li{display:flex;align-items:center;gap:6px;font-size:11px;line-height:14px;white-space:nowrap;}
+  .peta-hutan i{width:9px;height:9px;border-radius:2px;flex:none;}
+  .peta-focus{position:absolute;z-index:2;right:10px;top:84px;width:29px;height:29px;display:none;align-items:center;justify-content:center;background:#fff;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.1);}
+  .peta-frame.live .peta-focus{display:flex;}
+  .peta-focus:hover{background:#f2f2f2;}
+  .peta-focus svg{width:16px;height:16px;fill:none;stroke:#333;stroke-width:1.6;}
+  .peta-open{position:absolute;z-index:2;right:24px;bottom:24px;}
+  /* popup: our content in Mapbox's box */
+  .peta-pop .mapboxgl-popup-content{border-radius:var(--radius-md);padding:14px 16px 12px;box-shadow:0 6px 24px rgba(0,0,0,.16);font-family:inherit;}
+  .peta-pop .mapboxgl-popup-close-button{width:28px;height:28px;font-size:18px;color:var(--text-secondary);border-radius:50%;right:4px;top:4px;}
+  .peta-pop .mapboxgl-popup-close-button:hover{background:var(--bg-page);}
+  .peta-pop p{margin:0;}
+  .pp-area{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);}
+  .pp-area i{width:8px;height:8px;border-radius:2px;}
+  .pp-name{font-family:var(--font-wwf);font-size:22px;line-height:24px;text-transform:uppercase;margin-top:4px !important;padding-right:20px;}
+  .pp-sub{font-size:13px;color:var(--text-secondary);}
+  .pp-ha{margin-top:10px !important;font-size:13px;color:var(--text-secondary);}
+  .pp-ha b{font-family:var(--font-wwf);font-weight:400;font-size:24px;color:#000;}
+  .pp-src{margin-top:8px !important;padding-top:8px;border-top:1px solid var(--border, #e5e5e5);font-size:11px;line-height:15px;color:var(--text-source);}
+  .peta-caption{font-size:12px;line-height:17px;color:var(--text-source);}
+  .mitra{border-top:1px solid var(--border);padding-top:32px;display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;}
+  .mitra .label{font-family:var(--font-wwf);font-size:14px;line-height:20px;color:var(--text-secondary);}
+  .mitra img{height:48px;width:auto;}
+
+  /* ================= 05 TOPIK ================= */
+  .topik{background:#000;color:#fff;padding:var(--space-section) 144px;}
+  .topik-inner{max-width:1152px;margin:0 auto;display:flex;flex-direction:column;gap:var(--space-heading-content);}
+  .topik .section-label{color:rgba(255,255,255,.8);}
+  .topik-cards{display:flex;gap:16px;height:520px;}
+  .topic-card{position:relative;flex:208 1 0;min-width:0;border-radius:var(--radius-md);overflow:hidden;background:#000;
+    cursor:pointer;transition:flex-grow .5s cubic-bezier(.4,0,.2,1);}
+  .topic-card.active{flex-grow:480;cursor:default;}
+  .topic-card > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s;}
+  .topic-card:not(.active):hover > img{transform:scale(1.04);}
+  .topic-card .shade{position:absolute;inset:0;opacity:.85;
+    background:linear-gradient(180deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.38) 55%,rgba(0,0,0,.1) 100%);transition:opacity .4s;}
+  .topic-card.active .shade{opacity:.75;background:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.1) 100%);}
+  .topic-card .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--bar);}
+  .topic-card.active .bar{height:6px;}
+  .topic-card .toggle{position:absolute;inset:0;z-index:3;}
+  .topic-card.active .toggle{display:none;}
+  .topic-card .plus{position:absolute;right:24px;top:24px;width:40px;height:40px;z-index:2;border-radius:var(--radius-md);
+    background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:opacity .25s;}
+  .topic-card .plus::before,.topic-card .plus::after{content:"";position:absolute;left:50%;top:50%;background:#fff;transform:translate(-50%,-50%);}
+  .topic-card .plus::before{width:14px;height:1.5px;}
+  .topic-card .plus::after{width:1.5px;height:14px;}
+  .topic-card.active .plus{opacity:0;}
+  .topic-card .name{position:absolute;left:24px;bottom:32px;z-index:2;font-family:var(--font-wwf);font-size:28px;line-height:33px;
+    text-transform:uppercase;white-space:nowrap;transition:opacity .2s;}
+  .topic-card.active .name{opacity:0;}
+  .topic-card .panel{position:absolute;left:24px;bottom:30px;z-index:2;width:409px;max-width:calc(100% - 48px);
+    padding:22px 24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;
+    background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16);border-radius:var(--radius-md);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .3s,transform .3s,visibility .3s;}
+  .topic-card.active .panel{opacity:1;visibility:visible;transform:none;transition-delay:.2s;}
+  .topic-card .panel h3{font-family:var(--font-wwf);font-weight:400;font-size:36px;line-height:42px;text-transform:uppercase;}
+  .topic-card .panel p{font-size:16px;line-height:24px;color:rgba(255,255,255,.9);}
+  .topic-card .panel .btn{background:var(--topic);color:#fff;padding:0 18px;}
+  .topic-card .panel .btn:hover{filter:brightness(1.15);}
+  .topic-card.t-wildlife{--bar:var(--bar-wildlife);} .topic-card.t-habitat{--bar:var(--bar-habitat);}
+  .topic-card.t-community{--bar:var(--bar-community);} .topic-card.t-livelihood{--bar:var(--bar-livelihood);}
+
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width:1320px){
+    .hero-inner{padding:0 64px 88px;}
+    .hero-progress .row{padding:0 64px;}
+    .fakta,.topik{padding-left:64px;padding-right:64px;}
+    .profil-inner{padding-right:64px;}
+  }
+  @media (max-width:1180px){
+    .featured{flex-basis:48%;}
+    .featured h3{font-size:32px;line-height:34px;}
+    .stat{padding:8px 12px;}
+    .stat-value .num{font-size:56px;}
+    .stat-value .num.period{font-size:36px;}
+  }
+  @media (max-width:1100px){
+    .profil-photo{left:-200px;}
+  }
+  @media (max-width:900px){
+    .hero{height:auto;min-height:calc(100svh - var(--header-h));}
+    .hero-inner{flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:160px 24px 56px;min-height:inherit;}
+    .hero-content{width:100%;}
+    .hero-content h1{font-size:48px;line-height:50px;}
+    .highlight{padding:var(--space-section) 24px;}
+    .highlight-body{flex-direction:column;}
+    .featured{flex-basis:auto;width:100%;}
+    .featured-media{height:auto;aspect-ratio:596/320;}
+    .profil{height:auto;}
+    .profil-photo{position:relative;top:0;left:0;width:100%;width:128%;height:360px;object-fit:cover;object-position:75% 80%;}
+    .profil-overlay,.profil-legibility{display:none;}
+    .profil-photo + .profil-overlay + .profil-legibility + .profil-inner{margin-top:-80px;}
+    .profil-inner{padding:0 24px 64px;justify-content:flex-start;}
+    .profil-content{width:100%;}
+    .profil::after{content:"";position:absolute;left:0;right:0;top:200px;height:160px;background:linear-gradient(180deg,rgba(0,0,0,0),#000);}
+    .profil-content h2{font-size:32px;line-height:34px;}
+    .fakta,.topik{padding:var(--space-section) 24px;}
+    .stats{flex-wrap:wrap;padding:16px 8px;}
+    .stat{flex:1 1 50%;border-left:none;padding:20px 12px;}
+    .stat:nth-child(even){border-left:1px solid var(--border);}
+    .stat:nth-child(n+3){border-top:1px solid var(--border);}
+    .peta-frame{height:360px;}
+    .topik-cards{flex-direction:column;height:auto;}
+    .topic-card{flex:none;height:96px;transition:height .5s cubic-bezier(.4,0,.2,1);}
+    .topic-card.active{height:440px;}
+    .topic-card .name{bottom:auto;top:50%;transform:translateY(-50%);font-size:24px;}
+    .topic-card .plus{top:50%;transform:translateY(-50%);}
+    .topic-card.active .plus{transform:translateY(-50%);}
+  }
+  @media (max-width:560px){
+    .hero-content h1{font-size:36px;line-height:38px;}
+    .featured h3{font-size:28px;line-height:30px;}
+    .news-item .thumb{width:104px;height:104px;}
+    .news-item h4{font-size:18px;line-height:20px;}
+    .stat{flex-basis:100%;}
+    .stat:nth-child(even){border-left:none;}
+    .stat:nth-child(n+2){border-top:1px solid var(--border);}
+    .stat-value .num{font-size:52px;}
+    .stat-value .num.period{font-size:36px;}
+    .peta-frame .btn-dark{right:12px;bottom:12px;}
+    .mitra{gap:24px;}
+    .mitra .label{flex-basis:100%;text-align:center;}
+    .mitra img{height:36px;}
+  }
+</style>
+<link rel="preconnect" href="https://api.mapbox.com" crossorigin>
+<link rel="stylesheet" href="assets/css/mobile.css?v=14">
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header" id="top">
+  <div class="left">
+    <a class="logo-box" href="#top" aria-label="Beranda PECI"><img src="assets/wwf-logo.svg" alt="WWF" width="64" height="72"></a>
+    <nav class="main-nav" aria-label="Menu utama">
+      <div class="nav-item">
+        <button class="nav-link active" aria-expanded="false" aria-haspopup="true">ABOUT <img loading="lazy" decoding="async" src="assets/ic-chevron-white.svg" alt=""></button>
+        <div class="dropdown">
+          <a href="profil.html">PROFIL PROGRAM</a>
+          <a href="faq.html">FAQ</a>
+          <a href="contact.html">CONTACT US</a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <button class="nav-link" aria-expanded="false" aria-haspopup="true">TOPIC <img loading="lazy" decoding="async" src="assets/ic-chevron.svg" alt=""></button>
+        <div class="dropdown">
+          <a href="peta-interaktif.html">PETA INTERAKTIF</a>
+          <a href="wildlife.html">WILDLIFE</a>
+          <a href="habitat.html">HABITAT</a>
+          <a href="community.html">COMMUNITY</a>
+          <a href="livelihood.html" data-topic="livelihood">LIVELIHOOD</a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <button class="nav-link" aria-expanded="false" aria-haspopup="true">KNOWLEDGE &amp; E-LEARNING <img loading="lazy" decoding="async" src="assets/ic-chevron.svg" alt=""></button>
+        <div class="dropdown">
+          <a href="knowledge.html">KNOWLEDGE</a>
+          <a href="elearning.html">E-LEARNING</a>
+        </div>
+      </div>
+      <div class="nav-item"><a class="nav-link" href="berita.html">BERITA &amp; ARTIKEL</a></div>
+      <div class="nav-item"><a class="nav-link" href="galeri.html">GALERI</a></div>
+      <div class="nav-item"><a class="nav-link" href="volunteer.html">VOLUNTEER</a></div>
+    </nav>
+  </div>
+  <div class="right">
+    <div class="nav-item lang-item">
+        <button class="nav-link lang-switch" aria-expanded="false" aria-haspopup="true" aria-label="Pilih bahasa, sekarang Bahasa Indonesia"><span class="lang-code">IND</span> <img loading="lazy" decoding="async" src="assets/ic-chevron-white.svg" alt=""></button>
+        <div class="dropdown lang-menu">
+          <a href="#" data-lang="id" lang="id" class="active" aria-current="true">BAHASA INDONESIA</a>
+          <a href="#" data-lang="en" lang="en">ENGLISH</a>
+        </div>
+      </div>
+    <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+    <a class="account-action" href="#">MASUK</a>
+    <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+<!-- ================= 01 HERO ================= -->
+<section class="hero" aria-roledescription="carousel" aria-label="Sorotan PECI">
+  <h1 class="visually-hidden">PECI, Peusangan Elephant Conservation Initiative</h1>
+  <div class="hero-slide on" id="hero-habitat" role="group" aria-roledescription="slide" aria-label="1 dari 4">
+    <img class="hero-bg" src="assets/hero-forest.jpg" alt="Hutan berkabut di lanskap Koridor Peusangan" width="2000" height="1125" style="object-position:center 40%" fetchpriority="high">
+    <div class="hero-scrim"></div>
+    <div class="hero-inner">
+      <div class="hero-content">
+        <h2 class="hero-title">Memulihkan habitat dan koridor gajah</h2>
+        <p class="lead">Hutan yang utuh memberi gajah pakan dan jalur jelajah, sehingga mereka tidak perlu masuk ke kebun warga.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG PEMULIHAN HABITAT</a>
+          <a class="btn btn-ghost" href="habitat.html#pengelolaan">LIHAT CARA HABITAT DIJAGA</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-slide" id="hero-wildlife" role="group" aria-roledescription="slide" aria-label="2 dari 4" inert>
+    <img class="hero-bg" src="assets/topic-wildlife.jpg" alt="Kawanan gajah sumatera di padang rumput, dilihat dari udara" width="1952" height="2081" style="object-position:center 55%" loading="lazy">
+    <div class="hero-scrim"></div>
+    <div class="hero-inner">
+      <div class="hero-content">
+        <h2 class="hero-title">Menjaga gajah sumatera tetap di alam liar</h2>
+        <p class="lead">Setiap gajah di Peusangan punya nama. Kenali mereka dan bantu lindungi kawanannya.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG PERLINDUNGAN GAJAH</a>
+          <a class="btn btn-ghost" href="wildlife.html#katalog">KENALI GAJAH PEUSANGAN</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-slide" id="hero-community" role="group" aria-roledescription="slide" aria-label="3 dari 4" inert>
+    <img class="hero-bg" src="assets/topic-community.jpg" alt="Warga desa berkumpul dalam kegiatan bersama" width="1024" height="576" style="object-position:center 50%" loading="lazy">
+    <div class="hero-scrim"></div>
+    <div class="hero-inner">
+      <div class="hero-content">
+        <h2 class="hero-title">Masyarakat yang siap hidup berdampingan</h2>
+        <p class="lead">Membangun desa yang aman, tangguh, dan mampu berbagi ruang dengan gajah.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG MASYARAKAT PEUSANGAN</a>
+          <a class="btn btn-ghost" href="community.html">LIHAT KEGIATAN MASYARAKAT</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-slide" id="hero-livelihood" role="group" aria-roledescription="slide" aria-label="4 dari 4" inert>
+    <img class="hero-bg" src="assets/topic-livelihood.jpg" alt="Petani memetik buah kopi di kebun" width="1024" height="683" style="object-position:center 50%" loading="lazy">
+    <div class="hero-scrim"></div>
+    <div class="hero-inner">
+      <div class="hero-content">
+        <h2 class="hero-title">Penghasilan yang tidak merugikan gajah</h2>
+        <p class="lead">Usaha warga yang selaras dengan konservasi, agar ekonomi dan hutan sama-sama tumbuh.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG USAHA RAMAH GAJAH</a>
+          <a class="btn btn-ghost" href="#tentang">INFORMASI LEBIH LANJUT</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-progress">
+    <div class="row">
+      <button class="hero-step" aria-controls="hero-habitat" aria-current="true" aria-label="Slide 1 dari 4"><span class="track"><span class="fill"></span></span></button>
+      <button class="hero-step" aria-controls="hero-wildlife" aria-current="false" aria-label="Slide 2 dari 4"><span class="track"><span class="fill"></span></span></button>
+      <button class="hero-step" aria-controls="hero-community" aria-current="false" aria-label="Slide 3 dari 4"><span class="track"><span class="fill"></span></span></button>
+      <button class="hero-step" aria-controls="hero-livelihood" aria-current="false" aria-label="Slide 4 dari 4"><span class="track"><span class="fill"></span></span></button>
+      <button class="hero-pause" aria-label="Jeda pergantian topik" aria-pressed="false">
+        <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1"/><rect x="8.5" y="1" width="3.5" height="12" rx="1"/></svg>
+        <svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" style="display:none"><path d="M3 1.5v11a.6.6 0 0 0 .9.5l9-5.5a.6.6 0 0 0 0-1l-9-5.5a.6.6 0 0 0-.9.5z"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 HIGHLIGHT ================= -->
+<section class="highlight" id="berita">
+  <div class="highlight-inner">
+    <div class="section-head">
+      <div class="section-label"><span>01</span><span class="slash"></span><span>KABAR TERBARU</span></div>
+      <h2 class="section-title">CERITA DAN CAPAIAN DARI LANSKAP PEUSANGAN</h2>
+    </div>
+    <div class="highlight-body">
+      <article class="featured t-wildlife" id="hl-featured">
+        <a href="#" class="featured-media">
+          <img loading="lazy" decoding="async" src="assets/highlight-featured.jpg" alt="Kawanan gajah sumatra menyeberangi sungai">
+          <span class="photo-credit">© Nama Fotografer / WWF-Indonesia</span>
+        </a>
+        <div class="meta"><span class="rule"></span><span class="topic">WILDLIFE</span><time datetime="2026-12-15">15 Des 2026</time></div>
+        <a href="#"><h3>MENJAGA HUTAN, MENYAMBUT DUNIA: PELAJARAN DARI SAUPON UNTUK NANGGOUW</h3></a>
+        <p class="excerpt">Hutan, lautan, lahan gambut, dan padang rumput berperan penting dalam mengatur iklim yang menjadi tumpuan kehidupan dan perekonomian kita. Living Planet Report 2026 oleh WWF menunjukkan bahwa perekonomian global sangat bergantung pada alam.</p>
+      </article>
+      <div class="news-list" id="hl-list">
+        <a href="#" class="news-item t-habitat">
+          <span class="thumb"><img loading="lazy" decoding="async" src="assets/thumb1.jpg" alt=""></span>
+          <span class="text">
+            <span class="meta"><span class="rule"></span><span class="topic">HABITAT</span><time datetime="2026-12-21">21 Des 2026</time></span>
+            <h4>WABAH PENYAKIT ICE-ICE MENGANCAM BUDIDAYA RUMPUT LAUT DI PULAU LUANG, ...</h4>
+            <p>Selama bertahun-tahun, budidaya rumput laut menjadi salah satu penggerak ekonomi...</p>
+          </span>
+        </a>
+        <a href="#" class="news-item t-livelihood">
+          <span class="thumb"><img loading="lazy" decoding="async" src="assets/thumb2.jpg" alt="" style="object-position:30% center"></span>
+          <span class="text">
+            <span class="meta"><span class="rule"></span><span class="topic">LIVELIHOOD</span><time datetime="2026-12-15">15 Des 2026</time></span>
+            <h4>MENGENAL KOPI GESTE YANG TERSEMBUNYI DI TANAH GAYO</h4>
+            <p>Dalam rangka membantu mendorong perekonomian masyarakat di lanskap...</p>
+          </span>
+        </a>
+        <a href="#" class="news-item t-community">
+          <span class="thumb"><img loading="lazy" decoding="async" src="assets/thumb3.jpg" alt="" style="object-position:35% center"></span>
+          <span class="text">
+            <span class="meta"><span class="rule"></span><span class="topic">COMMUNITY</span><time datetime="2026-12-12">12 Des 2026</time></span>
+            <h4>MENJAGA HUTAN, MENYAMBUT DUNIA: PELAJARAN DARI SAUPON UNTUK NANGGOUW</h4>
+            <p>Pendampingan kelompok desa untuk mitigasi konflik manusia dan gajah di Peusangan.</p>
+          </span>
+        </a>
+        <a class="btn btn-outline" href="berita.html">SEMUA BERITA</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 PROFIL PECI ================= -->
+<section class="profil" id="tentang">
+  <img loading="lazy" decoding="async" class="profil-photo" src="assets/profil-elephant.png" alt="Induk gajah sumatra bersama anaknya di hutan">
+  <div class="profil-overlay"></div>
+  <div class="profil-legibility"></div>
+  <div class="profil-inner">
+    <div class="profil-content">
+      <div class="section-label on-dark"><span>02</span><span class="slash"></span><span>TENTANG PECI</span></div>
+      <h2>MEWUJUDKAN KOEKSISTENSI MANUSIA DAN GAJAH, AGAR KONSERVASI DAN EKONOMI LOKAL BERJALAN BERIRINGAN.</h2>
+      <div class="profil-body">
+        <p class="lead">Peusangan Elephant Conservation Initiative (PECI) adalah <b>inisiatif kolaboratif WWF-Indonesia</b> yang berfokus pada pelestarian gajah sumatra dan mitigasi konflik manusia–satwa liar di lanskap Koridor Peusangan, Provinsi Aceh.</p>
+        <p class="sub">PECI mendorong koeksistensi manusia dan gajah serta pengurangan risiko bencana. Melalui tata kelola yang inklusif, PECI menghubungkan pemerintah, sektor swasta, masyarakat sipil, dan masyarakat lokal untuk manfaat yang berkelanjutan, berkeadilan, dan tangguh bencana.</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+        <a class="btn btn-ghost" href="profil.html">INFORMASI LEBIH LANJUT</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 FAKTA PROGRAM ================= -->
+<section class="fakta" id="capaian">
+  <div class="fakta-inner">
+    <div class="section-head">
+      <div class="section-label"><span>04</span><span class="slash"></span><span>CAPAIAN</span></div>
+      <h2 class="section-title">CERITA DAN CAPAIAN DARI LANSKAP PEUSANGAN</h2>
+    </div>
+    <!-- Capaian: content locked; layout follows the topic statrow (left aligned, one number size, small body-font unit) -->
+    <div class="capaian">
+      <div class="capaian-row">
+        <div class="capaian-col">
+          <img loading="lazy" decoding="async" class="capaian-icon" src="assets/stat-area.svg" alt="" width="44" height="44">
+          <span class="capaian-num">57.172<small>ha</small></span>
+          <span class="capaian-ctx">Luas lanskap<br>Koridor Peusangan</span>
+        </div>
+        <div class="capaian-col">
+          <img loading="lazy" decoding="async" class="capaian-icon" src="assets/stat-period.svg" alt="" width="44" height="44">
+          <span class="capaian-num">2025–2030</span>
+          <span class="capaian-ctx">Periode<br>program</span>
+        </div>
+        <div class="capaian-col">
+          <img loading="lazy" decoding="async" class="capaian-icon" src="assets/stat-topic.svg" alt="" width="44" height="44">
+          <span class="capaian-num">4<small>topik</small></span>
+          <span class="capaian-ctx">Fokus kerja<br>yang saling terhubung</span>
+        </div>
+        <div class="capaian-col">
+          <img loading="lazy" decoding="async" class="capaian-icon" src="assets/stat-partner.svg" alt="" width="44" height="44">
+          <span class="capaian-num">5<small>mitra</small></span>
+          <span class="capaian-ctx">Kelompok mitra<br>lintas sektor</span>
+        </div>
+      </div>
+    </div>
+    <div class="peta">
+      <!-- Peta interaktif desa dampingan (peta.js + desa-data.js). Gambar statis tetap ada sebagai cadangan kalau Mapbox gagal dimuat. -->
+      <div class="peta-frame">
+        <img loading="lazy" decoding="async" src="assets/map-aceh.jpg" alt="Peta Koridor Peusangan, Provinsi Aceh">
+        <div class="peta-map" id="peta-map" role="region" aria-label="Peta interaktif desa dampingan PECI"></div>
+        <div class="peta-legend" id="peta-legend"></div>
+        <button type="button" class="peta-focus" id="peta-focus" aria-label="Kembali ke tampilan awal peta" title="Kembali ke tampilan awal"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><circle cx="10" cy="10" r="2.2"/></svg></button>
+        <a class="btn btn-dark peta-open" href="peta-interaktif.html">LIHAT PETA INTERAKTIF</a>
+      </div>
+      <p class="peta-caption">Batas desa dampingan PECI di Koridor Peusangan, Aceh. Pilih kabupaten untuk memperbesar areanya, klik desa untuk detail. Sumber batas desa tertera di detail tiap desa. Kawasan hutan: SIGAP Kemenhut, 2026.</p>
+    </div>
+    <div class="mitra">
+      <span class="label">DIDUKUNG OLEH</span>
+      <img loading="lazy" decoding="async" src="assets/partner1.svg" alt="Pemerintah Aceh" style="width:46.5px">
+      <img loading="lazy" decoding="async" src="assets/partner2.svg" alt="Mitra" style="width:49px">
+      <img loading="lazy" decoding="async" src="assets/partner3-hsbc.svg" alt="HSBC" style="width:179.8px">
+      <img loading="lazy" decoding="async" src="assets/partner4.svg" alt="UK International Development" style="width:177px">
+      <img loading="lazy" decoding="async" src="assets/partner5.svg" alt="Mitra" style="width:60.3px">
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 TOPIK ================= -->
+<section class="topik" id="topik">
+  <div class="topik-inner">
+    <div class="section-label on-dark"><span>05</span><span class="slash"></span><span>TOPIK</span></div>
+    <h2 class="section-title">CARA KAMI MENJAGA KORIDOR PEUSANGAN</h2>
+    <div class="topik-cards">
+      <article class="topic-card t-wildlife" data-topic="wildlife">
+        <img loading="lazy" decoding="async" src="assets/topic-wildlife.jpg" alt="">
+        <div class="shade"></div>
+        <button class="toggle" aria-label="Buka topik Wildlife" aria-expanded="false"></button>
+        <span class="plus" aria-hidden="true"></span>
+        <span class="name" aria-hidden="true">WILDLIFE</span>
+        <div class="panel">
+          <h3>WILDLIFE</h3>
+          <p>Perlindungan dan pengelolaan satwa liar</p>
+          <a class="btn" href="wildlife.html">JELAJAHI TOPIK</a>
+        </div>
+        <span class="bar"></span>
+      </article>
+      <article class="topic-card t-habitat" data-topic="habitat">
+        <img loading="lazy" decoding="async" src="assets/topic-habitat.jpg" alt="">
+        <div class="shade"></div>
+        <button class="toggle" aria-label="Buka topik Habitat" aria-expanded="false"></button>
+        <span class="plus" aria-hidden="true"></span>
+        <span class="name" aria-hidden="true">HABITAT</span>
+        <div class="panel">
+          <h3>HABITAT</h3>
+          <p>Perlindungan dan pengelolaan habitat</p>
+          <a class="btn" href="habitat.html">JELAJAHI TOPIK</a>
+        </div>
+        <span class="bar"></span>
+      </article>
+      <article class="topic-card t-community" data-topic="community">
+        <img loading="lazy" decoding="async" src="assets/topic-community.jpg" alt="">
+        <div class="shade"></div>
+        <button class="toggle" aria-label="Buka topik Community" aria-expanded="false"></button>
+        <span class="plus" aria-hidden="true"></span>
+        <span class="name" aria-hidden="true">COMMUNITY</span>
+        <div class="panel">
+          <h3>COMMUNITY</h3>
+          <p>Penguatan kesejahteraan dan ketahanan masyarakat</p>
+          <a class="btn" href="community.html">JELAJAHI TOPIK</a>
+        </div>
+        <span class="bar"></span>
+      </article>
+      <article class="topic-card t-livelihood active" data-topic="livelihood">
+        <img loading="lazy" decoding="async" src="assets/topic-livelihood.jpg" alt="">
+        <div class="shade"></div>
+        <button class="toggle" aria-label="Buka topik Livelihood" aria-expanded="true"></button>
+        <span class="plus" aria-hidden="true"></span>
+        <span class="name" aria-hidden="true">LIVELIHOOD</span>
+        <div class="panel">
+          <h3>LIVELIHOOD</h3>
+          <p>Pengembangan mata pencaharian ramah satwa liar</p>
+          <a class="btn" href="livelihood.html">JELAJAHI TOPIK</a>
+        </div>
+        <span class="bar"></span>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= 06 FOOTER ================= -->
+<footer id="kontak">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-left">
+        <div class="footer-info">
+          <div class="logo-box"><img src="assets/wwf-logo.svg" alt="WWF" width="64" height="72"></div>
+          <div>
+            <h5>ALAMAT</h5>
+            <p>Jl. Kuala Raja, Dusun Arun, Desa Ujong Blang,<br>Kec. Kuala, Kab. Bireuen, Aceh</p>
+          </div>
+          <div>
+            <h5>KONTAK</h5>
+            <p><a href="mailto:peusanganinitiative@wwf.id">peusanganinitiative@wwf.id</a></p>
+          </div>
+        </div>
+        <nav class="footer-nav" aria-label="Menu footer">
+          <a href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+          <a href="volunteer.html">VOLUNTEER</a>
+          <a href="contact.html">HUBUNGI KAMI</a>
+          <a href="faq.html">FAQ</a>
+        </nav>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/WWFIndonesia" target="_blank" rel="noopener" aria-label="Facebook"><img loading="lazy" decoding="async" src="assets/ic-facebook.svg" alt=""></a>
+          <a href="https://www.instagram.com/wwf_id/" target="_blank" rel="noopener" aria-label="Instagram"><img loading="lazy" decoding="async" src="assets/ic-instagram.svg" alt=""></a>
+          <a href="https://www.youtube.com/@WWFIndonesia" target="_blank" rel="noopener" aria-label="YouTube"><img loading="lazy" decoding="async" src="assets/ic-youtube.svg" alt=""></a>
+          <a href="https://www.linkedin.com/company/wwf-indonesia/" target="_blank" rel="noopener" aria-label="LinkedIn"><img loading="lazy" decoding="async" src="assets/ic-linkedin.svg" alt=""></a>
+        </div>
+      </div>
+      <div class="footer-partners">
+        <h5>DIDUKUNG OLEH</h5>
+        <div class="logos">
+          <img loading="lazy" decoding="async" src="assets/footer/partner1.svg" alt="Pemerintah Aceh" style="height:37.6px">
+          <img loading="lazy" decoding="async" src="assets/footer/partner2.svg" alt="Mitra" style="height:37.6px">
+          <img loading="lazy" decoding="async" src="assets/footer/partner3-hsbc.svg" alt="HSBC" style="height:30px">
+          <img loading="lazy" decoding="async" src="assets/footer/partner4.svg" alt="UK International Development" style="height:29.6px">
+          <img loading="lazy" decoding="async" src="assets/footer/partner5.svg" alt="Mitra" style="height:37.6px">
+        </div>
+      </div>
+    </div>
+    <div class="brand-wordmark" aria-hidden="true">PEUSANGAN ELEPHANT<br>CONSERVATION INITIATIVE</div>
+    <div class="footer-legal">
+      <p class="copy">© 2026 WWF Indonesia. Hak cipta dilindungi.</p>
+      <div class="right">
+        <a href="#">Kebijakan Privasi</a>
+        <a href="#">Syarat Penggunaan</a>
+        <a class="back-to-top" href="#top" aria-label="Kembali ke atas"><img loading="lazy" decoding="async" src="assets/ic-backtotop.svg" alt="" width="48" height="48"></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/i18n.js?v=18"></script>
+<script src="admin/samples-more.js?v=6"></script>
+<script src="assets/js/cms.js?v=11"></script>
+<script src="assets/js/site.js?v=20261223zzy"></script>
+<script src="assets/js/role.js?v=20261223zzw"></script>
+<script src="assets/js/auth.js?v=20261224b"></script>
+<script src="assets/js/cookies.js?v=20261223zzw"></script>
+<script src="assets/js/news-data.js?v=20261223zzw"></script>
+<script>
+/* Kabar Terbaru: the newest 4 stories from the same data as berita.html, so home and list never disagree.
+   Every item opens its detail page. The static HTML above stays as a fallback if the data fails to load. */
+(function(){
+  /* order: the dashboard's Home picks when set (PECI_CMS.homeNews), else the newest */
+  var NEWS = window.PECI_CMS && PECI_CMS.homeNews ? PECI_CMS.homeNews() : (window.NEWS || []).slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; });
+  if (!NEWS.length) return;
+  var MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  var TOPICS = {}; (window.NEWS_TOPICS || []).forEach(function(t){ TOPICS[t.id] = t.name; });
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+  function fmt(iso){ var p = iso.split('-'); return +p[2] + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0]; }
+  function href(d){ return 'baca.html?id=' + encodeURIComponent(d.slug); }
+  function meta(d){ return '<span class="rule"></span><span class="topic">' + esc((TOPICS[d.topic] || d.topic).toUpperCase()) + '</span><time datetime="' + d.date + '">' + fmt(d.date) + '</time>'; }
+  function pos(d){ return d.pos ? ' style="object-position:' + d.pos + '"' : ''; }
+
+  var f = NEWS[0], feat = document.getElementById('hl-featured');
+  feat.className = 'featured t-' + f.topic;
+  feat.innerHTML = '<a href="' + href(f) + '" class="featured-media"><img loading="lazy" decoding="async" src="' + f.img + '" alt="' + esc(f.alt || '') + '"' + pos(f) + '>' +
+    '<span class="photo-credit">© ' + esc(f.credit || 'Tim PECI / WWF-Indonesia') + '</span></a>' +
+    '<div class="meta">' + meta(f) + '</div>' +
+    '<a href="' + href(f) + '"><h3>' + esc(f.title) + '</h3></a>' +
+    '<p class="excerpt">' + esc(f.excerpt) + '</p>';
+
+  var list = document.getElementById('hl-list'), all = list.querySelector('.btn');
+  list.querySelectorAll('.news-item').forEach(function(n){ n.remove(); });
+  NEWS.slice(1, 4).forEach(function(d){
+    var a = document.createElement('a');
+    a.className = 'news-item t-' + d.topic; a.href = href(d);
+    a.innerHTML = '<span class="thumb"><img loading="lazy" decoding="async" src="' + d.img + '" alt=""' + pos(d) + '></span>' +
+      '<span class="text"><span class="meta">' + meta(d) + '</span><h4>' + esc(d.title) + '</h4><p>' + esc(d.excerpt) + '</p></span>';
+    list.insertBefore(a, all);
+  });
+})();
+</script>
+<script>
+/* Hero carousel: the running fill's animationend advances to the next topic, so the bar and the slide never drift. */
+(function(){
+  var hero = document.querySelector('.hero');
+  var slides = hero.querySelectorAll('.hero-slide'), steps = hero.querySelectorAll('.hero-step');
+  var pause = hero.querySelector('.hero-pause'), cur = 0;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function go(i){
+    cur = (i + slides.length) % slides.length;
+    slides.forEach(function(s, k){ var on = k === cur; s.classList.toggle('on', on); s.toggleAttribute('inert', !on); });
+    steps.forEach(function(b, k){ b.setAttribute('aria-current', String(k === cur)); });
+  }
+  function setPaused(p){
+    hero.classList.toggle('paused', p);
+    pause.setAttribute('aria-pressed', String(p));
+    pause.setAttribute('aria-label', p ? 'Lanjutkan pergantian topik' : 'Jeda pergantian topik');
+    pause.querySelector('.i-pause').style.display = p ? 'none' : '';
+    pause.querySelector('.i-play').style.display = p ? '' : 'none';
+  }
+  steps.forEach(function(b, k){
+    b.addEventListener('click', function(){ go(k); });
+    b.querySelector('.fill').addEventListener('animationend', function(){ if (k === cur) go(cur + 1); });
+  });
+  pause.addEventListener('click', function(){ setPaused(!hero.classList.contains('paused')); });
+  /* hold while the reader is pointing at or tabbing through a slide's buttons */
+  hero.addEventListener('focusin', function(e){ if (e.target.closest('.hero-slide')) hero.classList.add('paused'); });
+  hero.addEventListener('focusout', function(){ if (pause.getAttribute('aria-pressed') !== 'true') hero.classList.remove('paused'); });
+  if (still) setPaused(true);
+})();
+</script>
+<script>
+(function(){
+  // Topic accordion
+  var cards = document.querySelectorAll('.topic-card');
+  function activate(topic){
+    cards.forEach(function(c){
+      var on = c.dataset.topic === topic;
+      c.classList.toggle('active', on);
+      c.querySelector('.toggle').setAttribute('aria-expanded', String(on));
+    });
+  }
+  cards.forEach(function(c){
+    c.querySelector('.toggle').addEventListener('click', function(){ activate(c.dataset.topic); });
+  });
+})();
+</script>
+<script>
+/* Peta dimuat saat pengunjung mendekati section peta (sekitar 800px sebelum terlihat).
+   Mapbox (~1 MB) dan data desa + kawasan hutan (~450 KB) tidak ikut membebani muat awal.
+   Sampai selesai dimuat, gambar peta statis tetap tampil. */
+(function(){
+  var box = document.getElementById('peta-map'); if (!box) return;
+  var V = '?v=20261224m', files = ['https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.js','assets/js/hutan-data.js'+V,'assets/js/desa-data.js'+V,'assets/js/peta.js'+V];
+  function load(){
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.css'; document.head.appendChild(css);
+    (function next(i){ if (i >= files.length) return; var sc = document.createElement('script'); sc.src = files[i];
+      sc.onload = function(){ next(i + 1); }; sc.onerror = function(){ if (i > 0) next(i + 1); }; document.body.appendChild(sc); })(0);
+  }
+  if (!('IntersectionObserver' in window)) return load();
+  var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ io.disconnect(); load(); } }, {rootMargin:'800px 0px'});
+  io.observe(box);
+})();
+</script>
+</body>
+</html>

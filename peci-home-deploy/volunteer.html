@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadi Relawan | PECI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/WWF.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="assets/css/base.css?v=20261224e">
+<link rel="stylesheet" href="assets/css/topic.css?v=20261224a">
+<link rel="stylesheet" href="assets/css/contact.css?v=20261223zzw">
+<link rel="stylesheet" href="assets/css/mobile.css?v=14">
+</head>
+<body class="topic-page ct-body vl-body">
+
+<!-- ================= HEADER ================= -->
+<header class="site-header" id="top">
+  <div class="left">
+    <a class="logo-box" href="index.html" aria-label="Beranda PECI"><img src="assets/wwf-logo.svg" alt="WWF" width="64" height="72"></a>
+    <nav class="main-nav" aria-label="Menu utama">
+      <div class="nav-item">
+        <button class="nav-link" aria-expanded="false" aria-haspopup="true">ABOUT <img src="assets/ic-chevron.svg" alt=""></button>
+        <div class="dropdown">
+          <a href="profil.html">PROFIL PROGRAM</a>
+          <a href="faq.html">FAQ</a>
+          <a href="contact.html">CONTACT US</a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <button class="nav-link" aria-expanded="false" aria-haspopup="true">TOPIC <img src="assets/ic-chevron.svg" alt=""></button>
+        <div class="dropdown">
+          <a href="peta-interaktif.html">PETA INTERAKTIF</a>
+          <a href="wildlife.html">WILDLIFE</a>
+          <a href="habitat.html">HABITAT</a>
+          <a href="community.html">COMMUNITY</a>
+          <a href="livelihood.html">LIVELIHOOD</a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <button class="nav-link" aria-expanded="false" aria-haspopup="true">KNOWLEDGE &amp; E-LEARNING <img src="assets/ic-chevron.svg" alt=""></button>
+        <div class="dropdown">
+          <a href="knowledge.html">KNOWLEDGE</a>
+          <a href="elearning.html">E-LEARNING</a>
+        </div>
+      </div>
+      <div class="nav-item"><a class="nav-link" href="berita.html">BERITA &amp; ARTIKEL</a></div>
+      <div class="nav-item"><a class="nav-link" href="galeri.html">GALERI</a></div>
+      <div class="nav-item"><a class="nav-link active" href="volunteer.html" aria-current="page">VOLUNTEER</a></div>
+    </nav>
+  </div>
+  <div class="right">
+    <div class="nav-item lang-item">
+        <button class="nav-link lang-switch" aria-expanded="false" aria-haspopup="true" aria-label="Pilih bahasa, sekarang Bahasa Indonesia"><span class="lang-code">IND</span> <img src="assets/ic-chevron-white.svg" alt=""></button>
+        <div class="dropdown lang-menu">
+          <a href="#" data-lang="id" lang="id" class="active" aria-current="true">BAHASA INDONESIA</a>
+          <a href="#" data-lang="en" lang="en">ENGLISH</a>
+        </div>
+      </div>
+    <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+    <a class="account-action" href="#">MASUK</a>
+    <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="ct">
+<div class="wrap ct-wrap">
+  <!-- Sama dengan Hubungi Kami: info di kiri (menempel), formulir di kanan. Copy untuk calon relawan. -->
+  <section class="ct-info" aria-labelledby="ct-title">
+    <h1 id="ct-title">Jadi relawan</h1>
+    <p class="ct-lead">Ingin ikut menjaga gajah dan hutan Peusangan? Daftarkan minat Anda. Tim PECI akan menghubungi saat ada kegiatan yang sesuai.</p>
+    <ol class="ct-steps" aria-label="Cara mendaftar">
+      <li><span><b>Isi formulir</b>Ceritakan minat dan waktu luang Anda.</span></li>
+      <li><span><b>Tim PECI meninjau</b>Kami mencocokkan minat Anda dengan kegiatan yang ada.</span></li>
+      <li><span><b>Kami menghubungi Anda</b>Lewat email, saat ada kegiatan yang sesuai.</span></li>
+    </ol>
+    <ul class="ct-links" aria-label="Mungkin yang Anda cari">
+      <li><a href="community.html"><span><b>Lihat kegiatan masyarakat</b>Aksi warga di desa sekitar koridor</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+      <li><a href="contact.html"><span><b>Punya pertanyaan dulu?</b>Hubungi tim PECI</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+    </ul>
+  </section>
+
+  <section class="ct-formbox" aria-labelledby="ct-form-title">
+    <h2 id="ct-form-title">Daftar relawan</h2>
+    <form class="ct-form" id="ct-form" novalidate>
+      <div class="ct-row">
+        <div class="ct-field"><label for="ct-name">Nama lengkap</label><input id="ct-name" name="name" autocomplete="name" required data-msg="Isi nama Anda."><p class="ct-err" id="ct-name-err"></p></div>
+        <div class="ct-field"><label for="ct-email">Email</label><input id="ct-email" name="email" type="email" autocomplete="email" required data-msg="Isi email Anda."><p class="ct-err" id="ct-email-err"></p></div>
+      </div>
+      <div class="ct-row">
+        <div class="ct-field"><label for="ct-city">Kabupaten</label><select id="ct-city" name="kabupaten" required data-msg="Pilih kabupaten Anda.">
+          <option value="">Pilih kabupaten</option>
+          <option>Bener Meriah</option><option>Aceh Tengah</option><option>Bireuen</option>
+          <option value="lainnya-aceh">Kabupaten lain di Aceh</option><option value="luar-aceh">Di luar Aceh</option>
+        </select><p class="ct-err" id="ct-city-err"></p></div>
+        <div class="ct-field"><label for="ct-org">Kampus atau organisasi <span>(opsional)</span></label><input id="ct-org" name="org" autocomplete="organization"></div>
+      </div>
+      <fieldset class="ct-field ct-topics" id="ct-interest" data-need-one data-msg="Pilih minimal satu bidang.">
+        <legend>Bidang yang diminati</legend>
+        <p class="ct-hint">Boleh pilih lebih dari satu.</p>
+        <div class="ct-chips">
+          <label><input type="checkbox" name="interest" value="lapangan"><span>Kegiatan lapangan</span></label>
+          <label><input type="checkbox" name="interest" value="penanaman"><span>Penanaman pohon</span></label>
+          <label><input type="checkbox" name="interest" value="masyarakat"><span>Pendampingan warga</span></label>
+          <label><input type="checkbox" name="interest" value="dokumentasi"><span>Foto &amp; video</span></label>
+          <label><input type="checkbox" name="interest" value="edukasi"><span>Edukasi</span></label>
+        </div>
+        <p class="ct-err" id="ct-interest-err"></p>
+      </fieldset>
+      <div class="ct-field"><label for="ct-msg">Ceritakan tentang diri Anda</label><textarea id="ct-msg" name="message" rows="5" maxlength="1000" required data-msg="Ceritakan sedikit tentang diri Anda." placeholder="Pengalaman, keahlian, dan kapan Anda punya waktu luang." aria-describedby="ct-msg-count"></textarea><div class="ct-under"><p class="ct-err" id="ct-msg-err"></p><span class="ct-count" id="ct-msg-count" aria-live="polite">0 / 1000</span></div></div>
+      <p class="ct-note">Data Anda hanya dipakai untuk menghubungi Anda soal kegiatan relawan PECI. Baca <a href="#">Kebijakan Privasi</a>.</p>
+      <div class="ct-hp" aria-hidden="true"><label for="ct-website">Website</label><input id="ct-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="ct-fail" id="ct-fail" role="alert" hidden></div>
+      <button type="submit" class="btn btn-primary ct-send">DAFTAR</button>
+    </form>
+    <div class="ct-done" id="ct-done" tabindex="-1" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="m7 12.5 3.2 3.2L17 9"/></svg>
+      <h3>Pendaftaran diterima</h3>
+      <p>Terima kasih, <b data-fill="ct-name"></b>. Tim PECI akan menghubungi Anda di <b data-fill="ct-email"></b> saat ada kegiatan yang sesuai.</p>
+      <button type="button" class="btn btn-outline" id="ct-again">DAFTARKAN ORANG LAIN</button>
+    </div>
+    <p class="cat-sample">Prototipe: formulir belum terhubung ke server. Coba tampilan gagal dengan menambahkan #demo-gagal atau #demo-batas di URL. Saat ini data tidak benar-benar terkirim.</p>
+  </section>
+</div>
+</main>
+</main>
+
+
+<footer id="kontak">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-left">
+        <div class="footer-info">
+          <div class="logo-box"><img src="assets/wwf-logo.svg" alt="WWF" width="64" height="72"></div>
+          <div>
+            <h5>ALAMAT</h5>
+            <p>Jl. Kuala Raja, Dusun Arun, Desa Ujong Blang,<br>Kec. Kuala, Kab. Bireuen, Aceh</p>
+          </div>
+          <div>
+            <h5>KONTAK</h5>
+            <p><a href="mailto:peusanganinitiative@wwf.id">peusanganinitiative@wwf.id</a></p>
+          </div>
+        </div>
+        <nav class="footer-nav" aria-label="Menu footer">
+          <a href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+          <a href="volunteer.html">VOLUNTEER</a>
+          <a href="contact.html">HUBUNGI KAMI</a>
+          <a href="faq.html">FAQ</a>
+        </nav>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/WWFIndonesia" target="_blank" rel="noopener" aria-label="Facebook"><img src="assets/ic-facebook.svg" alt=""></a>
+          <a href="https://www.instagram.com/wwf_id/" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/ic-instagram.svg" alt=""></a>
+          <a href="https://www.youtube.com/@WWFIndonesia" target="_blank" rel="noopener" aria-label="YouTube"><img src="assets/ic-youtube.svg" alt=""></a>
+          <a href="https://www.linkedin.com/company/wwf-indonesia/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/ic-linkedin.svg" alt=""></a>
+        </div>
+      </div>
+      <div class="footer-partners">
+        <h5>DIDUKUNG OLEH</h5>
+        <div class="logos">
+          <img src="assets/footer/partner1.svg" alt="Pemerintah Aceh" style="height:37.6px">
+          <img src="assets/footer/partner2.svg" alt="Mitra" style="height:37.6px">
+          <img src="assets/footer/partner3-hsbc.svg" alt="HSBC" style="height:30px">
+          <img src="assets/footer/partner4.svg" alt="UK International Development" style="height:29.6px">
+          <img src="assets/footer/partner5.svg" alt="Mitra" style="height:37.6px">
+        </div>
+      </div>
+    </div>
+    <div class="brand-wordmark" aria-hidden="true">PEUSANGAN ELEPHANT<br>CONSERVATION INITIATIVE</div>
+    <div class="footer-legal">
+      <p class="copy">© 2026 WWF Indonesia. Hak cipta dilindungi.</p>
+      <div class="right">
+        <a href="#">Kebijakan Privasi</a>
+        <a href="#">Syarat Penggunaan</a>
+        <a class="back-to-top" href="#top" aria-label="Kembali ke atas"><img src="assets/ic-backtotop.svg" alt="" width="48" height="48"></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<script src="assets/js/i18n.js?v=18"></script>
+<script src="admin/samples-more.js?v=6"></script>
+<script src="assets/js/cms.js?v=11"></script>
+<script src="assets/js/site.js?v=20261223zzy"></script>
+<script src="assets/js/role.js?v=20261223zzw"></script>
+<script src="assets/js/auth.js?v=20261224b"></script>
+<script src="assets/js/cookies.js?v=20261223zzw"></script>
+<script src="assets/js/contact.js?v=20261223zzw"></script>
+</body>
+</html>

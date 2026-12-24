@@ -1,0 +1,77 @@
+/* Peta Interaktif (layout A): topic tabs above a large map, side panel with the layers of that topic.
+   Layers come from Admin PECI, Layer Peta (published, Public, placed on "Peta Interaktif"). */
+.pi{padding:56px 0 96px;}
+.pi-head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:32px;}
+.pi-head h1{font-family:var(--font-wwf);font-weight:400;font-size:56px;line-height:.9;text-transform:uppercase;}
+.pi-lead{max-width:440px;font-size:18px;line-height:28px;color:var(--text-secondary);}
+
+/* tabs: one per pillar, the topic colour marks the dot and the active underline */
+.pi-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.pi-tabs button{--c:#000;position:relative;display:flex;align-items:center;gap:10px;padding:14px 20px 16px;font-family:var(--font-wwf);font-size:22px;line-height:24px;
+  text-transform:uppercase;color:var(--text-secondary);transition:color .2s;}
+.pi-tabs button i{width:10px;height:10px;border-radius:50%;background:var(--c);opacity:.45;transition:opacity .2s;}
+.pi-tabs button::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:2px 2px 0 0;background:var(--c);display:none;}
+.pi-tabs button:hover{color:#000;}
+.pi-tabs button[aria-selected="true"]{color:#000;}
+.pi-tabs button[aria-selected="true"] i{opacity:1;}
+.pi-tabs button[aria-selected="true"]::after{display:block;}
+.pi-tabs button:focus-visible{outline:2px solid #000;outline-offset:-2px;border-radius:var(--radius-sm);}
+.pi-tabs [data-topic="wildlife"]{--c:var(--wildlife);}
+.pi-tabs [data-topic="habitat"]{--c:var(--habitat);}
+.pi-tabs [data-topic="community"]{--c:var(--community);}
+.pi-tabs [data-topic="livelihood"]{--c:var(--livelihood);}
+
+.pi-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:stretch;}
+.pi-frame{position:relative;height:clamp(480px,68vh,680px);border-radius:var(--radius-md);overflow:hidden;background:#E9E7DF;}
+.pi-frame .pi-map.mapboxgl-map,.pi-map{position:absolute;inset:0;width:100%;height:100%;}
+.pi-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:row;padding:32px;text-align:center;
+  font-size:15px;line-height:22px;color:var(--text-secondary);background:#E9E7DF;transition:opacity .35s;}
+.pi-state.hide{opacity:0;pointer-events:none;}
+.pi-state.err{flex-direction:column;}
+.pi-state.err strong{font-size:16px;color:#000;}
+.pi-spin{width:18px;height:18px;border-radius:50%;border:2px solid #C9C6BC;border-top-color:#000;animation:pi-spin .8s linear infinite;}
+@keyframes pi-spin{to{transform:rotate(360deg);}}
+
+/* side panel */
+.pi-side{display:flex;flex-direction:column;background:#fff;border-radius:var(--radius-md);padding:24px;min-height:0;overflow:auto;max-height:clamp(480px,68vh,680px);}
+.pi-side h2{font-family:var(--font-wwf);font-weight:400;font-size:32px;line-height:32px;text-transform:uppercase;}
+.pi-sub{margin-top:6px;font-size:14px;line-height:22px;color:var(--text-secondary);}
+.pi-label{margin:24px 0 8px;font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary);}
+.pi-layers{list-style:none;border-top:1px solid var(--border);}
+.pi-layer{border-bottom:1px solid var(--border);padding:12px 0;}
+.pi-layer label{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px;line-height:22px;font-weight:600;}
+.pi-layer input{appearance:none;flex:0 0 36px;width:36px;height:20px;border-radius:10px;background:#C9C6BC;position:relative;cursor:pointer;transition:background .2s;}
+.pi-layer input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;}
+.pi-layer input:checked{background:#000;}
+.pi-layer input:checked::after{transform:translateX(16px);}
+.pi-layer input:focus-visible{outline:2px solid #000;outline-offset:2px;}
+.pi-layer.off .pi-cats{opacity:.4;}
+.pi-cats{list-style:none;margin:10px 0 0 48px;display:flex;flex-direction:column;gap:6px;transition:opacity .2s;}
+.pi-cats li{display:flex;align-items:center;gap:8px;font-size:13px;line-height:18px;color:var(--text-secondary);}
+.pi-cats i{flex:0 0 14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.15);}
+.pi-src{margin-top:8px;font-size:12px;line-height:18px;color:var(--text-source);}
+.pi-empty{border-top:1px solid var(--border);padding-top:16px;font-size:14px;line-height:22px;color:var(--text-secondary);}
+.pi-more{margin-top:auto;padding-top:24px;}
+.pi-more a{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#000;text-decoration:underline;text-underline-offset:3px;}
+.pi-note{margin-top:12px;font-size:12px;line-height:18px;color:var(--text-source);}
+
+/* popup (same look as the Home map) */
+.pi-pop .mapboxgl-popup-content{border-radius:var(--radius-md);padding:14px 16px 12px;box-shadow:0 6px 24px rgba(0,0,0,.16);font-family:inherit;}
+.pi-pop .mapboxgl-popup-close-button{width:28px;height:28px;font-size:18px;color:var(--text-secondary);border-radius:50%;right:4px;top:4px;}
+.pi-pop .pp-layer{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--text-secondary);}
+.pi-pop .pp-layer i{width:10px;height:10px;border-radius:2px;}
+.pi-pop .pp-name{margin:4px 24px 8px 0;font-size:15px;line-height:20px;font-weight:600;}
+.pi-pop dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;line-height:18px;}
+.pi-pop dt{color:var(--text-secondary);}
+.pi-pop dd{text-align:right;font-variant-numeric:tabular-nums;}
+.pi-pop .pp-src{margin-top:8px;font-size:11px;line-height:16px;color:var(--text-source);}
+
+@media (max-width:1024px){
+  .pi-head{flex-direction:column;align-items:flex-start;gap:12px;}
+  .pi-body{grid-template-columns:1fr;}
+  .pi-side{max-height:none;}
+  .pi-tabs{overflow-x:auto;}
+  .pi-tabs button{padding:12px 14px 14px;font-size:18px;white-space:nowrap;}
+}
+.pi-dummy{margin:-8px 0 24px;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;font-size:14px;line-height:22px;color:var(--text-secondary);}
+.pi-dummy strong{color:#000;font-weight:600;}
