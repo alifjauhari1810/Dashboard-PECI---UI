@@ -1,0 +1,7 @@
+CLAUDE.md
+*.md
+briefs
+docs
+anti-slop
+.claude
+.DS_Store
