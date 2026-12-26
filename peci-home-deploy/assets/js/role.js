@@ -5,7 +5,7 @@ PECI.accounts = (function(){
   const key='peci-demo-users-v3', sid='peci-demo-session-v3';
   const features={cms:'Content Management (CMS)',berita:'News & Article','e-learning':'E-Learning',stats:'Statistik','data-petani':'Data Petani',catalog:'Catalog Management','layer-peta':'GIS Management',knowledge:'Knowledge Management',gallery:'Gallery Management','master-data':'Master Data',analytics:'Website Analytics',site:'Site Configuration','activity-log':'Activity Log',pengguna:'Donor Account Management'};
   const mapping={home:'cms',about:'cms',profil:'cms',faq:'cms',topik:'cms',contact:'site',dataset:'stats','angka-kunci':'stats','katalog-gajah':'catalog','katalog-pakan':'catalog',teknologi:'catalog'};
-  const modules={'Berita & Artikel':'berita',Knowledge:'knowledge',Gallery:'gallery','Layer Peta':'layer-peta','Dataset Statistik':'stats','Angka Kunci':'stats','Data Petani':'data-petani','Akun Donor':'pengguna',Home:'cms','Profil Program':'cms',FAQ:'cms','Katalog Gajah':'catalog','Katalog Pakan':'catalog','Teknologi Konservasi':'catalog','Master Data':'master-data','E-Learning':'e-learning','Contact Us':'site'};
+  const modules={'Site Configuration':'site','Topik Wildlife':'cms','Topik Habitat':'cms','Topik Community':'cms','Topik Livelihood':'cms','Berita & Artikel':'berita',Knowledge:'knowledge',Gallery:'gallery','Layer Peta':'layer-peta','Dataset Statistik':'stats','Angka Kunci':'stats','Data Petani':'data-petani','Akun Donor':'pengguna',Home:'cms','Profil Program':'cms',FAQ:'cms','Katalog Gajah':'catalog','Katalog Pakan':'catalog','Teknologi Konservasi':'catalog','Master Data':'master-data','E-Learning':'e-learning','Contact Us':'site'};
   const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date());
   const list=()=>JSON.parse(localStorage.getItem(key)||'[]');
   const get=id=>list().find(u=>u.id===id);
@@ -67,3 +67,27 @@ PECI.accounts = (function(){
   return {audit,features,modules,today,list,get,save,active,current,login,logout,allowed};
 })();
 PECI.role={get:()=>PECI.accounts.current()?.role||'publik',isDonor:()=>PECI.accounts.current()?.role==='donor'};
+
+// Demo only. Production access checks belong in the File API.
+PECI.media = {
+  visible(level, module) {
+    return level==='public' || (level==='donor' && (PECI.role.isDonor() || PECI.accounts.allowed(module)));
+  },
+  async pdf(key, file) {
+    const db = await new Promise((resolve,reject)=>{
+      const req=indexedDB.open('peci-demo-pdf',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('files');
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    try {
+      return await new Promise((resolve,reject)=>{
+        const tx=db.transaction('files',file?'readwrite':'readonly');
+        const store=tx.objectStore('files');
+        const req=file?store.put(file,key):store.get(key);
+        tx.oncomplete=()=>resolve(req.result);
+        tx.onabort=()=>reject(tx.error);
+      });
+    } finally { db.close(); }
+  }
+};

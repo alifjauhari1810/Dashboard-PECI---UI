@@ -28,16 +28,10 @@ window.PECI_DATASET = (function(){
       hint:'Luas antar komoditas bisa tumpang tindih, jadi jumlahnya bukan total lahan.',
       cols:[{k:'commodity_name', t:'text'}, {k:'area_ha', t:'dec', label:'Luas', unit:'ha'}]}
   };
-  /* DRD Data Dictionary DS-AGR-001: 10 planted_* columns (KPI-AGR-012/014, VIS-AGR-010), provisional (DD-007), optional in the file. */
-  var PLANTED = [['planted_robusta_coffee', 'Kopi Robusta'], ['planted_arabica_coffee', 'Kopi Arabica'], ['planted_cocoa', 'Kakao'], ['planted_durian', 'Durian'], ['planted_avocado', 'Alpokat'],
-    ['planted_candlenut', 'Kemiri'], ['planted_jeruk_sayur', 'Jeruk Sayur'], ['planted_jeruk_nipis', 'Jeruk Nipis'], ['planted_petai_papan', 'Petai Papan'], ['planted_lamtaro', 'Lamtaro']];
-  /* CSV-007 DS-AGR-001 (Data Petani): provisional schema per DRD; no names, IDs or coordinates (NF-13). Not in ORDER: own menu. */
   SPECS.farmer = {csv:'CSV-007', ds:'DS-AGR-001', name:'Data Petani', topic:'livelihood', page:'Livelihood', viz:'Ringkasan angka dan grafik jenis bibit', kind:'snap', pii:true,
-    cols:[{k:'record_number', t:'int'}, {k:'land_area_ha', t:'dec', label:'Luas', unit:'ha'}, {k:'planting_zone', t:'text', label:'Zona tanam'}, {k:'land_base', t:'text', label:'Dasar lahan'},
+    cols:[{k:'kode_lahan', t:'text'}, {k:'land_area_ha', t:'dec', label:'Luas', unit:'ha'}, {k:'planting_zone', t:'text', label:'Zona tanam'}, {k:'land_base', t:'text', label:'Dasar lahan'},
       {k:'land_condition', t:'text', label:'Kondisi lahan'}, {k:'land_inventory', t:'text', label:'Inventaris lahan'}, {k:'land_ownership', t:'text', label:'Kepemilikan'},
-      {k:'available_seedling_type', t:'text', label:'Jenis bibit tersedia', req:false}, {k:'available_seedling_count', t:'int', label:'Bibit tersedia', unit:'bibit', req:false},
-      {k:'village_name', t:'text', label:'Desa', opt:true}].concat(PLANTED.map(function(p){ return {k:p[0], t:'int', label:p[1], unit:'bibit', opt:true, planted:true}; }))
-      .concat([{k:'reported_planted_total', t:'int', label:'Total tertanam (laporan)', opt:true}])};
+      {k:'available_seedling_type',t:'text',label:'Jenis bibit tersedia',req:false},{k:'available_seedling_count',t:'int',label:'Bibit tersedia',unit:'bibit',req:false}]};
   [3, 4, 5, 6].forEach(function(i){ SPECS.farmer.cols[i].req = false; });
   SPECS.farmer.key = 'farmer';
   var PII = /(^|_)(nama|name|nik|ktp|kk|phone|hp|telp|telepon|wa|email|alamat|address|lat|lng|lon|long|latitude|longitude|koordinat|coord|x|y)($|_)/;
@@ -57,24 +51,27 @@ window.PECI_DATASET = (function(){
       commodity:{sample:true, active:v([['Kopi',320],['Kakao',240],['Durian',150],['Kemiri',110],['Pinang',80]], '2026'), history:[]}
     }, farmer:seedFarmer()};
   }
-  function seedFarmer(){
-    var R = [[1,2.5,'Zona A','Kategori A','Baik','Kategori A','Milik sendiri','Kopi',120],[2,1.2,'Zona B','Kategori B','Baik','Kategori B','Sewa','Kakao',80],
-      [3,0.8,'Zona A','Kategori A','Sedang','Kategori A','Milik sendiri','Durian',40],[4,1.5,'Zona B','Kategori A','Baik','Kategori B','Milik sendiri','Kopi',90],
-      [5,2,'Zona A','Kategori B','Sedang','Kategori A','Sewa','Kemiri',60],[6,1,'Zona B','Kategori A','Baik','Kategori A','Milik sendiri','Kakao',50]];
-    var TOT = [9800, 7600, 6200, 5100, 4300, 4000, 3500, 3150, 2600, 2000], SH = [.25, .2, .15, .15, .15, .1], VIL = ['Contoh Desa A', 'Contoh Desa A', 'Contoh Desa B', 'Contoh Desa B', 'Contoh Desa C', 'Contoh Desa C'];
-    R = R.map(function(r, i){ var pl = TOT.map(function(t){ var v = 0; if (i < 5) v = Math.round(t * SH[i]); else { v = t; for (var j = 0; j < 5; j++) v -= Math.round(t * SH[j]); } return v; });
-      return r.concat([VIL[i]]).concat(pl).concat([pl.reduce(function(a, b){ return a + b; }, 0)]); });
-    return {sample:true, active:{rows:R, source:'Tim PECI, WWF-Indonesia, data baseline agroforestri', period:'2026', notes:'', by:'Admin 2', at:new Date('2026-12-05T09:00:00').getTime()}, history:[]};
+  const seedFarmer=PeciStats.seed;
+  let baseline;
+  function load(){
+    baseline=localStorage.getItem(KEY);
+    db=JSON.parse(baseline||'null');
+    if(!db?.items?.pop){db=seed();persist();}
+    if(!db.items.farmer)db.items.farmer=seedFarmer();
+    const farmer=db.items.farmer;
+    for(const data of [farmer.active,...farmer.history])data.rows=data.rows.map(r=>r.slice(0,9));
   }
-  function load(){ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e){ db = null; } if (!db || !db.items || !db.items.pop){ db = seed(); persist(); } if (!db.items.farmer || db.items.farmer.active.rows[0].length !== SPECS.farmer.cols.length){ db.items.farmer = seedFarmer(); persist(); } }
-  function persist(){ try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch (e){ return false; } }
+  function persist(){
+    if(localStorage.getItem(KEY)!==baseline)return false;
+    try{const next=JSON.stringify(db);localStorage.setItem(KEY,next);baseline=next;return true;}catch{return false;}
+  }
   function feat(){ return cur === 'farmer' ? 'data-petani' : FEAT; }
   function modName(){ return cur === 'farmer' ? 'Data Petani' : 'Dataset Statistik'; }
   function canImport(){ return !A || !A.level || A.level(feat()) === 'publish'; }
   function fmt(n){ if (n === '' || n == null || isNaN(Number(n))) return esc(String(n == null ? '' : n)); return Number(n).toLocaleString('id-ID', {maximumFractionDigits:2}); }
   function ini(n){ n = String(n || '?').replace(/^Contoh\s+/i, ''); var w = n.split(/\s+/).filter(Boolean); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : '')).toUpperCase(); }
   function label(sp, k){ var c = sp.cols[0]; return c.cats ? (c.cats[k] || k) : String(k); }
-  function count(sp, rows){ return rows.length + (sp.key === 'farmer' ? ' unit lahan' : sp.kind === 'trend' ? ' tahun' : sp.cols[0].k === 'commodity_name' ? ' komoditas' : sp.cols[0].k === 'status' ? ' status' : ' kategori'); }
+  function count(sp, rows){ return (sp.pii?PeciStats.farms(rows).count:rows.length) + (sp.key === 'farmer' ? ' unit lahan' : sp.kind === 'trend' ? ' tahun' : sp.cols[0].k === 'commodity_name' ? ' komoditas' : sp.cols[0].k === 'status' ? ' status' : ' kategori'); }
   function periodEnd(p){ var m = String(p || '').match(/(\d{4})(?!.*\d{4})/); return m ? Number(m[1]) : null; }
   function stale(it){ var y = periodEnd(it.active.period); if (!y) return false; var end = new Date(y, 11, 31).getTime(), t = now() + (demoLater ? 365 * 864e5 : 0); return t - end > 365 * 864e5; }
   function topicIcon(k){ return PECI_ANGKA && PECI_ANGKA.topicIcon ? PECI_ANGKA.topicIcon(k) : ''; }
@@ -100,14 +97,13 @@ window.PECI_DATASET = (function(){
       return [{type:'donut', size:12, label:'Progres desa ramah gajah', source:src, year:yr, data:{unit:'desa', goal:true, share:true,
         items:[['planned', 'Direncanakan'], ['prepared', 'Dipersiapkan'], ['running', 'Berjalan']].filter(function(c){ return m[c[0]] != null; }).map(function(c){ return {label:c[1], value:m[c[0]]}; })}}]; },
     farmer:function(r, src, yr){
-      var cols = SPECS.farmer.cols, ha = 0, av = 0, pt = {}, has = false;
-      r.forEach(function(x){ ha += Number(x[1]) || 0; av += Number(x[8]) || 0;
-        cols.forEach(function(c, ci){ if (c.planted && x[ci] !== '' && x[ci] != null){ has = true; pt[c.label] = (pt[c.label] || 0) + Number(x[ci]); } }); });
-      var tot = Object.keys(pt).reduce(function(a, k){ return a + pt[k]; }, 0);
-      return [{type:'statrow', size:12, headline:false, source:src + ' (tanpa nama)', year:yr, data:{items:[
-          {label:'Unit lahan tercatat', value:r.length, unit:'lahan'}, {label:'Total luas lahan', value:Math.round(ha * 10) / 10, unit:'ha'},
-          has ? {label:'Bibit tertanam', value:tot, unit:'bibit'} : {label:'Bibit tersedia', value:av, unit:'bibit'}]}},
-        {type:'columns', size:12, label:'Jenis bibit', source:src, year:yr, data:{unit:'bibit', items:Object.keys(pt).sort(function(a, b){ return pt[b] - pt[a]; }).map(function(k){ return {label:k, value:pt[k]}; })}}]; },
+      const info=PeciStats.farms(r);
+      const cards=[{type:'statrow',size:12,headline:false,source:src,year:yr,data:{items:[
+        {label:'Jumlah lahan',value:info.count,unit:'lahan'},
+        {label:'Total luas lahan',value:info.total,unit:'ha'},
+        {label:'Rata-rata luas',value:info.average,unit:'ha'}]}}];
+      if(info.seeds.length)cards.push({type:'columns',size:12,label:'Bibit tersedia',source:src,year:yr,data:{unit:'bibit',items:info.seeds.map(([label,value])=>({label,value}))}});
+      return cards;},
     commodity:function(r, src, yr){ return [{type:'donut', size:12, label:'Luas per komoditas', context:'Kopi dan kakao memberi hasil, sementara pohon seperti durian dan kemiri menjaga tutupan lahan.', source:src, year:yr,
        data:{unit:'ha', wholeWord:'lahan', share:true, countLabel:'komoditas', items:r.map(function(x){ return {label:String(x[0]), value:x[1], icon:String(x[0]).trim().toLowerCase()}; })}}]; }
   };
@@ -152,31 +148,39 @@ window.PECI_DATASET = (function(){
     var miss = need.filter(function(k, i){ return head.indexOf(k) === -1 && !sp.cols[i].opt; }), extra = head.filter(function(h){ return need.indexOf(h) === -1; });
     if (miss.length) res.file.push('Kolom wajib tidak ada: ' + miss.join(', ') + '. Pakai template agar nama kolom tepat.');
     var pii = sp.pii ? extra.filter(function(h){ return PII.test(h); }) : [];
-    if (pii.length){ res.file.push('File berisi kolom data pribadi: ' + pii.join(', ') + '. Hapus kolom ini sebelum mengunggah. Data Petani tidak boleh memuat nama, nomor identitas, kontak, alamat, atau koordinat.'); extra = extra.filter(function(h){ return pii.indexOf(h) === -1; }); }
-    if (extra.length) res.file.push('Kolom tidak dikenal: ' + extra.join(', ') + '. Hapus kolom ini; hanya kolom template yang diterima.');
+    if (pii.length){ res.file.push('File berisi kolom data pribadi. Hapus kolom ini sebelum mengunggah. Data Petani tidak boleh memuat nama, nomor identitas, kontak, alamat, atau koordinat.'); extra = extra.filter(function(h){ return pii.indexOf(h) === -1; }); }
+    if (extra.length) res.file.push('Ada kolom yang tidak dikenal. Hapus kolom ini; hanya kolom template yang diterima.');
     if (res.file.length) return res;
-    var idx = need.map(function(k){ return head.indexOf(k); }), seen = {};
+    var idx=need.map(k=>head.indexOf(k)),seen=Object.create(null);const plots=new Map();
     for (var li = 1; li < lines.length; li++){
       var cells = splitLine(lines[li]), row = idx.map(function(i){ return cells[i] == null ? '' : cells[i]; }), ln = li + 1;
-      row._line = ln;
+      row._line=ln;
+      if(cells.length!==head.length || (lines[li].match(/"/g)||[]).length%2){
+        res.errs.push({line:ln,col:'CSV',msg:'Periksa jumlah kolom dan tanda kutip'});continue;
+      }
       sp.cols.forEach(function(c, ci){
         var v = row[ci];
         function err(m){ res.errs.push({line:ln, col:c.k, msg:m}); }
         if (v === ''){ if (c.opt || c.req === false) return; err('Wajib diisi'); return; }
         if (c.t === 'year'){ if (!/^\d{4}$/.test(v)) return err('Tahun harus 4 angka, misal 2025'); row[ci] = Number(v); }
-        else if (c.t === 'int'){ if (!/^\d+$/.test(v)) return err(/[.,]\d{3}/.test(v) ? 'Tanpa pemisah ribuan, tulis ' + v.replace(/[.,]/g, '') : /^-/.test(v) ? 'Tidak boleh negatif' : 'Harus bilangan bulat'); row[ci] = Number(v); }
-        else if (c.t === 'dec'){ if (/,/.test(v)) return err('Pakai titik untuk desimal, misal ' + v.replace(',', '.')); if (!/^\d+(\.\d+)?$/.test(v)) return err(/^-/.test(v) ? 'Tidak boleh negatif' : 'Harus angka'); row[ci] = Number(v); }
-        else if (c.t === 'cat'){ var k = v.toLowerCase(); if (!c.cats[k]) return err('Nilai "' + v + '" tidak dikenal. Pilihan: ' + Object.keys(c.cats).join(', ')); row[ci] = k; }
+        else if(c.t==='int'){if(!/^\d+$/.test(v)||!Number.isSafeInteger(+v))return err('Gunakan bilangan bulat nonnegatif');row[ci]=+v;}
+        else if(c.t==='dec'){if(!/^\d+(\.\d+)?$/.test(v)||!Number.isFinite(+v))return err('Gunakan angka nonnegatif dengan titik desimal');row[ci]=+v;}
+        else if(c.t==='cat'){var k=v.toLowerCase();if(!Object.hasOwn(c.cats,k))return err('Pilihan: '+Object.keys(c.cats).join(', '));row[ci]=k;}
+        else if(sp.pii&&ci===0&&!/^(?!\d{10,}$)[a-z0-9_-]{1,48}$/i.test(v))err('Gunakan kode lahan anonim');
+        else if(sp.pii&&ci>0&&(!/^[\p{L}][\p{L}0-9 /().-]*$/u.test(v)||/\d{5}/.test(v)||/\b(?:nik|email|nama petani|telepon|latitude|longitude)\b/i.test(v)))err('Gunakan label kategori tanpa data pribadi');
       });
-      var key = String(row[0]).trim().toLowerCase();
-      if (row[0] !== '' && seen[key]) res.errs.push({line:ln, col:sp.cols[0].k, msg:'Duplikat dengan baris ' + seen[key] + '. Setiap ' + sp.cols[0].k + ' hanya boleh satu kali'});
+      var key=String(row[0]).trim().toLowerCase();
+      if(sp.pii){
+        const prev=plots.get(key);
+        if(prev){
+          for(let j=1;j<=6;j++)if(row[j]!==prev[j])res.errs.push({line:ln,col:need[j],msg:'Berbeda dengan data lahan pada baris '+prev._line});
+        }else plots.set(key,row);
+        if((row[7]==='')!==(row[8]===''))res.errs.push({line:ln,col:need[row[7]===''?7:8],msg:'Jenis dan jumlah bibit wajib berpasangan'});
+        key+='|'+String(row[7]).toLowerCase();
+      }
+      if(seen[key])res.errs.push({line:ln,col:sp.pii?'kode_lahan + available_seedling_type':need[0],msg:'Duplikat dengan baris '+seen[key]});
       else if (row[0] !== '') seen[key] = ln;
       res.rows.push(row);
-    }
-    if (sp.key === 'farmer' && !res.errs.length){
-      var ti = need.indexOf('reported_planted_total'), bad = [];
-      res.rows.forEach(function(r){ if (r[ti] === '') return; var sum = 0, any = false; sp.cols.forEach(function(c, ci){ if (c.planted && r[ci] !== ''){ any = true; sum += Number(r[ci]); } }); if (any && sum !== Number(r[ti])) bad.push('baris ' + r._line + ' (' + fmt(sum) + ' vs ' + fmt(r[ti]) + ')'); });
-      if (bad.length) res.warn.push('Jumlah kolom planted_* tidak sama dengan reported_planted_total di ' + bad.join(', ') + '. Website memakai jumlah per jenis; total laporan tidak ditambahkan lagi.');
     }
     if (!res.rows.length) res.file.push('File hanya berisi header. Isi minimal satu baris data.');
     if (sp.kind === 'trend' && active && !res.errs.length){
@@ -189,16 +193,16 @@ window.PECI_DATASET = (function(){
   function short(r){ var v = r.slice(1).filter(function(x){ return x !== '' && x != null; }); return v.slice(0, 3).map(fmt).join(' \u00b7 ') + (v.length > 3 ? ' <span class="row-meta">+' + (v.length - 3) + ' kolom</span>' : ''); }
   function diffHtml(sp, oldR, newR){
     var o = {}, n = {}, rows = [];
-    function key(r){ return String(r[0]).trim().toLowerCase(); }
+    function key(r){return String(r[0]).toLowerCase()+(sp.pii?'|'+String(r[7]).toLowerCase():'');}
     oldR.forEach(function(r){ o[key(r)] = r; }); newR.forEach(function(r){ n[key(r)] = r; });
     Object.keys(n).forEach(function(k){ if (!o[k]){ rows.push([label(sp, n[k][0]), sp.cols.length > 2 ? 'Semua kolom' : sp.cols[1].label, '\u2014', short(n[k]), 'baru']); return; } sp.cols.slice(1).forEach(function(c, ci){
       var nv = n[k][ci + 1], ov = o[k] ? o[k][ci + 1] : null;
       if (ov == null) rows.push([label(sp, n[k][0]), c.label, '\u2014', fmt(nv), 'baru']);
-      else if (String(ov) !== String(nv) && Number(ov) !== Number(nv)) rows.push([label(sp, n[k][0]), c.label, fmt(ov), fmt(nv), isNaN(Number(nv)) ? 'diubah' : Number(nv) > Number(ov) ? 'naik' : 'turun']);
+      else if (String(ov) !== String(nv) && (!Number.isFinite(+ov)||!Number.isFinite(+nv)||Number(ov)!==Number(nv))) rows.push([label(sp, n[k][0]), c.label, fmt(ov), fmt(nv), isNaN(Number(nv)) ? 'diubah' : Number(nv) > Number(ov) ? 'naik' : 'turun']);
     }); });
     Object.keys(o).forEach(function(k){ if (!n[k]) rows.push([label(sp, o[k][0]), sp.cols.length > 2 ? 'Semua kolom' : '', short(o[k]), '\u2014', 'hilang']); });
     if (!rows.length) return '';
-    return '<div class="ds-diff"><p class="ds-cl">' + rows.length + ' perubahan dari data aktif</p><table class="table ds-tbl"><thead><tr><th scope="col">' + esc(sp.cols[0].k === 'year' ? 'Tahun' : sp.cols[0].k === 'record_number' ? 'Nomor record' : 'Kategori') + '</th>' + (sp.cols.length > 2 ? '<th scope="col">Kolom</th>' : '') + '<th scope="col" class="num">Sekarang</th><th scope="col" class="num">Baru</th><th scope="col"></th></tr></thead><tbody>' +
+    return '<div class="ds-diff"><p class="ds-cl">' + rows.length + ' perubahan dari data aktif</p><table class="table ds-tbl"><thead><tr><th scope="col">' + esc(sp.cols[0].k === 'year' ? 'Tahun' : sp.cols[0].k === 'kode_lahan' ? 'Nomor record' : 'Kategori') + '</th>' + (sp.cols.length > 2 ? '<th scope="col">Kolom</th>' : '') + '<th scope="col" class="num">Sekarang</th><th scope="col" class="num">Baru</th><th scope="col"></th></tr></thead><tbody>' +
       rows.map(function(r){ return '<tr><td>' + esc(r[0]) + '</td>' + (sp.cols.length > 2 ? '<td>' + esc(r[1]) + '</td>' : '') + '<td class="num">' + r[2] + '</td><td class="num"><strong>' + r[3] + '</strong></td><td class="ds-chg is-' + r[4] + '">' + r[4] + '</td></tr>'; }).join('') + '</tbody></table></div>';
   }
   function periodOf(sp, rows){ if (sp.kind !== 'trend' || !rows.length) return ''; var ys = rows.map(function(r){ return r[0]; }); return Math.min.apply(0, ys) + '\u2013' + Math.max.apply(0, ys); }
@@ -206,6 +210,10 @@ window.PECI_DATASET = (function(){
 
   /* ---------- list page ---------- */
   function render(sub, helpers){
+    if(sub==='farmer'&&!PECI.accounts.allowed('data-petani')){
+      helpers.main.innerHTML='<p role="alert">Akses Data Petani diperlukan.</p>';
+      return;
+    }
     A = helpers; load(); imp = null; cur = sub === 'farmer' ? 'farmer' : sub && SPECS[sub] && sub !== 'farmer' ? sub : null;
     if (sub && !cur){ A.main.innerHTML = '<div class="page"><section class="empty"><h1 class="page-title" tabindex="-1">Dataset tidak ditemukan</h1><a class="btn" href="#/dataset">Kembali ke Dataset Statistik</a></section></div>'; return; }
     A.setCrumbs(cur === 'farmer' ? ['Data & peta', 'Data Petani'] : cur ? ['Data & peta', 'Dataset Statistik', SPECS[cur].name] : ['Data & peta', 'Dataset Statistik']);
@@ -277,7 +285,7 @@ window.PECI_DATASET = (function(){
     var h = '<div class="page page-wide ds-page">' + (F ? '' : '<a class="back" href="#/dataset">' + I('back') + 'Dataset Statistik</a>') +
       '<div class="page-head"><div><h1 class="page-title" tabindex="-1">' + esc(sp.name) + '</h1><p class="page-desc ds-meta"><span class="ds-topic" style="color:' + COLOR[sp.topic] + '">' + topicIcon(sp.topic) + sp.page + '</span>' +
       '<span>' + sp.csv + ' \u00b7 ' + sp.ds + '</span><span>' + esc(sp.viz) + ' di halaman ' + sp.page + '</span></p>' +
-      (F ? '<p class="page-desc">Data lahan petani penerima manfaat dari satu file CSV. File asli hanya dilihat tim; website hanya menampilkan ringkasannya.</p>' : '') + '</div></div>';
+      (F ? '<p class="page-desc">Gunakan kode_lahan anonim yang sama untuk setiap jenis bibit di lahan yang sama. Jangan masukkan nama, identitas, kontak, atau koordinat. Situs hanya menampilkan statistik agregat.</p>' : '') + '</div></div>';
     if (state === 'gagal'){ A.main.innerHTML = h + '<section class="empty" role="alert"><h2>Dataset belum bisa dimuat</h2><p>Grafik di website tetap memakai data terakhir. Coba muat ulang.</p><button type="button" class="btn" id="ds-retry">Muat ulang</button></section>' + demoBar() + '</div>'; return bindDemo(drawDetail); }
     /* active data */
     h += '<section class="ds-panel" aria-labelledby="ds-act-h"><div class="ds-ph"><h2 id="ds-act-h">Data aktif</h2><span class="ds-live">' + I('eye', 'ic') + 'Tayang di website</span>' +
@@ -310,7 +318,7 @@ window.PECI_DATASET = (function(){
     var meta = i ? i.meta : {source:a.source, period:sp.kind === 'snap' ? a.period : '', notes:''};
     var h = '<section class="ds-panel ds-imp" aria-labelledby="ds-imp-h"><div class="ds-ph"><h2 id="ds-imp-h">Perbarui data</h2><span class="ds-safe">' + I('shield', 'ic') + 'Data lama tetap tayang sampai proses selesai.</span></div><ol class="ds-steps">';
     h += step(1, 'Siapkan file dari template', '<p class="ds-p">Kolom: ' + sp.cols.map(function(c){ return '<code>' + c.k + '</code>'; }).join(' ') + '. Simpan sebagai CSV UTF-8 dengan pemisah koma, desimal pakai titik.' + (sp.hint ? ' ' + esc(sp.hint) : '') + '</p>' +
-      '<div class="ds-row"><button type="button" class="btn btn-sm" id="ds-tpl">' + I('download') + 'Unduh template berisi data aktif</button><span class="row-meta">File baru mengganti seluruh data, jadi sertakan semua ' + (sp.kind === 'trend' ? 'tahun' : 'kategori') + ' yang masih berlaku.</span></div>', hasFile ? 'done' : 'now');
+      '<div class="ds-row"><button type="button" class="btn btn-sm" id="ds-tpl">' + I('download') + 'Unduh template berisi data ' + (sp.pii ? 'contoh' : 'aktif') + '</button><span class="row-meta">File baru mengganti seluruh data, jadi sertakan semua ' + (sp.kind === 'trend' ? 'tahun' : 'kategori') + ' yang masih berlaku.</span></div>', hasFile ? 'done' : 'now');
     h += step(2, 'Unggah file dan isi keterangan', '<div class="ds-drop' + (hasFile ? ' has' : '') + '"><input type="file" id="ds-file" accept=".csv,text/csv" class="sr-only"><label for="ds-file" class="btn btn-sm">' + I('plus') + (hasFile ? 'Ganti file' : 'Pilih file CSV') + '</label>' +
       (hasFile ? '<span class="ds-fn">' + I('doc', 'ic') + esc(i.name) + '</span>' : '<span class="row-meta">Maksimal 10 MB</span>') +
       '<span class="ds-try">Coba: <button type="button" class="link-btn" data-demo="ok">file valid</button> \u00b7 <button type="button" class="link-btn" data-demo="err">file dengan error</button> \u00b7 <button type="button" class="link-btn" data-demo="semi">titik koma</button>' + (cur === 'farmer' ? ' \u00b7 <button type="button" class="link-btn" data-demo="pii">ada nama dan koordinat</button>' : '') + '</span></div>' +
@@ -333,7 +341,6 @@ window.PECI_DATASET = (function(){
         b3 += v.warn.map(function(w){ return '<p class="ak-warn" role="status">' + I('compare', 'ic') + '<span>' + esc(w) + '</span></p>'; }).join('');
         if (!v.errs.length) b3 += diffHtml(sp, a.rows, v.rows) + '<div class="ds-cmp"><p class="ds-cl">Tampilan setelah diganti</p>' + chart(sp, v.rows, {id:'cmp-b', meta:{source:(i.meta && i.meta.source) || a.source, period:sp.kind === 'trend' ? periodOf(sp, v.rows) : (i.meta && i.meta.period) || a.period}}) + '</div>' +
           '<details class="ds-raw"><summary>Lihat isi file</summary>' + table(sp, v.rows) + '</details>';
-        else b3 += '<details class="ds-raw" open><summary>Lihat isi file</summary>' + table(sp, v.rows, v.errs) + '</details>';
       }
     } else b3 = '<p class="row-meta">Hasil pemeriksaan muncul setelah file diunggah.</p>';
     h += step(3, 'Periksa hasil validasi', b3, !v ? 'todo' : valid ? 'done' : 'now');
@@ -349,10 +356,10 @@ window.PECI_DATASET = (function(){
     var a = db.items[cur].active, rows = a.rows.map(function(r){ return r.slice(); });
     if (kind === 'semi') return sp.cols.map(function(c){ return c.k; }).join(';') + '\n' + rows.map(function(r){ return r.join(';'); }).join('\n');
     if (cur === 'farmer'){
-      if (kind === 'pii') return 'record_number,nama_petani,land_area_ha,planting_zone,land_base,land_condition,land_inventory,land_ownership,available_seedling_type,available_seedling_count,latitude\n1,Contoh Nama,2.5,Zona A,Kategori A,Baik,Kategori A,Milik sendiri,Kopi,120,4.91\n';
-      var mx = Math.max.apply(0, rows.map(function(r){ return r[0]; }));
-      rows.push([mx + 1, 1.8, 'Zona A', 'Kategori A', 'Baik', 'Kategori A', 'Milik sendiri', 'Alpokat', 70, 'Contoh Desa C', 100, 80, 60, 40, 70, 30, 20, 20, 10, 10, 440]);
-      if (kind === 'err'){ rows[1][1] = ''; rows[2][8] = '1.250'; rows.push(rows[0].slice()); }
+      if (kind === 'pii') return 'kode_lahan,nama_petani,land_area_ha,planting_zone,land_base,land_condition,land_inventory,land_ownership,available_seedling_type,available_seedling_count,latitude\n1,Contoh Nama,2.5,Zona A,Kategori A,Baik,Kategori A,Milik sendiri,Kopi,120,4.91\n';
+      const mx=Date.now();
+      rows.push(['L'+mx,1.8,'Zona A','Kategori A','Baik','Kategori A','Milik sendiri','Alpukat',70]);
+      if(kind==='err'){rows.push([...rows[0]]);rows.at(-1)[1]=-1;}
       return toCsv(sp, rows);
     }
     if (sp.kind === 'trend'){
@@ -368,7 +375,7 @@ window.PECI_DATASET = (function(){
     function on(s, ev, fn){ var el = m.querySelector(s); if (el) el.addEventListener(ev, fn); }
     bindDemo(drawDetail);
     on('#ds-tpl', 'click', function(){
-      var blob = new Blob(['\uFEFF' + toCsv(sp, it.active.rows)], {type:'text/csv;charset=utf-8'}), url = URL.createObjectURL(blob), el = document.createElement('a');
+      var blob = new Blob(['\uFEFF' + toCsv(sp, sp.pii ? seedFarmer().active.rows : it.active.rows)], {type:'text/csv;charset=utf-8'}), url = URL.createObjectURL(blob), el = document.createElement('a');
       el.href = url; el.download = sp.csv.toLowerCase() + '-' + cur + '.csv'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
       A.toast('Template ' + sp.csv + ' diunduh.');
     });
@@ -392,8 +399,8 @@ window.PECI_DATASET = (function(){
         '<p class="hint">Versi sekarang disimpan di Riwayat versi dan bisa dipulihkan.</p>',
         actions:[{label:'Batal'}, {label:'Ganti ' + a.rows.length + ' baris dengan ' + nv.length + ' baris baru', kind:'primary', onClick:function(){
           if (demoFail){ A.toast('Data belum bisa diganti karena koneksi terputus. Data lama tetap tayang; coba lagi.'); return; }
-          it.history.unshift(a); it.active = {rows:nv, source:md.source.trim(), period:per, notes:md.notes.trim(), by:'Superadmin', at:now(), file:imp.name}; it.sample = false;
-          if (!persist()){ A.toast('Data belum tersimpan. Data lama tetap tayang.'); return; }
+          it.history.unshift(a); it.active = {rows:nv, source:md.source.trim(), period:per, notes:md.notes.trim(), by:PECI.accounts.current()?.name, at:now(), file:imp.name}; it.sample = false;
+          if(!persist()){load();imp=null;drawDetail();A.toast('Gagal menyimpan atau versi data berubah. Tinjau kembali sebelum mengimpor.');return;}
           if (window.PECI_LOG) PECI_LOG.add({action:'Mengganti data', module:modName(), target:sp.name, changes:[['Isi', count(sp, a.rows), count(sp, nv)], ['Periode', a.period, per], ['Sumber', a.source, md.source.trim()]], result:'Berhasil', note:imp.name});
           imp = null; drawDetail('#ds-act-h'); A.toast((cur === 'farmer' ? 'Data Petani diganti. Ringkasan' : 'Data ' + sp.name + ' diganti. Grafik') + ' di ' + sp.page + ' sudah memakai data baru.');
         }}]});
@@ -402,7 +409,7 @@ window.PECI_DATASET = (function(){
       var i = Number(b.dataset.restore), v = it.history[i];
       UI.modal({title:'Pulihkan versi ' + v.period + '?', body:'<p>Data aktif (' + count(sp, it.active.rows) + ', ' + esc(it.active.period) + ') diganti dengan versi dari ' + UI.when(v.at) + ' (' + count(sp, v.rows) + ', ' + esc(v.period) + '). Grafik di halaman ' + sp.page + ' langsung berubah.</p><p class="hint">Data aktif sekarang tetap disimpan di Riwayat versi.</p>',
         actions:[{label:'Batal'}, {label:'Pulihkan versi ' + v.period, kind:'primary', onClick:function(){
-          var old = it.active; it.history.splice(i, 1); it.history.unshift(old); it.active = Object.assign({}, v, {by:'Superadmin', at:now()}); persist();
+          const old=it.active;it.history.splice(i,1);it.history.unshift(old);it.active={...v,by:PECI.accounts.current()?.name,at:now()};if(!persist()){load();drawDetail();A.toast('Versi berubah atau penyimpanan penuh. Pemulihan dibatalkan.');return;}
           if (window.PECI_LOG) PECI_LOG.add({action:'Memulihkan versi', module:modName(), target:sp.name, changes:[['Periode', old.period, v.period]], result:'Berhasil'});
           drawDetail('#ds-act-h'); A.toast('Versi ' + v.period + ' dipulihkan.');
         }}]});

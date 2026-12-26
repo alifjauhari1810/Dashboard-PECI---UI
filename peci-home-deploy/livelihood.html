@@ -11,7 +11,25 @@
 <link rel="stylesheet" href="assets/css/base.css?v=20261224e">
 <link rel="stylesheet" href="assets/css/topic.css?v=20261224a">
 <link rel="stylesheet" href="assets/css/mobile.css?v=14">
-</head>
+<style>
+.farm-panel{width:100%;min-width:0}
+.farm-filters,.farm-summary,.farm-groups{display:flex;gap:24px;flex-wrap:wrap;margin:24px 0}
+.farm-filters{align-items:end}
+.farm-filters fieldset{border:0;margin:0;padding:0;min-width:0}
+.farm-filters legend,.farm-source,.farm-summary span{font-size:14px;font-weight:600}
+.farm-filters .chip{padding:9px 14px;border:1px solid #ccc;border-radius:24px;margin:6px 5px 0 0;background:white;color:#222;cursor:pointer}
+.farm-filters .chip[aria-pressed=true]{background:var(--topic,#812990);color:white}
+.farm-reset{background:none;border:0;text-decoration:underline;cursor:pointer;padding:10px 0}
+.farm-summary>div{flex:1 1 160px;border-top:2px solid var(--topic,#812990);padding:12px 0}
+.farm-summary strong{display:block;font-size:34px}
+.farm-block{flex:1 1 42%;min-width:min(100%,320px);padding:12px 0}
+.farm-block h3{font-size:19px;margin:0 0 12px}
+.farm-block table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+.farm-block th,.farm-block td{text-align:left;padding:9px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
+.farm-block th{width:40%;font-weight:400}
+.farm-block td:last-child{width:22%;text-align:right;font-weight:700}
+.farm-bar{height:10px;background:var(--topic,#812990)}
+</style></head>
 <body class="topic-page t-livelihood">
 
 <!-- ================= HEADER ================= -->
@@ -37,13 +55,8 @@
           <a href="livelihood.html" class="active" aria-current="page">LIVELIHOOD</a>
         </div>
       </div>
-      <div class="nav-item">
-        <button class="nav-link" aria-expanded="false" aria-haspopup="true">KNOWLEDGE &amp; E-LEARNING <img src="assets/ic-chevron.svg" alt=""></button>
-        <div class="dropdown">
-          <a href="knowledge.html">KNOWLEDGE</a>
-          <a href="elearning.html">E-LEARNING</a>
-        </div>
-      </div>
+      <div class="nav-item"><a class="nav-link" href="knowledge.html">KNOWLEDGE</a></div>
+      <div class="nav-item"><a class="nav-link" href="elearning.html">E-LEARNING</a></div>
       <div class="nav-item"><a class="nav-link" href="berita.html">BERITA &amp; ARTIKEL</a></div>
       <div class="nav-item"><a class="nav-link" href="galeri.html">GALERI</a></div>
       <div class="nav-item"><a class="nav-link" href="volunteer.html">VOLUNTEER</a></div>
@@ -57,7 +70,7 @@
           <a href="#" data-lang="en" lang="en">ENGLISH</a>
         </div>
       </div>
-    <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+    <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
     <a class="account-action" href="#">MASUK</a>
     <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
@@ -141,7 +154,7 @@
         <h2 class="t-next-title">Kebun yang memberi hidup</h2>
         <p>Donasi Anda membantu petani di lanskap Peusangan menanam dan merawat kebun agroforestri yang ramah gajah.</p>
       </div>
-      <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG USAHA RAMAH GAJAH<span class="visually-hidden"> (membuka tab baru)</span></a>
+      <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG USAHA RAMAH GAJAH<span class="visually-hidden"> (membuka tab baru)</span></a>
     </aside>
   </div>
 </div>
@@ -151,14 +164,14 @@
   <div class="wrap">
     <section class="t-section" aria-labelledby="h-petani">
       <div class="section-head">
-        <h2 class="section-title" id="h-petani">Siapa yang menanam?</h2>
+        <h2 class="section-title" id="h-petani">Profil lahan agroforestri</h2>
       </div>
       <div class="fact-grid" data-facts="farmers"></div>
     </section>
 
     <section class="t-section" aria-labelledby="h-bibit">
       <div class="section-head">
-        <h2 class="section-title" id="h-bibit">Bibit apa yang paling banyak?</h2>
+        <h2 class="section-title" id="h-bibit">Ketersediaan bibit</h2>
       </div>
       <div class="fact-grid" data-facts="seedlings"></div>
     </section>
@@ -168,7 +181,7 @@
         <h2 class="t-next-title">Satu bibit, satu langkah</h2>
         <p>Donasi Anda membantu petani menanam lebih banyak bibit di kebun agroforestri yang ramah gajah.</p>
       </div>
-      <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG USAHA RAMAH GAJAH<span class="visually-hidden"> (membuka tab baru)</span></a>
+      <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG USAHA RAMAH GAJAH<span class="visually-hidden"> (membuka tab baru)</span></a>
     </aside>
   </div>
 </div>
@@ -190,7 +203,7 @@
           </div>
         </div>
         <nav class="footer-nav" aria-label="Menu footer">
-          <a href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+          <a data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
           <a href="volunteer.html">VOLUNTEER</a>
           <a href="contact.html">HUBUNGI KAMI</a>
           <a href="faq.html">FAQ</a>
@@ -225,16 +238,17 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n.js?v=18"></script>
+<script src="assets/js/i18n.js?v=batch2"></script>
 <script src="admin/samples-more.js?v=6"></script>
-<script src="assets/js/cms.js?v=11"></script>
-<script src="assets/js/site.js?v=20261223zzy"></script>
+<script src="assets/js/statistics.js?v=batch5"></script>
+<script src="assets/js/cms.js?v=batch6"></script>
+<script src="assets/js/site.js?v=batch6"></script>
 <script src="assets/js/role.js?v=20261223zzw"></script>
 <script src="assets/js/auth.js?v=20261224b"></script>
-<script src="assets/js/cookies.js?v=20261223zzw"></script>
+<script src="assets/js/cookies.js?v=batch6"></script>
 <script src="assets/js/commodity-icons.js?v=20261223zzw"></script>
 <script src="assets/js/facts.js?v=20261223zzwe"></script>
 <script src="assets/js/topic.js?v=20261223zzw"></script>
-<script src="assets/js/livelihood.js?v=20261223zzw"></script>
+<script src="assets/js/livelihood.js?v=batch5"></script>
 </body>
 </html>

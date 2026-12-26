@@ -353,9 +353,9 @@ window.PECI_BERITA = (function(){
       '<fieldset class="form-body"' + (arch ? ' disabled' : '') + '>' +
       /* cover (language-neutral) */
       '<div class="field"><span class="label" id="lbl-cover">Foto sampul</span><div class="cover' + (W.cover.src ? ' has' : '') + '" id="cover">' +
-      (W.cover.src ? '<img src="' + esc(src(W.cover.src)) + '" alt="">' : '<p>JPG, PNG, atau WebP, maksimal 5 MB. Rasio 2:1 paling pas.</p>') +
+      (W.cover.src ? '<img src="' + esc(src(W.cover.src)) + '" alt="">' : '<p>JPG, PNG, WebP, atau AVIF, maksimal 15 MB. Rasio 2:1 paling pas.</p>') +
       '<div class="cover-actions"><label class="btn btn-sm" for="f-cover">' + (W.cover.src ? 'Ganti foto' : 'Pilih foto') + '</label>' +
-      '<input id="f-cover" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-labelledby="lbl-cover" aria-describedby="err-cover">' +
+      '<input id="f-cover" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-labelledby="lbl-cover" aria-describedby="err-cover">' +
       (W.cover.src ? '<button type="button" class="link-btn" id="cover-rm">Hapus foto</button>' : '') + '</div></div>' + fieldErr('cover') +
       '<label class="sub-label" for="f-credit">Kredit foto</label><input id="f-credit" class="input" data-k="credit" placeholder="Tim PECI / WWF-Indonesia" value="' + esc(W.cover.credit) + '"></div>' +
       /* language tabs */
@@ -468,8 +468,8 @@ window.PECI_BERITA = (function(){
       var f = e.target.files[0]; if (!f) return;
       var err = $('#err-cover');
       if (demoFailUpload){ showErr(err, 'Foto belum terunggah karena koneksi terputus. Pilih foto lagi.'); return; }
-      if (f.size > 5 * 1024 * 1024){ showErr(err, 'Foto ' + (f.size / 1048576).toFixed(1) + ' MB, lebih dari batas 5 MB. Perkecil ukurannya lalu pilih lagi.'); return; }
-      if (!/^image\/(jpeg|png|webp)$/.test(f.type)){ showErr(err, 'Format belum didukung. Gunakan JPG, PNG, atau WebP.'); return; }
+      if (f.size > 15 * 1024 * 1024){ showErr(err, 'Foto ' + (f.size / 1048576).toFixed(1) + ' MB, lebih dari batas 15 MB. Perkecil ukurannya lalu pilih lagi.'); return; }
+      if (!/^image\/(jpeg|png|webp|avif)$/.test(f.type)){ showErr(err, 'Format belum didukung. Gunakan JPG, PNG, WebP, atau AVIF.'); return; }
       W.cover.src = URL.createObjectURL(f); markDirty(); renderForm(); A.toast('Foto sampul diunggah.');
     });
     $('#cover-rm') && $('#cover-rm').addEventListener('click', function(){ W.cover.src = ''; markDirty(); renderForm(); });
@@ -526,7 +526,7 @@ window.PECI_BERITA = (function(){
   }
   function insertImage(ed){
     var sel = window.getSelection(), range = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null, url = '';
-    var w = UI.modal({title:'Sisipkan gambar', body:'<div class="field"><label for="m-file">Gambar</label><input id="m-file" type="file" accept="image/jpeg,image/png,image/webp"><p class="field-err" id="m-file-err" hidden></p></div>' +
+    var w = UI.modal({title:'Sisipkan gambar', body:'<div class="field"><label for="m-file">Gambar</label><input id="m-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><p class="field-err" id="m-file-err" hidden></p></div>' +
       '<div class="field"><label for="m-alt">Teks alt</label><input id="m-alt" class="input"></div>' +
       '<div class="field"><label for="m-cap">Keterangan <span class="opt">opsional</span></label><input id="m-cap" class="input"></div>' +
       '<div class="field"><label for="m-cr">Kredit foto</label><input id="m-cr" class="input" placeholder="Tim PECI / WWF-Indonesia"></div>',
@@ -543,7 +543,8 @@ window.PECI_BERITA = (function(){
       var f = e.target.files[0], err = w.querySelector('#m-file-err'); err.hidden = true;
       if (!f) return;
       if (demoFailUpload){ showErr(err, 'Gambar belum terunggah karena koneksi terputus. Pilih lagi.'); return; }
-      if (f.size > 5 * 1024 * 1024){ showErr(err, 'Gambar lebih dari 5 MB. Perkecil ukurannya lalu pilih lagi.'); return; }
+      if (f.size > 15 * 1024 * 1024){ showErr(err, 'Gambar lebih dari 15 MB. Perkecil ukurannya lalu pilih lagi.'); return; }
+      if (!/^image\/(jpeg|png|webp|avif)$/.test(f.type)){ showErr(err,'Gunakan JPEG, PNG, WebP, atau AVIF.');return; }
       url = URL.createObjectURL(f);
     });
   }
@@ -618,7 +619,7 @@ window.PECI_BERITA = (function(){
         ' di halaman News & Article untuk semua pengunjung, dalam bahasa Indonesia dan English.</p>',
       actions:[{label:'Batal'}, {label:live ? 'Publish ulang' : 'Publish', kind:'primary', onClick:function(){
         if (demoFailSave){ setTimeout(function(){ panelMsg('<p>' + noun(W) + ' belum terpublikasi karena koneksi terputus. Isian Anda masih ada di layar. Coba lagi.</p>'); }, 0); return; }
-        var wasNew = W.isNew; W.pending = false; commit('published'); tried = false;
+        var wasNew = W.isNew; W.pending = false; W.publishedAt=Date.now(); commit('published'); tried = false;
         A.toast(noun(W) + (live ? ' dipublikasi ulang.' : ' dipublikasi.'));
         if (wasNew){ history.replaceState(null, '', '#/berita/' + encodeURIComponent(W.id)); A.syncHash(); }
         form(W.id);

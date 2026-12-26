@@ -9,12 +9,16 @@ window.PECI_MASTER = (function(){
   var A, db, cur = 'topik', state = 'normal', demoFail = false, draft = null, body = null;
 
   function v(code, id, en){ return {code:code, id:id, en:en, active:true, seed:true}; }
+  function galleryCategory(){
+    return {key:'galeri',name:'Kategori Gallery',icon:'image',desc:'Kategori album foto dan video.',used:['Gallery'],src:'Gallery',
+      values:['Wildlife','Habitat','Community','Livelihood'].map(name=>v(name.toLowerCase(),name,name))};
+  }
   function seed(){
     var t = new Date('2026-12-05T10:00:00').getTime();
-    return {at:t, types:[
+    return {at:t, types:[galleryCategory(),
       {key:'topik', name:'Topik', icon:'tag', desc:'Pilar program untuk mengelompokkan konten.', used:['Berita & Artikel', 'Gallery', 'Knowledge', 'E-Learning', 'Layer Peta'], src:'Website',
         values:[v('wildlife', 'Wildlife', 'Wildlife'), v('habitat', 'Habitat', 'Habitat'), v('community', 'Community', 'Community'), v('livelihood', 'Livelihood', 'Livelihood')]},
-      {key:'dokumen', name:'Jenis dokumen', icon:'doc', desc:'Jenis PDF di Knowledge.', used:['Knowledge'], src:'Modul Knowledge', note:'DRD mengusulkan Report, Brief, Policy, Guideline. Modul Knowledge saat ini memakai daftar ini. Perlu konfirmasi.',
+      {key:'dokumen', name:'Kategori dokumen', icon:'doc', desc:'Kategori PDF di Knowledge.', used:['Knowledge'], src:'Modul Knowledge', note:'Digunakan pada formulir dan filter Knowledge.',
         values:[v('laporan', 'Laporan', 'Report'), v('riset', 'Riset Populer', 'Popular Research'), v('artikel', 'Artikel', 'Article')]},
       {key:'tubuh', name:'Bagian tubuh gajah', icon:'image', desc:'Label foto detail di Katalog Gajah.', used:['Katalog Gajah'], src:'Modul Katalog Gajah',
         values:[v('telinga_kiri', 'Telinga kiri', 'Left ear'), v('telinga_kanan', 'Telinga kanan', 'Right ear'), v('belalai', 'Belalai', 'Trunk'), v('gading', 'Gading', 'Tusk'), v('kaki', 'Kaki', 'Leg'),
@@ -36,7 +40,7 @@ window.PECI_MASTER = (function(){
   function ini(n){ n = String(n || '?').replace(/^Contoh\s+/i, ''); var w = n.split(/\s+/).filter(Boolean); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : '')).toUpperCase(); }
 
   function render(sub, helpers){
-    A = helpers; load(); var tok = A.token();
+    A = helpers; load(); if(!type('galeri'))db.types.push(galleryCategory()); var tok = A.token();
     if (sub && type(sub)) cur = sub; else if (!type(cur)) cur = db.types[0].key;
     A.setCrumbs(['Data & peta', MOD]); document.title = MOD + ' \u00b7 PECI Admin';
     A.main.innerHTML = '<div class="page page-wide" aria-busy="true" aria-label="Memuat"><div class="skel" style="width:200px;height:32px"></div><div class="skel" style="height:380px;margin-top:36px;border-radius:8px"></div></div>';

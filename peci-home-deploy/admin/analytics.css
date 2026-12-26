@@ -1,0 +1,14 @@
+#ana form{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:24px 0}
+#ana label{display:grid;gap:6px;font-size:14px;font-weight:600}
+#ana section{background:white;padding:20px;border:1px solid #dde4df;border-radius:12px;min-width:0}
+#ana h2{font-size:18px;margin:0 0 10px}
+.ana-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:14px;margin:16px 0}
+#ana-result>.ana-grid:first-of-type{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.ana-grid strong{display:block;font-size:28px;margin-top:10px}
+.ana-chart{display:flex;align-items:end;height:140px;gap:2px;border-bottom:1px solid #bdc9c2}
+.ana-chart div{flex:1;max-width:80px;background:#176444;border-radius:3px 3px 0 0}
+.ana-axis{display:flex;justify-content:space-between;font-size:13px;margin:8px 0}
+.ana-row{display:grid;grid-template-columns:1.6fr 1fr 50px;align-items:center;gap:8px;margin-top:12px;font-size:14px}
+.ana-row meter{width:100%}
+.ana-row b{text-align:right}
+#ana summary{cursor:pointer;margin-bottom:10px}

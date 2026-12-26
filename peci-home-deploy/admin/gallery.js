@@ -1,59 +1,26 @@
-/* Gallery (brief 3.4): List (L1, table like Berita) -> Form (F1: album info + album contents on one page,
-   status panel right) -> item side panel -> Preview -> Publish. Plus Kategori (side panel).
-   PROTOTYPE: data in localStorage. Sample albums = albums on the public Galeri page (gallery-data.js), labelled "Contoh".
-   English text for published samples is a translation of the existing Indonesian text.
-   Decisions 23 Des 2026: bilingual, all albums Public (Donor may download photos), categories editable,
-   Home "Dokumentasi" takes albums from here, photo limit 3 MB. */
+/* Demo Gallery. Akses mengikuti album. */
 window.PECI_GALLERY = (function(){
   'use strict';
   /* brief 3.9: 'Edit draft' role cannot publish, archive, or delete live items */
   function canPub(){ return typeof A === 'undefined' || !A || !A.level || A.level('gallery') === 'publish'; }
   var UI = PECI_UI, esc = UI.esc, I = UI.icon;
-  var KEY = 'peci-admin-gallery-v2', MAX = 3 * 1024 * 1024;
+  const levels={public:'Publik',donor:'Khusus Donor',internal:'Internal'};
+  var KEY = 'peci-admin-gallery-v2', MAX = 15 * 1024 * 1024;
   var A;
 
-  /* ---------- seed ---------- */
-  var SAMPLE = {'mengenal-tubuh-gajah':'published', 'kebun-ramah-gajah':'published', 'sungai-peusangan':'published', 'salt-lick':'published',
-    'patroli-malam-hari':'draft', 'pakan-alami':'draft', 'video-profil-peci':'draft', 'dialog-desa':'archived'};
-  var HOME = {'mengenal-tubuh-gajah':1, 'kebun-ramah-gajah':1, 'sungai-peusangan':1};
-  var EN = {
-    'mengenal-tubuh-gajah':{title:'Getting to know an elephant\u2019s body', desc:'Body features the team uses to recognise each individual elephant.',
-      caps:['Ear tears and patterns differ on every elephant.', 'The trunk, used to eat, drink, and greet.', 'Footprints help estimate age.', 'A broken tail tip becomes an identifying mark.']},
-    'kebun-ramah-gajah':{title:'Elephant-friendly garden in Blang Rheum Village', desc:'Villagers plant crops elephants dislike around their farms.',
-      caps:['The elephant-friendly garden after six months.', 'Forage plants grown outside the farm boundary.', 'The corridor path is left open.']},
-    'sungai-peusangan':{title:'The herd on the banks of the Peusangan River', desc:'Moments when the herd comes down to the river to drink and bathe.',
-      caps:['The herd comes down to the river.', 'Wallowing in mud to cool down.', 'A calf never strays far from its mother.', 'Climbing back up the hill.']},
-    'salt-lick':{title:'A natural salt lick', desc:'A natural salt spot the herd visits regularly.', caps:['A salt lick in the middle of the forest.']},
-    'patroli-malam-hari':{title:'Night patrol in the elephant corridor', desc:'', caps:[]}
-  };
-  var AGO = {'mengenal-tubuh-gajah':30, 'kebun-ramah-gajah':54, 'sungai-peusangan':170, 'salt-lick':400, 'patroli-malam-hari':3, 'pakan-alami':8, 'video-profil-peci':26, 'dialog-desa':900};
-  var LABEL = {'patroli-malam-hari':'patroli', 'kebun-ramah-gajah':'restorasi'};
   var uid = 0; function nid(p){ return (p || 'i') + Date.now().toString(36) + (uid++); }
-
-  function seed(){
-    var cats = (window.NEWS_TOPICS || [{id:'wildlife',name:'Wildlife'},{id:'habitat',name:'Habitat'},{id:'community',name:'Community'},{id:'livelihood',name:'Livelihood'}])
-      .map(function(t){ return {id:t.id, base:true, name:{id:t.name, en:t.name}}; });
-    var albums = (window.GALLERY || []).filter(function(g){ return SAMPLE[g.id]; }).map(function(g){
-      var en = EN[g.id] || {title:'', desc:'', caps:[]};
-      return {id:g.id, cat:g.topic, label:LABEL[g.id] || '', date:g.date, status:SAMPLE[g.id], home:!!HOME[g.id], cover:null, pending:false, sample:true,
-        updatedAt:Date.now() - AGO[g.id] * 3600000,
-        title:{id:g.title, en:en.title}, desc:{id:g.desc, en:en.desc},
-        items:g.items.map(function(it, i){
-          return it.type === 'video'
-            ? {id:nid(), type:'video', youtube:it.youtube || '', poster:it.poster, duration:it.duration || '', caption:{id:it.caption, en:en.caps[i] || ''}}
-            : {id:nid(), type:'foto', src:it.src, credit:it.credit || '', pos:it.pos || '50% 50%', caption:{id:it.caption, en:en.caps[i] || ''}};
-        })};
-    });
-    if (window.PECI_EXTRA) albums = albums.concat(PECI_EXTRA.gallery());   /* samples-more.js */
-    return {albums:albums};
-  }
+  const seed=window.seedgallery;
   var db;
-  function load(){ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e){ db = null; } if (!db || !db.albums){ db = seed(); save(); } }
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e){} }
+  function load(){ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e){ db = null; } if (!db || !db.albums){ db = seed(); save(); } for(const a of db.albums)a.access ||= 'public'; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); return true;} catch (e){A.toast('Penyimpanan demo penuh. Kurangi ukuran foto.');return false;} }
   function find(id){ for (var i = 0; i < db.albums.length; i++) if (db.albums[i].id === id) return db.albums[i]; return null; }
   var TAX = PECI_TAX;
-  function cat(id){ return TAX.cat(id); }
-  function catName(id){ return TAX.catName(id); }
+  function categories(){
+    const list=JSON.parse(localStorage.getItem('peci-admin-master-v1')||'null')?.types.find(t=>t.key==='galeri');
+    return list?list.values.map(x=>({id:x.code,name:{id:x.id,en:x.en},active:x.active})):TAX.cats();
+  }
+  function cat(id){ return categories().find(x=>x.id===id); }
+  function catName(id){ return cat(id)?.name.id||'Tanpa kategori'; }
   function labelName(cid, lid){ return TAX.labelName(cid, lid); }
   function titleOf(a){ return (a.title.id || '').trim() || '(Tanpa judul)'; }
   function short(s, n){ s = String(s); return s.length > n ? s.slice(0, n - 1) + '\u2026' : s; }
@@ -62,7 +29,8 @@ window.PECI_GALLERY = (function(){
   function fmtDate(d){ if (!d) return 'Tanpa tanggal'; var x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric'}); }
   function ytId(u){
     u = String(u || '').trim(); if (!u) return '';
-    var m = u.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if(!/^https:\/\/(?:(?:www|m)\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i.test(u))return '';
+    var m=u.match(/(?:[?&]v=|youtu\.be\/|embed\/|shorts\/|live\/)([a-zA-Z0-9_-]{11})(?:[?&#/]|$)/);
     return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(u) ? u : null);
   }
   function thumbOf(it){
@@ -119,7 +87,7 @@ window.PECI_GALLERY = (function(){
         (!F.isi || (F.isi === 'video' ? vid : !vid)) && (!q || (a.title.id + ' ' + a.title.en).toLowerCase().indexOf(q) > -1);
     });
     var h = '<div class="page page-wide"><div class="page-head"><div><h1 class="page-title" tabindex="-1">Gallery</h1>' +
-      '<p class="page-desc">Album foto dan video YouTube untuk halaman Galeri dan Home. Semua tayang untuk publik.</p></div>' +
+      '<p class="page-desc">Album foto dan video YouTube untuk halaman Galeri dan Home. Akses diatur per album.</p></div>' +
       '<a class="btn btn-primary" href="#/gallery/baru" data-tt="Buat album (N)">' + I('plus') + 'Buat album</a></div>';
     if (listState === 'gagal'){
       A.main.innerHTML = h + '<section class="empty" role="alert"><h2>Daftar album belum bisa dimuat</h2><p>Koneksi ke server terputus. Album di website tetap tayang seperti biasa. Coba muat ulang.</p>' +
@@ -141,19 +109,19 @@ window.PECI_GALLERY = (function(){
         return '<button type="button" class="tab" data-st="' + t[0] + '" aria-pressed="' + (F.status === t[0]) + '">' + t[1] + ' <span class="tab-n">' + c[t[0]] + '</span></button>'; }).join('') + '</div>' +
       '<div class="filters"><label class="sr-only" for="gl-q">Cari album</label><span class="search">' + I('search') +
       '<input id="gl-q" class="input input-search" type="search" placeholder="Cari album" value="' + esc(F.q) + '"><kbd aria-hidden="true">/</kbd></span>' +
-      chip('gl-cat', 'Kategori', F.cat, TAX.cats().map(function(x){ return [x.id, x.name.id]; })) +
+      chip('gl-cat', 'Kategori', F.cat, categories().map(function(x){ return [x.id, x.name.id]; })) +
       chip('gl-isi', 'Isi', F.isi, [['video', 'Ada video'], ['foto', 'Foto saja']]) +
       ((F.q || F.cat || F.isi) ? '<button type="button" class="link-btn" id="gl-reset">Reset</button>' : '') +
-      '<button type="button" class="icon-btn icon-btn-line" id="gl-cats" data-tt="Kelola kategori & label" aria-label="Kelola kategori & label">' + I('tag') + '</button></div></div>';
+      '</div></div>';
     if (!rows.length){
       h += '<div class="lp-empty"><h2>Tidak ada album yang cocok</h2><p>Coba kata kunci lain atau longgarkan filter.</p><button type="button" class="btn btn-sm" id="gl-reset2">Reset filter</button></div></section>';
     } else {
       h += '<table class="table gl-table"><caption class="sr-only">Daftar album</caption><thead><tr><th scope="col" class="col-thumb"><span class="sr-only">Sampul</span></th>' +
-        '<th scope="col">Judul</th><th scope="col" class="c-cat">Kategori</th><th scope="col" class="c-label">Label</th><th scope="col" class="c-status">Status</th><th scope="col" class="c-when">Diubah</th><th scope="col" class="col-menu"><span class="sr-only">Aksi</span></th></tr></thead><tbody>';
+        '<th scope="col">Judul</th><th scope="col" class="c-cat">Topik</th><th scope="col" class="c-label">Label</th><th scope="col" class="c-status">Status</th><th scope="col" class="c-when">Diubah</th><th scope="col" class="col-menu"><span class="sr-only">Aksi</span></th></tr></thead><tbody>';
       rows.forEach(function(a){
         var cv = coverOf(a), notes = [counts(a), fmtDate(a.date)];
         if (missing(a, 'en').length) notes.push('English belum lengkap');
-        if (a.home) notes.push('Tampil di Home');
+        notes.push(levels[a.access||'public']); if (a.home) notes.push('Tampil di Home');
         if (a.pending) notes.push('Perubahan belum tayang');
         var href = '#/gallery/' + encodeURIComponent(a.id);
         h += '<tr data-id="' + esc(a.id) + '"><td class="col-thumb">' + (cv && thumbOf(cv) ? '<img class="thumb" src="' + esc(thumbOf(cv)) + '" alt="" onerror="this.outerHTML=\'<span class=&quot;thumb thumb-empty&quot;></span>\'">' : '<span class="thumb thumb-empty"></span>') + '</td>' +
@@ -187,7 +155,6 @@ window.PECI_GALLERY = (function(){
     m.querySelectorAll('[data-clear]').forEach(function(x){ x.addEventListener('click', function(){ if (x.dataset.clear === 'gl-cat') F.cat = ''; else F.isi = ''; renderList('#gl-q'); }); });
     function reset(){ F = {status:'all', q:'', cat:'', isi:''}; renderList('#gl-q'); }
     on('#gl-reset', 'click', reset); on('#gl-reset2', 'click', reset);
-    on('#gl-cats', 'click', openCats);
     on('#gl-retry', 'click', function(){ listState = 'normal'; list(); });
     on('#gl-state', 'change', function(e){ listState = e.target.value; renderList('#gl-state'); });
     on('#gl-seed', 'click', function(){
@@ -231,7 +198,7 @@ window.PECI_GALLERY = (function(){
   var W = null, dirty = false, lang = 'id', tried = false, demoFailSave = false, demoFailUpload = false;
   function blank(){
     var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    return {id:nid('a'), isNew:true, cat:'', label:'', date:today, status:'draft', home:false, cover:null, pending:false, sample:false, updatedAt:null,
+    return {id:nid('a'), isNew:true, cat:'', label:'', date:today, status:'draft', access:'public', home:false, cover:null, pending:false, sample:false, updatedAt:null,
       title:{id:'', en:''}, desc:{id:'', en:''}, items:[]};
   }
   function form(id, keep){
@@ -265,9 +232,9 @@ window.PECI_GALLERY = (function(){
           '<p class="counter"><span data-count="' + l + '">' + (W.desc[l] || '').length + '</span>/200</p></div></div>';
       }).join('') +
       '<section class="gx" aria-labelledby="gx-h"><div class="gx-head"><h2 id="gx-h">Isi album <span class="rk-n">' + W.items.length + '</span></h2>' +
-      '<div class="gx-tools"><label class="btn btn-sm" for="gx-file">' + I('upload') + 'Unggah foto</label><input type="file" id="gx-file" class="sr-only" accept="image/jpeg,image/png,image/webp" multiple>' +
+      '<div class="gx-tools"><label class="btn btn-sm" for="gx-file">' + I('upload') + 'Unggah foto</label><input type="file" id="gx-file" class="sr-only" accept="image/jpeg,image/png,image/webp,image/avif" multiple>' +
       '<button type="button" class="btn btn-sm" id="gx-yt">' + I('plus') + 'Tautan YouTube</button></div></div>' +
-      '<p class="hint">JPG, PNG, atau WebP, maks. 3 MB per foto. Seret untuk mengurutkan. Klik item untuk menyunting keterangan ' + (lang === 'id' ? 'Indonesia' : 'English') + ' dan detailnya.</p>' +
+      '<p class="hint">JPEG, PNG, WebP atau AVIF, maks. 15 MB per foto. Seret untuk mengurutkan. Klik item untuk menyunting keterangan ' + (lang === 'id' ? 'Indonesia' : 'English') + ' dan detailnya.</p>' +
       (W.items.length ? '<ol class="gx-grid" id="gx-grid">' + W.items.map(function(it, i){ return tile(it, i, cv); }).join('') +
         '<li class="gx-add"><label for="gx-file">' + I('plus', 'ic') + '<span>Tambah foto</span></label></li></ol>'
         : '<label class="gx-drop" for="gx-file" id="gx-drop">' + I('image', 'ic') + '<strong>Unggah foto atau tempel tautan YouTube</strong><span>Seret foto ke sini, atau klik untuk memilih. Bisa banyak sekaligus.</span></label>') +
@@ -277,7 +244,7 @@ window.PECI_GALLERY = (function(){
       return '<div class="pr"><' + (forId ? 'label for="' + forId + '"' : 'span') + ' class="pr-k">' + I(ic) + label + '</' + (forId ? 'label' : 'span') + '><div class="pr-v">' + ctl + '</div>' + (extra || '') + '</div>';
     }
     h += '<aside class="status-panel" aria-label="Status dan pengaturan"><div class="sp-sec sp-head2">' + UI.statusBadge(W.status) +
-      '<p class="sp-v">' + (live ? 'Tayang di halaman Galeri' + (W.home ? ' dan Home.' : '.') : arch ? 'Tidak tayang.' : 'Belum tayang.') + '</p>' +
+      '<p class="sp-v">' + (live ? W.access==='internal'?'Hanya di dashboard.':W.access==='donor'?'Tayang untuk Donor.':'Tayang di halaman Galeri' + (W.home ? ' dan Home.' : '.') : arch ? 'Tidak tayang.' : 'Belum tayang.') + '</p>' +
       (W.pending || (live && dirty) ? '<p class="sp-note">Perubahan belum tayang. Klik Publish ulang untuk menayangkannya.</p>' : '') +
       '<div class="sp-actions">' + (arch ? '<button type="button" class="btn btn-primary" id="a-restore">' + I('restore') + 'Pulihkan ke Draft</button>' :
         (canPub() ? '<button type="button" class="btn btn-primary" id="a-publish">' + I('send') + (live ? 'Publish ulang' : 'Publish') + '</button>' : '<p class="sp-note nopub">' + PECI_UI.icon('lock') + '<span>Role Anda hanya bisa menyimpan draft. Minta rekan dengan izin Publish untuk menayangkan.</span></p>') +
@@ -286,15 +253,15 @@ window.PECI_GALLERY = (function(){
       '<div class="sp-msg" id="sp-msg" role="alert" hidden></div></div>' +
       '<fieldset class="sp-sec sp-props"' + (arch ? ' disabled' : '') + '><legend class="sr-only">Pengaturan</legend>' +
       prop('folder', 'Kategori', 'f-cat', '<select id="f-cat" class="pr-in"><option value="">Pilih kategori</option>' +
-        TAX.cats().map(function(x){ return '<option value="' + x.id + '"' + (W.cat === x.id ? ' selected' : '') + '>' + esc(x.name.id) + '</option>'; }).join('') + '</select>') +
+        categories().filter(x=>x.active!==false||x.id===W.cat).map(function(x){ return '<option value="' + x.id + '"' + (W.cat === x.id ? ' selected' : '') + '>' + esc(x.name.id) + '</option>'; }).join('') + '</select>') +
       prop('tag', 'Label', 'f-label', '<select id="f-label" class="pr-in"' + (W.cat ? '' : ' disabled') + '><option value="">' + (W.cat ? 'Tanpa label' : '\u2013') + '</option>' +
         TAX.labels(W.cat).map(function(l){ return '<option value="' + l.id + '"' + (W.label === l.id ? ' selected' : '') + '>' + esc(l.name.id) + '</option>'; }).join('') + '</select>') +
       prop('cal', 'Tanggal', 'f-date', '<input id="f-date" class="pr-in" type="date" value="' + esc(W.date) + '">') +
       prop('image', 'Sampul', '', '<span class="pr-txt">' + (cv ? (W.cover && cv.id === W.cover ? 'Item ' + (W.items.indexOf(cv) + 1) : 'Item pertama (otomatis)') : '\u2013') + '</span>') +
       prop('home', 'Tampil di Home', 'f-home', '<span class="pr-switch"><input type="checkbox" id="f-home" role="switch"' + (W.home ? ' checked' : '') + '><span aria-hidden="true"></span></span>',
-        W.home ? '<p class="hint pr-hint">Muncul di section Dokumentasi. Jumlah maksimal di Home <span class="tag-confirm">perlu konfirmasi</span></p>' : '') +
-      prop('globe', 'Akses', '', '<span class="pr-txt" data-tt="Semua album untuk semua pengunjung">Public</span>') +
-      prop('download', 'Unduh foto', '', '<span class="pr-txt" data-tt="Pengunjung publik tidak melihat tombol unduh">Donor saja</span>') +
+        W.access!=='public' ? '<p class="hint">Home hanya menampilkan album publik.</p>' : '') +
+      prop('globe','Akses album','f-access','<select id="f-access" class="pr-in">'+Object.entries(levels).map(([id,label])=>'<option value="'+id+'" '+(W.access===id?'selected':'')+'>'+label+'</option>').join('')+'</select>','<p class="hint">Berlaku untuk seluruh isi album.</p>') +
+      prop('download','Unduh foto','','<span class="pr-txt">'+(W.access==='internal'?'Tidak tersedia di situs':'Donor saja')+'</span>') +
       prop('clock', 'Diubah', '', '<span class="pr-txt">' + (W.isNew ? 'Belum disimpan' : esc(UI.byOf(W)) + ' \u00b7 ' + UI.when(W.updatedAt)) + '</span>') +
       '</fieldset>' +
       (W.isNew ? '' : '<div class="sp-more">' + (arch || !canPub() ? '' : '<button type="button" class="link-btn" id="a-archive">' + I('archive') + 'Arsipkan</button>') +
@@ -367,7 +334,9 @@ window.PECI_GALLERY = (function(){
     $('#f-cat').addEventListener('change', function(e){ var had = W.label; W.cat = e.target.value; W.label = ''; markDirty(); renderForm(); m.querySelector('#f-cat').focus(); if (had) A.toast('Label dikosongkan karena kategori berubah.'); });
     $('#f-label').addEventListener('change', function(e){ W.label = e.target.value; markDirty(); });
     $('#f-date').addEventListener('change', function(e){ W.date = e.target.value; markDirty(); });
-    $('#f-home').addEventListener('change', function(e){ W.home = e.target.checked; markDirty(); renderForm(); m.querySelector('#f-home').focus(); });
+    $('#f-home').disabled=W.access!=='public';
+    $('#f-home').onchange=e=>{W.home=e.target.checked;markDirty();renderForm()};
+    $('#f-access').onchange=e=>{W.access=e.target.value;if(W.access!=='public')W.home=false;markDirty();renderForm()};
     function on(s, fn){ var el = $(s); if (el) el.addEventListener('click', fn); }
     on('#a-save', function(){ persist(W.status === 'published' ? 'Perubahan disimpan. Belum tayang sampai Publish ulang.' : 'Draft disimpan.'); });
     on('#a-preview', function(){ location.hash = '#/gallery/' + encodeURIComponent(W.id) + '/preview'; });
@@ -382,8 +351,8 @@ window.PECI_GALLERY = (function(){
   function addFiles(files){
     [].forEach.call(files, function(f){
       var it = {id:nid(), type:'foto', name:f.name, src:'', credit:'', pos:'50% 50%', caption:{id:'', en:''}, uploading:true, progress:10};
-      if (!/^image\/(jpeg|png|webp)$/.test(f.type)){ it.uploading = false; it.failed = ' Bukan JPG, PNG, atau WebP.'; }
-      else if (f.size > MAX){ it.uploading = false; it.failed = ' Lebih dari 3 MB (' + (f.size / 1048576).toFixed(1) + ' MB). Kecilkan dulu, lalu unggah lagi.'; }
+      if (!/^image\/(jpeg|png|webp|avif)$/.test(f.type)){ it.uploading = false; it.failed = ' Bukan JPEG, PNG, WebP atau AVIF.'; }
+      else if (f.size > MAX){ it.uploading = false; it.failed = ' Lebih dari 15 MB (' + (f.size / 1048576).toFixed(1) + ' MB). Kecilkan dulu, lalu unggah lagi.'; }
       W.items.push(it);
       if (it.failed) return;
       var fail = demoFailUpload;
@@ -399,7 +368,14 @@ window.PECI_GALLERY = (function(){
           markDirty(); renderForm();
         }, 800);
       };
-      r.readAsDataURL(f);
+      function invalid(){it.uploading=false;it.failed=' Gambar tidak dapat dibaca.';if(W && itemById(it.id))renderForm();}
+      r.onerror=invalid;
+      createImageBitmap(f).then(img=>{
+        const canvas=document.createElement('canvas'), scale=Math.min(1,1920/Math.max(img.width,img.height));
+        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close();
+        canvas.toBlob(blob=>blob?r.readAsDataURL(blob):invalid(),'image/webp',.86);
+      }).catch(invalid);
     });
     markDirty(); renderForm();
   }
@@ -407,7 +383,7 @@ window.PECI_GALLERY = (function(){
     var wrap = UI.modal({title:'Tambah video YouTube', body:
       '<div class="field"><label for="yt-url">Tautan YouTube</label><input id="yt-url" class="input" placeholder="https://www.youtube.com/watch?v=..." spellcheck="false" aria-describedby="yt-err">' +
       '<p class="field-err" id="yt-err" hidden></p><p class="hint" style="margin-top:6px">Video tetap di YouTube. Website menampilkannya lewat pemutar YouTube.</p></div>' +
-      '<div class="field"><label for="yt-cap">Keterangan Indonesia</label><input id="yt-cap" class="input"></div>',
+      '<div class="field"><label for="yt-cap">Keterangan / teks alternatif Indonesia</label><input id="yt-cap" class="input"></div>',
       actions:[{label:'Batal'}, {label:'Tambah video', kind:'primary', onClick:function(w){
         var u = w.querySelector('#yt-url'), err = w.querySelector('#yt-err'), id = ytId(u.value);
         if (!id){ err.hidden = false; err.textContent = u.value.trim() ? 'Tautan ini bukan video YouTube. Salin tautan dari tombol Bagikan di YouTube.' : 'Tempel tautan video YouTube.'; u.setAttribute('aria-invalid', 'true'); u.focus(); return true; }
@@ -434,8 +410,8 @@ window.PECI_GALLERY = (function(){
       (it.type === 'foto' ? '<span class="gi-dot" style="left:' + (it.pos || '50% 50%').split(' ')[0] + ';top:' + (it.pos || '50% 50%').split(' ')[1] + '"></span>' : '') + '</div>' +
       (it.type === 'foto' ? '<p class="hint">Klik foto untuk menentukan titik fokus. Titik ini tetap terlihat saat foto dipotong menjadi thumbnail.</p>' :
         '<div class="field"><label for="gi-yt">Tautan YouTube</label><input id="gi-yt" class="input" value="' + esc(it.youtube) + '" placeholder="https://www.youtube.com/watch?v=..." spellcheck="false"><p class="field-err" id="gi-yt-err" hidden></p></div>') +
-      '<div class="field"><label for="gi-id">Keterangan Indonesia</label><textarea id="gi-id" class="input" rows="2" maxlength="200">' + esc(it.caption.id) + '</textarea></div>' +
-      '<div class="field"><label for="gi-en">Keterangan English</label><textarea id="gi-en" class="input" rows="2" maxlength="200">' + esc(it.caption.en) + '</textarea>' +
+      '<div class="field"><label for="gi-id">Keterangan / teks alternatif Indonesia</label><textarea id="gi-id" class="input" rows="2" maxlength="200">' + esc(it.caption.id) + '</textarea></div>' +
+      '<div class="field"><label for="gi-en">Keterangan / teks alternatif English</label><textarea id="gi-en" class="input" rows="2" maxlength="200">' + esc(it.caption.en) + '</textarea>' +
       '<p class="hint" style="margin-top:6px">Keterangan juga dipakai sebagai teks alternatif untuk pembaca layar.</p></div>' +
       (it.type === 'foto' ? '<div class="field"><label for="gi-credit">Kredit foto <span class="opt">opsional</span></label><input id="gi-credit" class="input" value="' + esc(it.credit || '') + '" placeholder="Tim PECI / WWF-Indonesia"></div>' : '') +
       '<div class="gi-row"><button type="button" class="btn btn-sm" id="gi-left"' + (i === 0 ? ' disabled' : '') + '>' + I('back') + 'Geser ke kiri</button>' +
@@ -490,7 +466,7 @@ window.PECI_GALLERY = (function(){
     if (live && !then) copy.pending = true;
     copy.updatedAt = Date.now(); copy.sample = false;
     var i = db.albums.indexOf(find(W.id)); if (i > -1) db.albums[i] = copy; else db.albums.unshift(copy);
-    save(); W = JSON.parse(JSON.stringify(copy)); dirty = false;
+    if(!save()){load();return false;} W = JSON.parse(JSON.stringify(copy)); dirty = false;
     if (then) then(); else A.toast(msg);
     if (wasNew){ history.replaceState(null, '', '#/gallery/' + encodeURIComponent(W.id)); A.syncHash(); }
     form(W.id); return true;
@@ -499,8 +475,8 @@ window.PECI_GALLERY = (function(){
     tried = true;
     if (!validate(true)) return;
     var live = W.status === 'published';
-    UI.modal({title:(live ? 'Publish ulang ' : 'Publish ') + named(W) + '?', body:'<p>Album tampil di halaman Galeri' + (W.home ? ' dan section Dokumentasi di Home' : '') + ', dalam bahasa Indonesia dan English. ' +
-      counts(W) + '. Donor yang login bisa mengunduh fotonya.</p>',
+    UI.modal({title:(live ? 'Publish ulang ' : 'Publish ') + named(W) + '?', body:'<p>Akses album dan seluruh isinya · '+levels[W.access]+'. ' +
+      counts(W)+(W.access==='internal'?'. Hanya tersedia di dashboard.':'. Donor dapat mengunduh foto.')+'</p>',
       actions:[{label:'Batal'}, {label:live ? 'Publish ulang' : 'Publish', kind:'primary', onClick:function(){
         W.status = 'published'; W.pending = false;
         persist('', function(){ A.toast(live ? 'Album dipublikasi ulang.' : 'Album dipublikasi.'); });
@@ -529,13 +505,14 @@ window.PECI_GALLERY = (function(){
           (it.type === 'foto' && pv.aud === 'donor' ? '<span class="gpv-dl">' + I('download') + (l === 'en' ? 'Download' : 'Unduh') + '</span>' : '') + '</div>' +
           '<p>' + (cap ? esc(cap) : '<span class="cmp-empty">' + (l === 'en' ? 'No caption yet' : 'Keterangan kosong') + '</span>') + (it.credit ? ' <span class="gpv-cr">\u00a9 ' + esc(it.credit) + '</span>' : '') + '</p></li>';
       }).join('') + '</ul>' : '<p class="gpv-d">Album masih kosong.</p>') + '</div></div></div>';
-    A.main.innerHTML = h;
+    A.main.innerHTML=h;
+    if(a.access==='internal'||(a.access==='donor'&&pv.aud==='public'))A.main.querySelector('.gpv').textContent='Album tidak tersedia untuk pengunjung ini.';
     A.main.querySelectorAll('[data-pl]').forEach(function(b){ b.addEventListener('click', function(){ pv.lang = b.dataset.pl; preview(id); A.main.querySelector('[data-pl="' + pv.lang + '"]').focus(); }); });
     A.main.querySelectorAll('[data-pa]').forEach(function(b){ b.addEventListener('click', function(){ pv.aud = b.dataset.pa; preview(id); A.main.querySelector('[data-pa="' + pv.aud + '"]').focus(); }); });
   }
 
   /* ---------- KATEGORI & LABEL: shared with Berita (taxonomy.js) ---------- */
-  function openCats(){ TAX.open(A, function(){ if (location.hash === '#/gallery') renderList('#gl-cats'); }); }
+
   TAX.register({noun:'album',
     count:function(cid, lid){ if (!db) load(); return db.albums.filter(function(a){ return a.cat === cid && (lid == null || a.label === lid); }).length; },
     move:function(cid, lid, toC, toL){ if (!db) load(); db.albums.forEach(function(a){ if (a.cat === cid && (lid == null || a.label === lid)){ a.cat = toC; a.label = toL; touch(a); } }); save(); }});

@@ -193,17 +193,22 @@ window.PECI_FAQ = (function(){
       actions:[{label:'Batal'}, {label:live ? 'Publish ulang' : 'Publish', kind:'primary', onClick:function(){ setTimeout(done, 0); }}]});
   }
   function openIntro(){
-    var t = JSON.parse(JSON.stringify(db.intro));
+    var t = JSON.parse(JSON.stringify(db.introDraft || db.intro));
     UI.sidePanel('Teks pembuka halaman FAQ', '<p class="hint">Kalimat di bawah judul FAQ. Email kontak di halaman ini diambil dari Contact Us.</p>' +
       '<div class="field"><label for="fi-id">Indonesia</label><textarea id="fi-id" class="input" rows="3" maxlength="200">' + esc(t.id) + '</textarea></div>' +
       '<div class="field"><label for="fi-en">English</label><textarea id="fi-en" class="input" rows="3" maxlength="200">' + esc(t.en) + '</textarea></div>' +
-      '<p class="sp-msg err" id="fi-msg" hidden></p><div class="fq-actions"><button type="button" class="btn btn-primary" id="fi-save">' + I('send') + 'Simpan dan tayangkan</button></div>');
+      '<p class="sp-msg err" id="fi-msg" hidden></p><div class="fq-actions"><button type="button" class="btn" id="fi-draft">Simpan Draf</button><button type="button" class="btn btn-primary" id="fi-save">' + I('send') + 'Simpan dan tayangkan</button></div>');
     var w = document.getElementById('ui-panel');
+    w.querySelector('#fi-draft').onclick=function(){
+      db.introDraft={id:w.querySelector('#fi-id').value,en:w.querySelector('#fi-en').value};
+      if(demoFail||!save()){A.toast('Draf gagal disimpan.');return;}
+      UI.closePanel();A.toast('Draf pembuka FAQ tersimpan.');
+    };
     w.querySelector('#fi-save').addEventListener('click', function(){
       var id = w.querySelector('#fi-id').value.trim(), en = w.querySelector('#fi-en').value.trim(), msg = w.querySelector('#fi-msg');
       if (!id || !en){ msg.textContent = 'Isi teks Indonesia dan English.'; msg.hidden = false; return; }
       if (demoFail){ msg.textContent = 'Teks pembuka belum tersimpan karena koneksi terputus. Coba lagi.'; msg.hidden = false; return; }
-      db.intro = {id:id, en:en}; save(); log('Mengubah', {q:{id:'Teks pembuka FAQ'}}); UI.closePanel(); A.toast('Teks pembuka disimpan dan tayang.');
+      const prev=db.intro, draft=db.introDraft; db.intro = {id:id, en:en}; delete db.introDraft; if(!save()){db.intro=prev;db.introDraft=draft;A.toast('Publikasi gagal.');return;} log('Mengubah', {q:{id:'Teks pembuka FAQ'}}); UI.closePanel(); A.toast('Teks pembuka disimpan dan tayang.');
     });
   }
   return {render:render, guard:{dirty:function(){ return !!P && pDirty; }, allows:function(){ return false; },
