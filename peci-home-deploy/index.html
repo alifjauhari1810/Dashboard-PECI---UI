@@ -282,6 +282,12 @@
     .mitra .label{flex-basis:100%;text-align:center;}
     .mitra img{height:36px;}
   }
+#home-gallery{padding:clamp(36px,6vw,88px) 5%}
+#home-gallery .highlight-inner{margin:auto;max-width:1280px}
+#home-albums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px;margin:32px 0}
+#home-albums a{color:inherit;font-weight:700;text-decoration:none}
+#home-albums img{width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:12px;display:block}
+#home-albums a:hover{text-decoration:underline}
 </style>
 <link rel="preconnect" href="https://api.mapbox.com" crossorigin>
 <link rel="stylesheet" href="assets/css/mobile.css?v=14">
@@ -311,13 +317,8 @@
           <a href="livelihood.html" data-topic="livelihood">LIVELIHOOD</a>
         </div>
       </div>
-      <div class="nav-item">
-        <button class="nav-link" aria-expanded="false" aria-haspopup="true">KNOWLEDGE &amp; E-LEARNING <img loading="lazy" decoding="async" src="assets/ic-chevron.svg" alt=""></button>
-        <div class="dropdown">
-          <a href="knowledge.html">KNOWLEDGE</a>
-          <a href="elearning.html">E-LEARNING</a>
-        </div>
-      </div>
+      <div class="nav-item"><a class="nav-link" href="knowledge.html">KNOWLEDGE</a></div>
+      <div class="nav-item"><a class="nav-link" href="elearning.html">E-LEARNING</a></div>
       <div class="nav-item"><a class="nav-link" href="berita.html">BERITA &amp; ARTIKEL</a></div>
       <div class="nav-item"><a class="nav-link" href="galeri.html">GALERI</a></div>
       <div class="nav-item"><a class="nav-link" href="volunteer.html">VOLUNTEER</a></div>
@@ -331,7 +332,7 @@
           <a href="#" data-lang="en" lang="en">ENGLISH</a>
         </div>
       </div>
-    <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+    <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
     <a class="account-action" href="#">MASUK</a>
     <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
@@ -349,7 +350,7 @@
         <h2 class="hero-title">Memulihkan habitat dan koridor gajah</h2>
         <p class="lead">Hutan yang utuh memberi gajah pakan dan jalur jelajah, sehingga mereka tidak perlu masuk ke kebun warga.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG PEMULIHAN HABITAT</a>
+          <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG PEMULIHAN HABITAT</a>
           <a class="btn btn-ghost" href="habitat.html#pengelolaan">LIHAT CARA HABITAT DIJAGA</a>
         </div>
       </div>
@@ -363,7 +364,7 @@
         <h2 class="hero-title">Menjaga gajah sumatera tetap di alam liar</h2>
         <p class="lead">Setiap gajah di Peusangan punya nama. Kenali mereka dan bantu lindungi kawanannya.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG PERLINDUNGAN GAJAH</a>
+          <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG PERLINDUNGAN GAJAH</a>
           <a class="btn btn-ghost" href="wildlife.html#katalog">KENALI GAJAH PEUSANGAN</a>
         </div>
       </div>
@@ -377,7 +378,7 @@
         <h2 class="hero-title">Masyarakat yang siap hidup berdampingan</h2>
         <p class="lead">Membangun desa yang aman, tangguh, dan mampu berbagi ruang dengan gajah.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG MASYARAKAT PEUSANGAN</a>
+          <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG MASYARAKAT PEUSANGAN</a>
           <a class="btn btn-ghost" href="community.html">LIHAT KEGIATAN MASYARAKAT</a>
         </div>
       </div>
@@ -391,7 +392,7 @@
         <h2 class="hero-title">Penghasilan yang tidak merugikan gajah</h2>
         <p class="lead">Usaha warga yang selaras dengan konservasi, agar ekonomi dan hutan sama-sama tumbuh.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG USAHA RAMAH GAJAH</a>
+          <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DUKUNG USAHA RAMAH GAJAH</a>
           <a class="btn btn-ghost" href="#tentang">INFORMASI LEBIH LANJUT</a>
         </div>
       </div>
@@ -415,7 +416,7 @@
 <section class="highlight" id="berita">
   <div class="highlight-inner">
     <div class="section-head">
-      <div class="section-label"><span>01</span><span class="slash"></span><span>KABAR TERBARU</span></div>
+      <div class="section-label"><span>01</span><span class="slash"></span><span>HIGHLIGHT</span></div>
       <h2 class="section-title">CERITA DAN CAPAIAN DARI LANSKAP PEUSANGAN</h2>
     </div>
     <div class="highlight-body">
@@ -473,7 +474,7 @@
         <p class="sub">PECI mendorong koeksistensi manusia dan gajah serta pengurangan risiko bencana. Melalui tata kelola yang inklusif, PECI menghubungkan pemerintah, sektor swasta, masyarakat sipil, dan masyarakat lokal untuk manfaat yang berkelanjutan, berkeadilan, dan tangguh bencana.</p>
       </div>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+        <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
         <a class="btn btn-ghost" href="profil.html">INFORMASI LEBIH LANJUT</a>
       </div>
     </div>
@@ -595,6 +596,14 @@
     </div>
   </div>
 </section>
+<section id="home-gallery" hidden>
+  <div class="highlight-inner">
+    <div class="section-label"><span>06</span><span class="slash"></span><span>GALERI</span></div>
+    <h2 class="section-title">DOKUMENTASI LAPANGAN</h2>
+    <div id="home-albums"></div>
+    <a href="galeri.html" class="btn btn-outline">LIHAT GALERI</a>
+  </div>
+</section>
 </main>
 
 <!-- ================= 06 FOOTER ================= -->
@@ -614,7 +623,7 @@
           </div>
         </div>
         <nav class="footer-nav" aria-label="Menu footer">
-          <a href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+          <a data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
           <a href="volunteer.html">VOLUNTEER</a>
           <a href="contact.html">HUBUNGI KAMI</a>
           <a href="faq.html">FAQ</a>
@@ -649,21 +658,52 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n.js?v=18"></script>
+<script src="assets/js/i18n.js?v=batch2"></script>
 <script src="admin/samples-more.js?v=6"></script>
-<script src="assets/js/cms.js?v=11"></script>
-<script src="assets/js/site.js?v=20261223zzy"></script>
+<script src="assets/js/gallery-data.js?v=batch3"></script>
+<script src="assets/js/gis.js?v=batch4"></script>
+<script src="assets/js/statistics.js?v=batch5"></script>
+<script src="assets/js/cms.js?v=batch6"></script>
+<script>
+(function(){
+  const section=document.querySelector('#home-gallery'),list=document.querySelector('#home-albums');
+  if(window.PECI_LANG==='en'){
+    section.querySelector('.section-label span:last-child').textContent='GALLERY';
+    section.querySelector('h2').textContent='FROM THE FIELD';
+    section.querySelector('a').textContent='VIEW GALLERY';
+  }
+  for(const album of window.GALLERY||[]){
+    if(!album.home||album.access!=='public')continue;
+    const link=document.createElement('a');
+    link.href='galeri.html#album='+encodeURIComponent(album.id);
+    const src=album.cover||album.items[0].src||album.items[0].poster;
+    if(src){
+      const image=new Image();image.alt='';image.loading='lazy';image.src=src;link.append(image);
+    }
+    link.append(album.title);list.append(link);
+  }
+  section.hidden=!list.childElementCount;
+  window.addEventListener('storage',e=>{if(e.key==='peci-admin-gallery-v2')location.reload()});
+})();
+</script>
+<script src="assets/js/site.js?v=batch6"></script>
 <script src="assets/js/role.js?v=20261223zzw"></script>
 <script src="assets/js/auth.js?v=20261224b"></script>
-<script src="assets/js/cookies.js?v=20261223zzw"></script>
+<script src="assets/js/cookies.js?v=batch6"></script>
 <script src="assets/js/news-data.js?v=20261223zzw"></script>
 <script>
 /* Kabar Terbaru: the newest 4 stories from the same data as berita.html, so home and list never disagree.
    Every item opens its detail page. The static HTML above stays as a fallback if the data fails to load. */
 (function(){
-  /* order: the dashboard's Home picks when set (PECI_CMS.homeNews), else the newest */
-  var NEWS = window.PECI_CMS && PECI_CMS.homeNews ? PECI_CMS.homeNews() : (window.NEWS || []).slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; });
-  if (!NEWS.length) return;
+  // Older demo records only have the publication date.
+  var NEWS = (window.NEWS || []).filter(n=>n.kind==='artikel' &&
+    (localStorage.getItem('peci-admin-berita-v1') || !['fpic-desa-koridor','kopi-gayo-ramah-gajah','musrenbang-ramah-gajah'].includes(n.slug)))
+    .sort((a,b)=>(b.publishedAt||Date.parse(b.date)||0)-(a.publishedAt||Date.parse(a.date)||0)).slice(0,4);
+  if(!NEWS.length){
+    document.querySelectorAll('#hl-list .news-item').forEach(n=>n.remove());
+    document.getElementById('hl-featured').textContent=window.PECI_LANG==='en'?'No published articles yet.':'Belum ada artikel terbit.';
+    return;
+  }
   var MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   var TOPICS = {}; (window.NEWS_TOPICS || []).forEach(function(t){ TOPICS[t.id] = t.name; });
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
@@ -743,11 +783,17 @@
    Sampai selesai dimuat, gambar peta statis tetap tampil. */
 (function(){
   var box = document.getElementById('peta-map'); if (!box) return;
-  var V = '?v=20261224m', files = ['https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.js','assets/js/hutan-data.js'+V,'assets/js/desa-data.js'+V,'assets/js/peta.js'+V];
+  var V = '?v=batch4m', files = ['https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.js','assets/js/hutan-data.js'+V,'assets/js/desa-data.js'+V,'assets/js/peta.js'+V];
+  const configured=PECI_CMS.read('layer-v2')?.rev;
+  if(configured){
+    files[files.length-1]='assets/js/peta-interaktif.js'+V;
+    box.closest('.peta-frame').querySelector('img').hidden=true;
+    document.querySelector('.peta-caption').textContent='Memuat peta…';
+  }
   function load(){
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.css'; document.head.appendChild(css);
     (function next(i){ if (i >= files.length) return; var sc = document.createElement('script'); sc.src = files[i];
-      sc.onload = function(){ next(i + 1); }; sc.onerror = function(){ if (i > 0) next(i + 1); }; document.body.appendChild(sc); })(0);
+      sc.onload = function(){ next(i + 1); }; sc.onerror = function(){ if(i>0)next(i+1);else document.querySelector('.peta-caption').textContent='Peta gagal dimuat. Silakan muat ulang.'; }; document.body.appendChild(sc); })(0);
   }
   if (!('IntersectionObserver' in window)) return load();
   var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ io.disconnect(); load(); } }, {rootMargin:'800px 0px'});

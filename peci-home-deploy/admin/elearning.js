@@ -9,7 +9,7 @@ window.PECI_ELEARNING = (function(){
   /* brief 3.9: 'Edit draft' role cannot publish, archive, or delete live items */
   function canPub(){ return typeof A === 'undefined' || !A || !A.level || A.level('e-learning') === 'publish'; }
   var UI = PECI_UI, esc = UI.esc, I = UI.icon, TAX = PECI_TAX;
-  var KEY = 'peci-admin-elearning-v2', MAX = 3 * 1024 * 1024, LIMIT = 20;
+  var KEY = 'peci-admin-elearning-v2', MAX = 15 * 1024 * 1024;
   var A, heroLang = 'id';
   function catName(id){ return TAX.catName(id); }
 
@@ -33,7 +33,7 @@ window.PECI_ELEARNING = (function(){
     };
   }
   var db;
-  function load(){ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e){ db = null; } if (!db || !db.courses){ db = seed(); save(); } if (db.hero && !db.hero.sub) db.hero.sub = seed().hero.sub; }
+  function load(){ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e){ db = null; } if (!db || !db.courses){ db = seed(); save(); } if (!db.hero) db.hero=seed().hero; if (!db.hero.sub) db.hero.sub = seed().hero.sub; }
   function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
   function find(id){ for (var i = 0; i < db.courses.length; i++) if (db.courses[i].id === id) return db.courses[i]; return null; }
   function short(s, n){ s = s || ''; return s.length > n ? s.slice(0, n - 1) + '\u2026' : s; }
@@ -75,7 +75,7 @@ window.PECI_ELEARNING = (function(){
     var q = F.q.trim().toLowerCase(), filtered = F.status !== 'all' || F.q || F.cat, noOrder = filtered || !canPub();
     var rows = items.filter(function(x){ return (F.status === 'all' || x.status === F.status) && (!F.cat || x.cat === F.cat) && (!q || (x.title.id + ' ' + x.title.en).toLowerCase().indexOf(q) > -1); });
     var n = live();
-    h += '<section class="lp el-list" aria-labelledby="el-lh"><div class="el-list-head"><h2 id="el-lh">Kartu course</h2><span class="el-count' + (n >= LIMIT ? ' full' : '') + '">' + n + ' / ' + LIMIT + ' tayang</span></div>';
+    h += '<section class="lp el-list" aria-labelledby="el-lh"><div class="el-list-head"><h2 id="el-lh">Kartu course</h2><span class="el-count">' + n + ' tayang</span></div>';
     if (!items.length){
       h += '<div class="lp-empty"><h2>Belum ada course</h2><p>Kartu course merekomendasikan kelas di LMS WWF. Setelah dipublikasi, kartu tampil di halaman E-Learning.</p><button type="button" class="btn btn-primary btn-sm" id="el-new2">Tambah course</button></div></section>';
     } else {
@@ -230,8 +230,8 @@ window.PECI_ELEARNING = (function(){
       '<div class="field"><span class="sub-label">Foto</span>' + (w.img ?
         '<div class="gi-media gi-focus el-media" id="c-media"><img src="' + esc(w.img) + '" alt="" style="object-position:' + esc(w.pos) + '"><span class="gi-dot" style="left:' + w.pos.split(' ')[0] + ';top:' + w.pos.split(' ')[1] + '"></span></div>' +
         '<p class="hint">Klik foto untuk memilih titik fokus. <label class="link-btn" for="c-file">Ganti foto</label></p>' :
-        '<label class="gx-drop el-drop" for="c-file">' + I('image', 'ic') + '<strong>Unggah foto</strong><span>JPG, PNG, atau WebP, maks. 3 MB.</span></label>') +
-        '<input type="file" id="c-file" class="sr-only" accept="image/jpeg,image/png,image/webp">' + (upErr ? '<p class="field-err" role="alert">' + esc(upErr) + '</p>' : '') + '</div>' +
+        '<label class="gx-drop el-drop" for="c-file">' + I('image', 'ic') + '<strong>Unggah foto</strong><span>JPG, PNG, WebP, atau AVIF, maks. 15 MB.</span></label>') +
+        '<input type="file" id="c-file" class="sr-only" accept="image/jpeg,image/png,image/webp,image/avif">' + (upErr ? '<p class="field-err" role="alert">' + esc(upErr) + '</p>' : '') + '</div>' +
       '<div class="field"><label class="sub-label" for="c-cat">Topik</label><select id="c-cat" class="input"><option value="">Pilih topik</option>' +
         TAX.cats().map(function(c){ return '<option value="' + c.id + '"' + (w.cat === c.id ? ' selected' : '') + '>' + esc(c.name.id) + '</option>'; }).join('') + '</select></div>' +
       langTabs(['title', 'desc']) +
@@ -258,8 +258,8 @@ window.PECI_ELEARNING = (function(){
     $('#c-cat').addEventListener('change', function(e){ W.cat = e.target.value; dirty = true; if (tried) validate(false); });
     $('#c-file').addEventListener('change', function(e){
       var f = e.target.files[0]; if (!f) return;
-      if (!/^image\/(jpeg|png|webp)$/.test(f.type)){ upErr = '\u201c' + f.name + '\u201d bukan JPG, PNG, atau WebP.'; return drawCourse(); }
-      if (f.size > MAX){ upErr = '\u201c' + f.name + '\u201d lebih dari 3 MB (' + (f.size / 1048576).toFixed(1) + ' MB). Kecilkan dulu, lalu unggah lagi.'; return drawCourse(); }
+      if (!/^image\/(jpeg|png|webp|avif)$/.test(f.type)){ upErr = '\u201c' + f.name + '\u201d bukan JPG, PNG, WebP, atau AVIF.'; return drawCourse(); }
+      if (f.size > MAX){ upErr = '\u201c' + f.name + '\u201d lebih dari 15 MB (' + (f.size / 1048576).toFixed(1) + ' MB). Kecilkan dulu, lalu unggah lagi.'; return drawCourse(); }
       var r = new FileReader(); r.onload = function(){ if (!W) return; W.img = r.result; W.pos = '50% 50%'; upErr = ''; dirty = true; drawCourse(); A.toast('Foto diunggah.'); }; r.readAsDataURL(f);
     });
     var med = $('#c-media');
@@ -281,7 +281,6 @@ window.PECI_ELEARNING = (function(){
     var id = missing(W, 'id'), en = missing(W, 'en');
     if (id.length) g.push('Indonesia belum lengkap: ' + id.join(', ') + '.');
     if (en.length) g.push('English belum lengkap: ' + en.join(', ') + '.');
-    if (W.status !== 'published' && live() >= LIMIT) g.push('Sudah ada ' + LIMIT + ' kartu tayang, batas maksimal. Arsipkan satu kartu dulu.');
     if (!g.length){ box.hidden = true; return true; }
     box.className = 'sp-msg err'; box.hidden = false; box.innerHTML = '<p><strong>Belum bisa dipublikasi.</strong></p><ul>' + g.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>';
     if (focus){ box.setAttribute('tabindex', '-1'); box.focus(); }
@@ -333,7 +332,7 @@ window.PECI_ELEARNING = (function(){
       var box = body.querySelector('#h-msg');
       if (miss.length){ box.className = 'sp-msg err'; box.hidden = false; box.innerHTML = '<p>Judul dan paragraf pembuka ' + miss.join(' dan ') + ' belum lengkap.</p>'; return; }
       if (demoFailSave){ failBox('#h-msg'); return; }
-      db.hero = {title:W.title, intro:W.intro, url:W.url, updatedAt:Date.now(), sample:false}; save(); dirty = false; UI.closePanel(); A.toast('Halaman E-Learning disimpan dan tayang.');
+      db.hero = {...db.hero, title:W.title, intro:W.intro, url:W.url, updatedAt:Date.now(), sample:false}; save(); dirty = false; UI.closePanel(); A.toast('Halaman E-Learning disimpan dan tayang.');
     });
     if (focusSel){ var f = body.querySelector(focusSel); if (f) f.focus(); }
   }

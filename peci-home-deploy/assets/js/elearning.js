@@ -5,7 +5,7 @@
   var grid = document.getElementById('el-grid');
   if (!grid) return;
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  var list = (window.COURSES || []).slice(0, 4);
+  var list = (window.COURSES || []).slice();
   if (!list.length){ grid.outerHTML = '<div class="c-empty"><p class="c-empty-title">Belum ada rekomendasi course</p></div>'; return; }
   grid.innerHTML = list.map(function(c){
     return '<li class="el-card t-' + c.topic + '">' +

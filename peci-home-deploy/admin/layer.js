@@ -2,47 +2,27 @@
    DRD tab 06 Geospatial: GS-001..016, GV-001.., GIS-001..008; DD-009/010/019/020/021/026 still pending.
    Two maps only (user decision, DRD not updated): Peta Wilayah Kerja (Home) and Peta Interaktif (own page peta-interaktif.html, under Topik).
    Seed: two real files from the website (assets/js/desa-data.js, hutan-data.js) + six DRD candidate layers without a file.
-   Preview is drawn as SVG from the GeoJSON (no basemap). SHP ZIP is processed on the server (perlu konfirmasi); the prototype validates GeoJSON only. */
+   Preview is drawn as SVG from the GeoJSON (no basemap). SHP ZIP requires server processing; the prototype validates GeoJSON only. */
 window.PECI_LAYER = (function(){
   'use strict';
   var UI = PECI_UI, esc = UI.esc, I = UI.icon;
   var KEY = 'peci-admin-layer-v2', FEAT = 'layer-peta', MOD = 'Layer Peta', MAXB = 25 * 1048576;
   var MAPS = [['wk', 'Peta Wilayah Kerja', 'Home'], ['pi', 'Peta Interaktif', 'Peta Interaktif']];
   var PALETTE = ['#007932', '#3E9B4F', '#9CCB5B', '#0B5A2E', '#9A681C', '#00728F', '#812990', '#8A1F1F', '#444444', '#C9C6BC'];
-  var ACC = {public:'Public', donor:'Donor-only'};
+  var ACC = {public:'Public', internal:'Internal'};
   var A, db, F = {tab:'all', q:'', map:'', acc:''}, listState = 'normal', demoFail = false;
   var W = null, cur = null, tab = 'data', imp = null, sel = null, UP = {};
 
   /* ---------- data ---------- */
-  function attrs(keys, show, labels){ return keys.map(function(k){ return {k:k, show:show.indexOf(k) > -1, label:{id:(labels[k] || [k])[0], en:(labels[k] || [k, ''])[1] || ''}}; }); }
-  function seed(){
-    var t = new Date('2026-12-10T09:00:00').getTime();
-    function empty(id, gis, n, en, acc, note){ return {id:id, gis:gis, name:{id:n, en:en}, file:null, source:'', attrs:[], titleAttr:'', style:{mode:'single', fill:'#3E9B4F', opacity:.45, line:'#1A1A1A', width:1, attr:'', cats:[]},
-      place:{wk:{on:false, visible:true}, pi:{on:false, visible:true}}, access:acc, status:'draft', note:note || '', sample:true, by:'Admin 3', at:t - 864e5 * 3}; }
-    return {items:[
-      {id:'desa', gis:'GIS-002', name:{id:'Desa dampingan', en:'Assisted villages'}, file:{name:'desa_dampingan.geojson', src:'desa', size:146700, features:13, geom:'Polygon', crs:'WGS 84', at:t, by:'Admin 3'},
-        source:'Data BIG, Hasil Delineasi Batas Desa 2019',
-        attrs:attrs(['Desa', 'Kecamatan', 'Kabupaten', 'luas_ha', 'sumber_dat', 'no'], ['Kecamatan', 'Kabupaten', 'luas_ha'], {Desa:['Desa', 'Village'], Kecamatan:['Kecamatan', 'District'], Kabupaten:['Kabupaten', 'Regency'], luas_ha:['Luas (ha)', 'Area (ha)'], sumber_dat:['Sumber', 'Source'], no:['No', 'No']}),
-        titleAttr:'Desa', style:{mode:'cat', fill:'#007932', opacity:.35, line:'#1A1A1A', width:1.2, attr:'Kabupaten', cats:[
-          {v:'Bener Meriah', color:'#007932', label:{id:'Bener Meriah', en:'Bener Meriah'}}, {v:'Aceh Tengah', color:'#9A681C', label:{id:'Aceh Tengah', en:'Central Aceh'}}, {v:'Bireuen', color:'#00728F', label:{id:'Bireuen', en:'Bireuen'}}]},
-        place:{wk:{on:true, visible:true}, pi:{on:true, visible:true}}, access:'public', status:'published', sample:true, by:'Admin 3', at:t},
-      {id:'hutan', gis:'GIS-004', name:{id:'Kawasan hutan', en:'Forest area'}, file:{name:'KAWASAN_HUTAN.geojson', src:'hutan', size:299100, features:4, geom:'MultiPolygon', crs:'WGS 84', at:t - 36e5, by:'Admin 3'},
-        source:'Kawasan Hutan 250K Juni 2026, SIGAP Kemenhut',
-        attrs:attrs(['nama', 'kelas', 'kode_fungsi', 'singkatan', 'warna_sk399', 'luas_ha', 'keterangan'], ['luas_ha'], {nama:['Fungsi kawasan', 'Forest function'], singkatan:['Singkatan', 'Code'], luas_ha:['Luas (ha)', 'Area (ha)'], keterangan:['Keterangan', 'Notes']}),
-        titleAttr:'nama', style:{mode:'cat', fill:'#3E9B4F', opacity:.6, line:'#1A1A1A', width:.6, attr:'singkatan', cats:[
-          {v:'HL', color:'#0B5A2E', label:{id:'Hutan lindung', en:'Protection forest'}}, {v:'HPT', color:'#3E9B4F', label:{id:'Hutan produksi terbatas', en:'Limited production forest'}},
-          {v:'HP', color:'#9CCB5B', label:{id:'Hutan produksi tetap', en:'Permanent production forest'}}, {v:'APL', color:'#C9C6BC', label:{id:'Bukan hutan', en:'Non-forest'}}]},
-        place:{wk:{on:true, visible:false}, pi:{on:true, visible:true}}, access:'public', status:'published', sample:true, by:'Admin 3', at:t - 36e5},
-      empty('aoi', 'GIS-001', 'Batas lanskap Peusangan', 'Peusangan landscape boundary', 'donor', 'Donor-only sampai pemilik data menyetujui tampilan publik.'),
-      empty('tutupan', 'GIS-003', 'Tutupan hutan', 'Forest cover', 'public'),
-      empty('core', 'GIS-005', 'Core habitat', 'Core habitat', 'donor', 'Batas sensitif. Tetap draft sampai pemilik data menyetujui.'),
-      empty('zona', 'GIS-006', 'Zona konservasi gajah', 'Elephant conservation zones', 'donor', 'File sumber punya 1 geometri invalid. Perbaiki di QGIS sebelum diunggah.'),
-      empty('tefg', 'GIS-007', 'Wilayah TEFG', 'TEFG area', 'donor'),
-      empty('agro', 'GIS-008', 'Zonasi agroforestri', 'Agroforestry zoning', 'donor', 'File sumber punya 15 geometri invalid. Perbaiki di QGIS sebelum diunggah.')
-    ]};
-  }
-  function load(){ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e){ db = null; } if (!db || !db.items){ db = seed(); try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (x){} } }
-  function save(){ if (demoFail){ A.toast('Belum tersimpan karena koneksi terputus. Peta di website tidak berubah; coba lagi.'); return false; } try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch (e){ A.toast('Belum tersimpan. Penyimpanan penuh.'); return false; } }
+  const seed=window.seedLayers;
+
+  function load(){ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e){ db = null; } if (!db || !db.items){ db = seed(); try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (x){} }  db.items.forEach(x=>{
+    if(x.access!=='public')x.access='internal';
+    x.topic ||= PeciGIS.topic(x.id); x.order ??= 10; x.area ??= null;
+  }); }
+  function save(){ const latest=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(latest && (latest.rev||0)!==(db.rev||0)){A.toast('Data berubah di tab lain. Muat ulang dan tinjau kembali.');return false;}
+    if (demoFail){ A.toast('Belum tersimpan karena koneksi terputus. Peta di website tidak berubah; coba lagi.'); return false; } try { localStorage.setItem(KEY, JSON.stringify({...db,rev:(db.rev||0)+1}));db.rev=(db.rev||0)+1;return true; } catch (e){ A.toast('Belum tersimpan. Penyimpanan penuh.'); return false; } }
   function find(id){ return db.items.filter(function(x){ return x.id === id; })[0]; }
   function canEdit(){ var l = A.level ? A.level(FEAT) : 'publish'; return l === 'publish' || l === 'edit'; }
   function canPublish(){ return !A.level || A.level(FEAT) === 'publish'; }
@@ -78,7 +58,7 @@ window.PECI_LAYER = (function(){
       var attr = ' data-i="' + i + '" fill="' + col + '" fill-opacity="' + st.opacity + '" stroke="' + (hi ? '#1A1A1A' : st.line) + '" stroke-width="' + (hi ? st.width + 1.5 : st.width) + '"';
       if (g.type === 'Polygon') out += '<path' + attr + ' d="' + g.coordinates.map(ring).join('') + '"/>';
       else if (g.type === 'MultiPolygon') out += '<path' + attr + ' d="' + g.coordinates.map(function(pl){ return pl.map(ring).join(''); }).join('') + '"/>';
-      else if (g.type === 'Point' || g.type === 'MultiPoint') (g.type === 'Point' ? [g.coordinates] : g.coordinates).forEach(function(p){ var xy = P(p).split(' '); out += '<circle' + attr + ' cx="' + xy[0] + '" cy="' + xy[1] + '" r="6" fill-opacity="1"/>'; });
+      else if (g.type === 'Point' || g.type === 'MultiPoint') (g.type === 'Point' ? [g.coordinates] : g.coordinates).forEach(function(p){ var xy = P(p).split(' '); if(st.icon==='diamond')out+='<path'+attr+' transform="translate('+xy.join(' ')+')" d="M0 -8L8 0L0 8L-8 0Z"/>';else out += '<circle' + attr + ' cx="' + xy[0] + '" cy="' + xy[1] + '" r="6" fill-opacity="1"/>'; });
     });
     return '<svg class="lyr-svg" viewBox="0 0 ' + Wd + ' ' + Ht + '" role="img" aria-label="Pratinjau bentuk layer, tanpa peta dasar" preserveAspectRatio="xMidYMid meet">' + out + '</svg>';
   }
@@ -100,8 +80,8 @@ window.PECI_LAYER = (function(){
       var x = id === 'baru' ? null : find(id);
       if (id !== 'baru' && !x){ A.setCrumbs(['Data & peta', MOD, 'Tidak ditemukan']); A.main.innerHTML = '<div class="page"><section class="empty"><h2>Layer tidak ditemukan</h2><p>Layer ini mungkin sudah dihapus.</p><a class="btn" href="#/layer-peta">Kembali ke daftar layer</a></section></div>'; return; }
       cur = x; W = x ? clone(x) : {id:null, gis:'', name:{id:'', en:''}, file:null, source:'', attrs:[], titleAttr:'', style:{mode:'single', fill:'#3E9B4F', opacity:.45, line:'#1A1A1A', width:1, attr:'', cats:[]},
-        place:{wk:{on:false, visible:true}, pi:{on:false, visible:true}}, access:'public', status:'draft', note:''};
-      W._dirty = false; W._lang = 'id'; tab = x && x.file ? 'data' : 'data';
+        place:{wk:{on:false, visible:true}, pi:{on:false, visible:true}}, access:'internal',topic:'habitat',order:10,area:null, status:'draft', note:''};
+      W._dirty = false; W._lang = 'id'; tab = x && x.file ? 'data' : 'data'; W.area ||= PeciGIS.area(geoOf(W.file));W.approved=!!W.approved||!!(W.sample&&W.status==='published');
       A.setCrumbs(['Data & peta', MOD, x ? x.name.id : 'Layer baru']); document.title = (x ? x.name.id : 'Layer baru') + ' \u00b7 PECI Admin';
       if (!ok) A.toast('Sebagian file peta contoh gagal dimuat. Pratinjau mungkin kosong.');
       drawDetail();
@@ -132,7 +112,7 @@ window.PECI_LAYER = (function(){
       [['all', 'Aktif', c.all], ['published', 'Published', c.published], ['draft', 'Draft', c.draft], ['archived', 'Archived', c.archived]].map(function(t){
         return '<button type="button" class="tab" data-tab="' + t[0] + '" aria-pressed="' + (F.tab === t[0]) + '">' + t[1] + ' <span class="tab-n">' + t[2] + '</span></button>'; }).join('') + '</div>' +
       '<div class="filters"><label class="sr-only" for="ly-q">Cari layer</label><span class="search">' + I('search') + '<input id="ly-q" class="input input-search" type="search" placeholder="Cari layer atau file" value="' + esc(F.q) + '"><kbd aria-hidden="true">/</kbd></span>' +
-      chip('ly-map', 'Peta', F.map, [['wk', 'Wilayah Kerja'], ['pi', 'Interaktif'], ['none', 'Belum dipasang']]) + chip('ly-acc', 'Akses', F.acc, [['public', 'Public'], ['donor', 'Donor-only']]) +
+      chip('ly-map', 'Peta', F.map, [['wk', 'Wilayah Kerja'], ['pi', 'Interaktif'], ['none', 'Belum dipasang']]) + chip('ly-acc', 'Akses', F.acc, [['public', 'Public'], ['internal', 'Internal']]) +
       (F.q || F.map || F.acc ? '<button type="button" class="link-btn" id="ly-reset">Reset</button>' : '') + '</div></div>';
     if (!rows.length){
       h += '<div class="lp-empty">' + (F.q || F.map || F.acc ? '<h2>Tidak ada layer yang cocok</h2><p>Coba kata kunci lain atau longgarkan filter.</p><button type="button" class="btn btn-sm" id="ly-reset2">Reset filter</button>' :
@@ -141,7 +121,7 @@ window.PECI_LAYER = (function(){
       h += '<table class="table lyr-table"><caption class="sr-only">Daftar layer peta</caption><thead><tr><th scope="col">Layer</th><th scope="col" class="lyr-c-map">Tampil di</th><th scope="col" class="lyr-c-acc">Akses</th>' +
         '<th scope="col" class="kg-c-st">Status</th><th scope="col" class="c-when">Diubah</th><th scope="col" class="col-menu"><span class="sr-only">Aksi</span></th></tr></thead><tbody>';
       rows.forEach(function(x){
-        var pl = places(x);
+        var pl = x.access==='internal'?[]:places(x);
         h += '<tr data-id="' + x.id + '"><td class="col-title"><a class="row-link" href="#/layer-peta/' + x.id + '">' + esc(x.name.id) + '</a>' +
           '<span class="row-meta">' + (x.file ? fmtN(x.file.features) + ' fitur \u00b7 ' + esc(x.file.geom) + ' \u00b7 ' + esc(x.file.name) : '<span class="tx-warn">Belum ada file</span>' + (x.gis ? ' \u00b7 ' + x.gis : '')) + '</span></td>' +
           '<td>' + (pl.length ? '<span class="lyr-maps">' + pl.map(function(m){ return '<span class="lyr-map">' + I(m[0] === 'wk' ? 'home' : 'globe') + m[1].replace('Peta ', '') + (x.place[m[0]].visible ? '' : '<span class="row-meta" data-tt="Pengunjung menyalakannya dari daftar layer">\u00b7 tersembunyi</span>') + '</span>'; }).join('') + '</span>' : '<span class="nil">Belum dipasang</span>') + '</td>' +
@@ -184,8 +164,8 @@ window.PECI_LAYER = (function(){
   }
 
   /* ---------- risky actions ---------- */
-  function where(x){ var pl = places(x); return pl.length ? pl.map(function(m){ return m[1]; }).join(' dan ') : 'peta mana pun'; }
-  function setStatus(x, to, verb){ var from = x.status; x.status = to; x.at = Date.now(); x.by = 'Superadmin'; if (!save()){ x.status = from; return false; } log(verb, x, [['Status', from, to]]); return true; }
+  function where(x){ var pl = x.access==='internal'?[]:places(x); return pl.length ? pl.map(function(m){ return m[1]; }).join(' dan ') : 'peta mana pun'; }
+  function setStatus(x, to, verb){ var from = x.status; x.status = to; x.at = Date.now(); x.by = PECI.accounts.current()?.name||'Admin'; if (!save()){ x.status = from; return false; } log(verb, x, [['Status', from, to]]); return true; }
   function after(x, t){ if (W && cur === x){ W = clone(x); W._dirty = false; W._lang = 'id'; drawDetail(); } else if (!find(x.id) && W){ location.hash = '#/layer-peta'; } else drawList(); A.toast(t); }
   function archive(x){ UI.modal({title:'Arsipkan \u201c' + esc(x.name.id) + '\u201d?', body:'<p>' + (x.status === 'published' ? 'Layer hilang dari ' + where(x) + '. ' : '') + 'File dan pengaturannya tetap tersimpan.</p><p class="hint">Bisa dipulihkan dari tab Archived.</p>',
       actions:[{label:'Batal'}, {label:'Arsipkan \u201c' + x.name.id + '\u201d', kind:'primary', onClick:function(){ if (setStatus(x, 'archived', 'Mengarsipkan')) after(x, x.name.id + ' diarsipkan.'); }}]}); }
@@ -198,10 +178,18 @@ window.PECI_LAYER = (function(){
   /* ---------- detail ---------- */
   function problems(x){ var p = [];
     if (!x.name.id.trim()) p.push(['data', 'nama layer']); if (!x.name.en.trim()) p.push(['data', 'nama English']);
-    if (!x.file) p.push(['data', 'file']); else if (!x.titleAttr) p.push(['popup', 'judul popup']);
+    if (x.file && !geoOf(x.file))p.push(['data','berkas yang dapat dibaca']); if (!x.file) p.push(['data', 'file']); else if (x.access==='public' && !x.titleAttr) p.push(['popup', 'judul popup']);
     if (x.style.mode === 'cat' && !x.style.attr) p.push(['gaya', 'atribut warna']);
     if (x.style.mode === 'cat' && x.style.cats.some(function(c){ return !c.label.en.trim(); })) p.push(['gaya', 'legenda English']);
-    if (!places(x).length) p.push(['tayang', 'peta tempat tampil']); return p; }
+    if(!Number.isInteger(x.order)||x.order<1)p.push(['data','urutan layer']);
+    if(x.access==='public'){
+      if(PeciGIS.sensitive(x.titleAttr)||x.attrs.some(a=>a.show&&PeciGIS.sensitive(a.k)))p.push(['popup','hapus atribut sensitif']);
+      if(!x.approved)p.push(['tayang','konfirmasi kelayakan publik']);
+      if(!places(x).length)p.push(['tayang','penempatan peta']);
+      if(x.attrs.some(a=>a.show&&(!a.label.en.trim()||!a.label.id.trim())))p.push(['popup','label dua bahasa']);
+      if(x.style.mode==='cat'&&!x.attrs.some(a=>a.k===x.style.attr&&(a.show||a.k===x.titleAttr)))p.push(['popup','atribut kategori publik']);
+    }
+    return p;}
   function drawDetail(focusSel){
     var x = W, ed = canEdit(), arch = x.status === 'archived', live = x.status === 'published', prob = problems(x), geo = geoOf(x.file), lang = x._lang || 'id';
     var TABS = [['data', 'Data'], ['popup', 'Popup'], ['gaya', 'Gaya'], ['tayang', 'Tayang']];
@@ -221,12 +209,12 @@ window.PECI_LAYER = (function(){
   }
   function statusPanel(x, prob, live, arch, ed){
     function prop(ic, k, v){ return '<div class="pr"><span class="pr-k">' + I(ic) + k + '</span><div class="pr-v"><span class="pr-txt">' + v + '</span></div></div>'; }
-    var pl = places(x);
+    var pl = x.access==='internal'?[]:places(x);
     return '<aside class="status-panel" aria-label="Status layer"><div class="sp-sec sp-head2">' + UI.statusBadge(x.status) +
-      '<p class="sp-v">' + (live ? 'Tayang di ' + where(cur || x) + '.' : arch ? 'Diarsipkan. Tidak tampil di peta.' : 'Belum tampil di peta.') + '</p>' +
-      (live && x._dirty ? '<p class="sp-note">Perubahan belum tayang.</p>' : '') +
-      (ed && !arch ? '<div class="sp-actions">' + (canPublish() && live && !x._dirty ? '<p class="hint lyr-same">' + I('check', 'ic') + 'Sama dengan yang tayang. Ubah pengaturan untuk menayangkan versi baru.</p>' : canPublish() ? '<button type="button" class="btn btn-primary" id="ly-pub">' + I('send') + (live ? 'Tayangkan perubahan' : 'Publish') + '</button>' : '') +
-        (live ? '' : '<button type="button" class="btn" id="ly-save">' + I('save') + 'Simpan draft</button>') + '</div>' : '') +
+      '<p class="sp-v">' + (live ? (cur?.pub||cur||x).access==='internal'?'Hanya tersedia di dashboard.':'Tayang di '+where(cur?.pub||cur||x)+'.' : arch ? 'Diarsipkan. Tidak tampil di peta.' : 'Belum tampil di peta.') + '</p>' +
+      (live && (x._dirty||x.pending) ? '<p class="sp-note">Perubahan belum tayang.</p>' : '') +
+      (ed && !arch ? '<div class="sp-actions">' + (canPublish() ? '<button type="button" class="btn btn-primary" id="ly-pub">' + I('send') + (live ? 'Tayangkan perubahan' : 'Publish') + '</button>' : '') +
+        ('<button type="button" class="btn" id="ly-save">' + I('save') + 'Simpan draf</button>') + '</div>' : '') +
       (arch && ed ? '<div class="sp-actions"><button type="button" class="btn btn-primary" id="ly-restore">' + I('restore') + 'Pulihkan ke draft</button></div>' : '') +
       (prob.length && !arch ? '<p class="sp-note lyr-need">Sebelum Publish: ' + prob.map(function(p){ return '<button type="button" class="link-btn" data-go="' + p[0] + '">' + p[1] + '</button>'; }).join(', ') + '.</p>' : '') +
       (!canPublish() && ed ? '<p class="hint">Anda bisa menyimpan draft. Publish perlu izin Publish.</p>' : '') +
@@ -258,6 +246,14 @@ window.PECI_LAYER = (function(){
       '<span class="row-meta">' + kb(x.file.size) + ' \u00b7 ' + fmtN(x.file.features) + ' fitur \u00b7 ' + esc(x.file.geom) + ' \u00b7 CRS ' + esc(x.file.crs) + ' \u00b7 diunggah ' + esc(x.file.by) + ', ' + UI.when(x.file.at) + '</span></div>' +
       '<button type="button" class="btn btn-sm" id="ly-replace">' + I('upload') + 'Ganti file</button></div>';
     if (!x.file || imp) h += importer(x);
+    h+='<div class="sp-props lyr-props"><label class="field">Topik<select class="input" id="ly-topic">'+Object.entries(PeciGIS.topics).map(([k,n])=>'<option value="'+k+'" '+(x.topic===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
+       '<label class="field">Urutan layer<input class="input" type="number" min="1" step="1" id="ly-order" value="'+x.order+'"></label></div>';
+    if(x.area){
+      h+='<h2 class="lyr-h2">Luas layer</h2><p>Dari berkas · '+PeciGIS.display({calculated:x.area.file})+'<br>Perhitungan demo · '+PeciGIS.display({calculated:x.area.calculated})+'</p>'+
+        '<p class="hint">Perkiraan jumlah luas poligon, tanpa menghapus tumpang tindih. Luas resmi menggantikan angka tampilan tanpa mengubah geometri.</p>'+
+        [['official','Luas resmi (ha), opsional'],['source','Sumber luas resmi'],['period','Periode'],['reason','Alasan penggunaan']].map(([id,title])=>'<label class="field">'+title+'<input class="input" data-area="'+id+'" '+(id==='official'?'type="number" min="0" step="any"':'maxlength="240"')+' value="'+esc(x.area[id])+'"></label>').join('')+
+        '<p>Luas yang ditampilkan · <strong id="ly-ha">'+PeciGIS.display(x.area)+'</strong></p>';
+    }
     return h;
   }
   function importer(x){
@@ -265,7 +261,7 @@ window.PECI_LAYER = (function(){
     var h = '<div class="lyr-imp">' + (x.file ? '<p class="lyr-active">' + I('check', 'ic') + '<span>Data aktif: <strong>' + esc(x.file.name) + '</strong>, ' + fmtN(x.file.features) + ' fitur. Data lama tetap tayang sampai proses selesai.</span></p>' : '') +
       '<ol class="lyr-steps">' + ['Syarat file', 'Unggah', 'Validasi', x.file ? 'Ganti data aktif' : 'Pasang'].map(function(n, i){ return '<li class="' + (i + 1 < s ? 'done' : i + 1 === s ? 'now' : '') + '">' + n + '</li>'; }).join('') + '</ol>';
     if (!v){
-      h += '<ul class="lyr-req"><li>GeoJSON (FeatureCollection) atau SHP ZIP berisi .shp, .shx, .dbf, .prj dengan nama sama</li><li>Maks 25 MB. Koordinat WGS 84 (EPSG:4326)</li><li>Titik atau poligon. Geometri tidak valid ditolak dan diperbaiki di QGIS, tidak diperbaiki otomatis</li><li>Satu file untuk satu layer. Pisahkan bagian sensitif ke file sendiri</li></ul>' +
+      h += '<ul class="lyr-req"><li>GeoJSON (FeatureCollection) atau SHP ZIP berisi .shp, .shx, .dbf, .prj dengan nama sama</li><li>GeoJSON maksimal 25 MB. ZIP maksimal 25 MB dan 100 MB setelah ekstraksi. Demo hanya memproses GeoJSON. Koordinat WGS 84 (EPSG:4326)</li><li>Titik atau poligon. Geometri tidak valid ditolak dan diperbaiki di QGIS, tidak diperbaiki otomatis</li><li>Satu file untuk satu layer. Pisahkan bagian sensitif ke file sendiri</li></ul>' +
         '<label class="lyr-drop" id="ly-drop">' + I('upload') + '<span><strong>Pilih file</strong> atau tarik ke sini</span><span class="row-meta">.geojson, .json, .zip</span><input type="file" id="ly-file" accept=".geojson,.json,.zip,application/geo+json,application/json,application/zip" class="sr-only"></label>' +
         (imp && imp.err ? '<div class="sp-msg err" role="alert">' + esc(imp.err) + '</div>' : '') +
         (x.file ? '<button type="button" class="link-btn" id="ly-imp-cancel">Batal, tetap pakai data aktif</button>' : '');
@@ -273,6 +269,7 @@ window.PECI_LAYER = (function(){
       var bad = v.errs.length;
       h += '<div class="lyr-sum"><span class="lyr-sum-i ' + (bad ? 'is-err' : 'is-ok') + '">' + I(bad ? 'x' : 'check', 'ic') + '<strong>' + fmtN(v.n - v.badN) + '</strong> fitur valid' + (bad ? ', <strong>' + v.badN + '</strong> bermasalah' : '') + '</span>' +
         '<span class="row-meta">' + esc(imp.name) + ' \u00b7 ' + kb(imp.size) + ' \u00b7 ' + esc(v.geom) + ' \u00b7 CRS ' + esc(v.crs) + '</span></div>';
+    if(v.area)h+='<p>Luas terhitung (perkiraan) · '+PeciGIS.display(v.area)+'</p>';
       if (v.fatal) h += '<div class="sp-msg err" role="alert">' + esc(v.fatal) + '</div>';
       if (bad) h += '<table class="table ds-tbl ds-errs lyr-errs"><thead><tr><th scope="col">Fitur</th><th scope="col">Masalah</th></tr></thead><tbody>' + v.errs.slice(0, 8).map(function(e){ return '<tr><td>' + esc(e[0]) + '</td><td>' + esc(e[1]) + '</td></tr>'; }).join('') + '</tbody></table>' +
         (v.errs.length > 8 ? '<p class="hint">' + (v.errs.length - 8) + ' masalah lain tidak ditampilkan.</p>' : '') + '<p class="hint">Perbaiki di QGIS lalu unggah ulang. ' + (x.file ? 'Data aktif tetap tayang.' : '') + '</p>';
@@ -288,11 +285,11 @@ window.PECI_LAYER = (function(){
     var p = geo && geo.features[0] ? geo.features[0].properties || {} : {}, L = x._lang || 'id';
     return '<p class="lyr-intro">Pilih atribut yang tampil saat pengunjung mengklik bentuk di peta. Atribut yang tidak dicentang tidak dikirim ke website.</p>' +
       '<div class="sp-props lyr-props"><div class="pr"><label class="pr-k" for="ly-title">' + I('heading') + 'Judul popup</label><div class="pr-v"><select id="ly-title" class="pr-in"><option value="">Pilih atribut</option>' +
-      x.attrs.map(function(a){ return '<option value="' + esc(a.k) + '"' + (x.titleAttr === a.k ? ' selected' : '') + '>' + esc(a.k) + '</option>'; }).join('') + '</select></div></div></div>' +
+      x.attrs.filter(a=>!PeciGIS.sensitive(a.k)).map(function(a){ return '<option value="' + esc(a.k) + '"' + (x.titleAttr === a.k ? ' selected' : '') + '>' + esc(a.k) + '</option>'; }).join('') + '</select></div></div></div>' +
       '<div class="pv-seg kg-lang lyr-lang" role="group" aria-label="Bahasa label">' + [['id', 'Label Indonesia'], ['en', 'Label English']].map(function(l){ var miss = l[0] === 'en' && x.attrs.some(function(a){ return a.show && !a.label.en.trim(); });
         return '<button type="button" data-ll="' + l[0] + '" aria-pressed="' + (L === l[0]) + '">' + l[1] + (miss ? ' <span class="kg-miss">kosong</span>' : '') + '</button>'; }).join('') + '</div>' +
       '<table class="table lyr-attr"><thead><tr><th scope="col" class="lyr-c-chk"><span class="sr-only">Tampil</span></th><th scope="col">Atribut di file</th><th scope="col">Label di popup</th><th scope="col">Contoh nilai</th></tr></thead><tbody>' +
-      x.attrs.map(function(a, i){ var coord = /^(lat|lon|lng|x|y|centroid|koordinat)|(_lat|_lon|_lng)$/i.test(a.k), isT = a.k === x.titleAttr;
+      x.attrs.map(function(a,i){var coord=PeciGIS.sensitive(a.k),isT=a.k===x.titleAttr;
         return '<tr' + (a.show || isT ? '' : ' class="is-off"') + '><td class="lyr-c-chk"><input type="checkbox" data-a="' + i + '" aria-label="Tampilkan ' + esc(a.k) + '"' + (a.show || isT ? ' checked' : '') + (coord || isT ? ' disabled' : '') + '></td>' +
           '<td><code>' + esc(a.k) + '</code>' + (coord ? '<span class="row-meta">Koordinat, tidak ditampilkan (DD-026)</span>' : isT ? '<span class="row-meta">Dipakai sebagai judul</span>' : '') + '</td>' +
           '<td><input class="input input-sm" data-al="' + i + '" value="' + esc(a.label[L]) + '" placeholder="' + (L === 'en' ? esc(a.label.id || a.k) : esc(a.k)) + '"' + (coord ? ' disabled' : '') + ' aria-label="Label ' + esc(a.k) + '"></td>' +
@@ -307,7 +304,7 @@ window.PECI_LAYER = (function(){
     if (st.mode === 'single') h += '<div class="sp-props lyr-props"><div class="pr"><span class="pr-k">' + I('image') + 'Warna isi</span><div class="pr-v">' + sw('fill', st.fill) + '</div></div></div>';
     else {
       h += '<div class="sp-props lyr-props"><div class="pr"><label class="pr-k" for="ly-sattr">' + I('tag') + 'Atribut kategori</label><div class="pr-v"><select id="ly-sattr" class="pr-in"><option value="">Pilih atribut</option>' +
-        x.attrs.map(function(a){ return '<option value="' + esc(a.k) + '"' + (st.attr === a.k ? ' selected' : '') + '>' + esc(a.k) + '</option>'; }).join('') + '</select></div></div></div>';
+        x.attrs.filter(a=>!PeciGIS.sensitive(a.k)).map(function(a){ return '<option value="' + esc(a.k) + '"' + (st.attr === a.k ? ' selected' : '') + '>' + esc(a.k) + '</option>'; }).join('') + '</select></div></div></div>';
       if (st.attr){
         h += '<div class="pv-seg kg-lang lyr-lang" role="group" aria-label="Bahasa legenda">' + [['id', 'Legenda Indonesia'], ['en', 'Legenda English']].map(function(l){ var miss = l[0] === 'en' && st.cats.some(function(c){ return !c.label.en.trim(); });
           return '<button type="button" data-ll="' + l[0] + '" aria-pressed="' + (L === l[0]) + '">' + l[1] + (miss ? ' <span class="kg-miss">kosong</span>' : '') + '</button>'; }).join('') + '</div>' +
@@ -321,6 +318,7 @@ window.PECI_LAYER = (function(){
     h += '<div class="sp-props lyr-props"><div class="pr"><label class="pr-k" for="ly-op">' + I('eye') + 'Transparansi isi</label><div class="pr-v lyr-range"><input type="range" id="ly-op" min="0.1" max="1" step="0.05" value="' + st.opacity + '"><span id="ly-opv">' + Math.round(st.opacity * 100) + '%</span></div></div>' +
       '<div class="pr"><label class="pr-k" for="ly-lw">' + I('edit') + 'Tebal garis tepi</label><div class="pr-v lyr-range"><input type="range" id="ly-lw" min="0" max="3" step="0.2" value="' + st.width + '"><span id="ly-lwv">' + st.width + ' px</span></div></div></div>' +
       '<p class="hint">Palet warna mengikuti warna topik dan hijau WWF. Palet resmi untuk peta perlu konfirmasi.</p>';
+    if(/Point/.test(x.file.geom))h+='<label class="field">Ikon titik<select id="ly-icon" class="input"><option value="circle">Lingkaran</option><option value="diamond" '+(st.icon==='diamond'?'selected':'')+'>Belah ketupat</option></select></label>';
     return h;
   }
   function panePlace(x){
@@ -329,9 +327,9 @@ window.PECI_LAYER = (function(){
         return '<div class="lyr-place' + (p.on ? ' on' : '') + '"><label class="lyr-place-h"><input type="checkbox" data-pm="' + m[0] + '"' + (p.on ? ' checked' : '') + '><span class="lyr-place-ic" aria-hidden="true">' + I(m[0] === 'wk' ? 'pin' : 'layers') + '</span><span><strong>' + m[1] + '</strong><span class="row-meta">' + (m[0] === 'pi' ? 'Halaman Peta Interaktif, tab per topik' : 'Halaman Home') + '</span></span></label>' +
           (p.on ? '<label class="lyr-vis"><input type="checkbox" data-pv="' + m[0] + '"' + (p.visible ? ' checked' : '') + '> Langsung terlihat saat peta dibuka <span class="row-meta">Bila tidak dicentang, pengunjung menyalakannya dari daftar layer di peta.</span></label>' : '') + '</div>'; }).join('') +
       '<h2 class="lyr-h2">Siapa yang bisa melihat</h2><div class="lyr-acc" role="radiogroup" aria-label="Akses">' +
-      [['public', 'Semua pengunjung website.'], ['donor', 'Hanya Donor yang login. Pengunjung lain tidak melihat layer ini di daftar.']].map(function(a){
+      [['public','Publik dan Donor melihat layer yang sama.'],['internal','Hanya di dashboard pengelola berizin.']].map(function(a){
         return '<label class="lyr-acc-i"><input type="radio" name="ly-acc" value="' + a[0] + '"' + (x.access === a[0] ? ' checked' : '') + '>' + UI.accTag(a[0], ACC[a[0]]) + '<span class="row-meta">' + a[1] + '</span></label>'; }).join('') + '</div>' +
-      '<p class="hint">Bentuk dan atribut disaring di server sesuai akses, bukan hanya disembunyikan di browser.</p>';
+      (x.access==='public'?'<label class="lyr-place-h"><input id="ly-approved" type="checkbox" '+(x.approved?'checked':'')+'> Layak untuk publik. Lokasi sensitif telah digeneralisasi dan disetujui tim WebGIS WWF.</label>':'<p class="hint">Layer internal tidak akan muncul pada kedua peta.</p>');
   }
 
   /* ---------- GeoJSON validation (client-side, prototype) ---------- */
@@ -341,9 +339,11 @@ window.PECI_LAYER = (function(){
     if (!j || j.type !== 'FeatureCollection' || !Array.isArray(j.features)){ v.fatal = 'Isi file bukan FeatureCollection. Ekspor ulang layer dari QGIS sebagai GeoJSON.'; return v; }
     if (!j.features.length){ v.fatal = 'File tidak berisi fitur.'; return v; }
     var cn = j.crs && j.crs.properties && j.crs.properties.name || '';
-    if (cn && !/4326|CRS84/i.test(cn)){ v.crs = cn.split(':').pop(); v.fatal = 'Koordinat memakai ' + cn.replace(/^urn:ogc:def:crs:/, '') + '. Ubah ke WGS 84 (EPSG:4326) di QGIS lalu unggah ulang.'; return v; }
+    if (cn && !/(^|[:/])(4326|CRS84)$/i.test(cn)){ v.crs = cn.split(':').pop(); v.fatal = 'Koordinat memakai ' + cn.replace(/^urn:ogc:def:crs:/, '') + '. Ubah ke WGS 84 (EPSG:4326) di QGIS lalu unggah ulang.'; return v; }
     v.crs = 'WGS 84'; var types = {}, keys = {}, out = false;
     j.features.forEach(function(f, i){
+      const coord=(c,n)=>Array.isArray(c)&&(n?c.length>0&&c.every(p=>coord(p,n-1)):c.length>=2&&c.every(Number.isFinite));
+      if(f?.type!=='Feature'||(f.geometry&&!coord(f.geometry.coordinates,({Point:0,MultiPoint:1,Polygon:2,MultiPolygon:3})[f.geometry.type]??0))){v.badN++;v.errs.push(['#'+(i+1),'Struktur fitur atau koordinat tidak valid']);return;}
       var g = f && f.geometry, props = (f && f.properties) || {}, lab = '#' + (i + 1) + (props.nama || props.Desa || props.name ? ' ' + (props.nama || props.Desa || props.name) : ''), bad = [];
       Object.keys(props).forEach(function(k){ keys[k] = 1; });
       if (!g){ bad.push('Tanpa geometri'); }
@@ -362,7 +362,8 @@ window.PECI_LAYER = (function(){
     var used = x.attrs.filter(function(a){ return a.show; }).map(function(a){ return a.k; }).concat(x.titleAttr ? [x.titleAttr] : []).concat(x.style.mode === 'cat' && x.style.attr ? [x.style.attr] : []);
     v.lost = used.filter(function(k, i){ return used.indexOf(k) === i && v.keys.indexOf(k) < 0; });
     v.added = x.attrs.length ? v.keys.filter(function(k){ return !x.attrs.some(function(a){ return a.k === k; }); }) : [];
-    v.json = j; return v;
+    if(Object.keys(types).length>1)v.fatal='Pisahkan titik dan poligon menjadi layer tersendiri.';
+    if(!v.fatal&&!v.badN){v.area=PeciGIS.area(j);v.json=j;}return v;
   }
   function catsFor(geo, attr, old){ var seen = [];
     geo.features.forEach(function(f){ var val = f.properties ? f.properties[attr] : null; if (val != null && val !== '' && seen.indexOf(String(val)) < 0) seen.push(String(val)); });
@@ -384,26 +385,33 @@ window.PECI_LAYER = (function(){
     all('[data-pl]', 'click', function(b){ x._lang = b.dataset.pl; drawDetail('[data-pl="' + x._lang + '"]'); });
     all('[data-ll]', 'click', function(b){ x._lang = b.dataset.ll; drawDetail('[data-ll="' + x._lang + '"]'); });
     /* data */
-    on('#ly-nid', 'input', function(e){ x.name.id = e.target.value; dirty(); }); on('#ly-nid', 'change', function(){ drawDetail(); });
-    on('#ly-nen', 'input', function(e){ x.name.en = e.target.value; dirty(); }); on('#ly-nen', 'change', function(){ drawDetail(); });
+    on('#ly-topic','change',e=>{x.topic=e.target.value;dirty()});
+    on('#ly-order','input',e=>{x.order=Number(e.target.value);dirty()});
+    on('#ly-approved','change',e=>{x.approved=e.target.checked;dirty();drawDetail()});
+    on('#ly-icon','change',e=>{x.style.icon=e.target.value;dirty();drawDetail()});
+    all('[data-area]','input',el=>{x.area[el.dataset.area]=el.value.trim();dirty();m.querySelector('#ly-ha').textContent=PeciGIS.display(x.area)});
+    on('#ly-nid', 'input', function(e){ x.name.id = e.target.value; dirty(); });
+    on('#ly-nen', 'input', function(e){ x.name.en = e.target.value; dirty(); });
     on('#ly-src', 'input', function(e){ x.source = e.target.value; dirty(); });
     on('#ly-replace', 'click', function(){ imp = {step:1}; drawDetail('#ly-file'); });
     on('#ly-imp-cancel', 'click', function(){ imp = null; drawDetail('#ly-replace'); });
     on('#ly-imp-again', 'click', function(){ imp = {step:1}; drawDetail('#ly-file'); });
     function takeFile(f){
       if (!f) return;
+    if(/\.zip$/i.test(f.name)&&f.size>MAXB){imp={step:1,err:'ZIP melebihi 25 MB.'};return drawDetail();}
       if (/\.zip$/i.test(f.name)){ imp = {step:1, err:'"' + f.name + '": SHP ZIP diproses di server. Di prototipe ini, pakai GeoJSON untuk mencoba validasi.'}; return drawDetail('#ly-file'); }
       if (!/\.(geo)?json$/i.test(f.name)){ imp = {step:1, err:'"' + f.name + '" bukan GeoJSON atau SHP ZIP.'}; return drawDetail('#ly-file'); }
       if (f.size > MAXB){ imp = {step:1, err:'"' + f.name + '" ' + kb(f.size) + ', lebih dari 25 MB. Sederhanakan geometri di QGIS atau pecah per wilayah.'}; return drawDetail('#ly-file'); }
-      var r = new FileReader(); r.onload = function(){ var v = validate(r.result, x); imp = {step:3, v:v, name:f.name, size:f.size, geo:v.json && !v.fatal ? v.json : null}; drawDetail('#ly-apply'); }; r.readAsText(f);
+      var r = new FileReader(); r.onload = function(){ if(W!==x||imp?.reader!==r)return;var v;try{v=validate(r.result,x)}catch(e){imp={step:1,err:'Struktur atau luas GeoJSON tidak valid.'};return drawDetail()} imp = {step:3, v:v, name:f.name, size:f.size, geo:v.json && !v.fatal ? v.json : null}; drawDetail('#ly-apply'); }; imp={step:2,reader:r};r.onerror=()=>{imp={step:1,err:'Gagal membaca berkas.'};drawDetail()};r.readAsText(f);
     }
     on('#ly-file', 'change', function(e){ takeFile(e.target.files[0]); });
     var drop = m.querySelector('#ly-drop'); if (drop){ drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('is-over'); }); drop.addEventListener('dragleave', function(){ drop.classList.remove('is-over'); });
       drop.addEventListener('drop', function(e){ e.preventDefault(); drop.classList.remove('is-over'); takeFile(e.dataTransfer.files[0]); }); }
     on('#ly-apply', 'click', function(){
       var v = imp.v, key = 'u' + Date.now().toString(36), old = x.file;
-      UP[key] = v.json; try { localStorage.setItem('peci-admin-geo-' + key, JSON.stringify(v.json)); } catch (e){ /* large file: memory only in prototype */ }
-      x.file = {name:imp.name, src:key, size:imp.size, features:v.n, geom:v.geom, crs:'WGS 84', at:Date.now(), by:'Superadmin'};
+      try {localStorage.setItem('peci-admin-geo-'+key,JSON.stringify(v.json));}catch(e){msg('Penyimpanan browser penuh. Gunakan berkas contoh lebih kecil.');return;}
+      UP[key]=v.json;x.area=v.area||null;x.approved=false;
+      x.file = {name:imp.name, src:key, size:imp.size, features:v.n, geom:v.geom, crs:'WGS 84', at:Date.now(), by:PECI.accounts.current()?.name||'Admin'};
       var oldA = x.attrs; x.attrs = v.keys.map(function(k){ var o = oldA.filter(function(a){ return a.k === k; })[0]; return o || {k:k, show:false, label:{id:k, en:''}}; });
       if (x.titleAttr && v.keys.indexOf(x.titleAttr) < 0) x.titleAttr = '';
       if (x.style.mode === 'cat'){ if (v.keys.indexOf(x.style.attr) < 0){ x.style.attr = ''; x.style.cats = []; } else x.style.cats = catsFor(v.json, x.style.attr, x.style.cats); }
@@ -426,7 +434,7 @@ window.PECI_LAYER = (function(){
     all('[data-pm]', 'change', function(el){ x.place[el.dataset.pm].on = el.checked; dirty(); drawDetail('[data-pm="' + el.dataset.pm + '"]'); });
     all('[data-pv]', 'change', function(el){ x.place[el.dataset.pv].visible = el.checked; dirty(); });
     all('input[name="ly-acc"]', 'change', function(el){ var from = x.access; x.access = el.value; dirty();
-      if (from === 'donor' && el.value === 'public' && x.note) A.toast('Pastikan pemilik data sudah menyetujui layer ini untuk ' + ACC[el.value] + '.');
+      x.approved=false;
       drawDetail('input[name="ly-acc"]:checked'); });
     /* status */
     on('#ly-fail2', 'change', function(e){ demoFail = e.target.checked; });
@@ -438,36 +446,45 @@ window.PECI_LAYER = (function(){
     on('#ly-del', 'click', function(){ remove(cur); });
   }
   function commit(toStatus){
+    if(W.area && W.area.official!==''&&(!(Number(W.area.official)>0)||!W.area.source||!W.area.period||!W.area.reason)){tab='data';drawDetail();const err=A.main.querySelector('#ly-msg');err.hidden=false;err.className='sp-msg err';err.textContent='Isi luas positif, sumber, periode dan alasan atau kosongkan luas resmi.';return;}
     var x = W; if (!x.name.id.trim()){ tab = 'data'; drawDetail('#ly-nid'); var el = A.main.querySelector('#ly-msg'); el.className = 'sp-msg err'; el.hidden = false; el.textContent = 'Isi nama layer sebelum menyimpan.'; return; }
     var dup = db.items.some(function(o){ return o.id !== x.id && o.name.id.trim().toLowerCase() === x.name.id.trim().toLowerCase(); });
     if (dup){ tab = 'data'; drawDetail('#ly-nid'); var e2 = A.main.querySelector('#ly-msg'); e2.className = 'sp-msg err'; e2.hidden = false; e2.textContent = '"' + x.name.id + '" sudah ada. Pakai nama lain.'; return; }
+    if(imp){A.toast('Selesaikan atau batalkan impor terlebih dahulu.');return;}
     var isNew = !x.id, status = toStatus || (x.status === 'published' ? 'draft' : x.status);
     function apply(){
       var before = cur ? clone(cur) : null, rec = cur || {id:'l' + Date.now().toString(36)};
-      ['gis', 'name', 'file', 'source', 'attrs', 'titleAttr', 'style', 'place', 'access', 'note'].forEach(function(k){ rec[k] = clone(x[k]); });
-      rec.status = status; rec.by = 'Superadmin'; rec.at = Date.now(); rec.sample = false;
+      ['gis', 'name', 'file', 'source', 'attrs', 'titleAttr', 'style', 'place', 'access', 'note','topic','order','area','approved'].forEach(function(k){ rec[k] = clone(x[k]??null); });
+      const active=before?.pending?before.pub:before;
+      if(!toStatus && before?.status==='published'){rec.status='published';rec.pending=true;rec.pub=clone(active);delete rec.pub.previous;}
+      else{
+        rec.status=status;rec.pending=false;delete rec.pub;
+        if(active?.status==='published'&&active.file?.src!==rec.file?.src){rec.previous=clone(active);delete rec.previous.previous;delete rec.previous.pub;}
+      }
+      rec.by=PECI.accounts.current()?.name||'Admin';rec.at=Date.now();rec.sample=false;
       if (isNew) db.items.push(rec);
       if (!save()){ if (isNew) db.items.pop(); else Object.assign(cur, before); return; }
       var ch = [['Status', before ? before.status : '\u2014', status]];
-      if (before){ if ((before.file || {}).name !== (rec.file || {}).name) ch.push(['File', (before.file || {}).name || '\u2014', rec.file.name]); if (before.access !== rec.access) ch.push(['Akses', ACC[before.access], ACC[rec.access]]);
+      if (before){ if (before.file?.src!==rec.file?.src) ch.push(['File', (before.file || {}).name || '\u2014', rec.file.name]); if (before.access !== rec.access) ch.push(['Akses', ACC[before.access], ACC[rec.access]]);
         MAPS.forEach(function(mp){ if (before.place[mp[0]].on !== rec.place[mp[0]].on) ch.push([mp[1], before.place[mp[0]].on ? 'tampil' : '\u2014', rec.place[mp[0]].on ? 'tampil' : '\u2014']); }); }
+      if(before && before.area?.official!==rec.area?.official)ch.push(['Luas resmi (ha)',before.area?.official||'—',rec.area?.official||'—']);
       log(isNew ? 'Menambah' : status === 'published' ? (before && before.status === 'published' ? 'Mengubah' : 'Mempublikasikan') : 'Menyimpan draft', rec, ch);
       cur = rec; W = clone(rec); W._dirty = false; W._lang = x._lang;
       if (isNew) history.replaceState(null, '', '#/layer-peta/' + rec.id);
       A.setCrumbs(['Data & peta', MOD, rec.name.id]); drawDetail();
-      A.toast(rec.name.id + (status === 'published' ? ' ditayangkan di ' + where(rec) + '.' : ' disimpan sebagai draft.'));
+      A.toast(rec.name.id + (status === 'published' ? (rec.access==='internal'?' disimpan internal.':' ditayangkan di '+where(rec)) + '.' : ' disimpan sebagai draft.'));
     }
     if (toStatus === 'published'){
       var pl = places(x), lost = cur && cur.status === 'published' ? MAPS.filter(function(mp){ return cur.place[mp[0]].on && !x.place[mp[0]].on; }) : [];
       UI.modal({title:(cur && cur.status === 'published' ? 'Tayangkan perubahan \u201c' : 'Publish \u201c') + esc(x.name.id) + '\u201d?',
-        body:'<p>' + fmtN(x.file.features) + ' fitur tampil di ' + pl.map(function(mp){ return mp[1]; }).join(' dan ') + ' untuk ' + (x.access === 'public' ? 'semua pengunjung' : 'Donor yang login') + '.</p>' +
+        body:'<p>'+fmtN(x.file.features)+(x.access==='internal'?' fitur hanya tersedia di dashboard.':' fitur untuk publik dan Donor di '+where(x)+'.')+'</p>'+
           (lost.length ? '<p class="hint">Layer dilepas dari ' + lost.map(function(mp){ return mp[1]; }).join(' dan ') + '.</p>' : '') +
           (cur && cur.status === 'published' && cur.access !== x.access ? '<p class="hint">Akses berubah dari ' + ACC[cur.access] + ' ke ' + ACC[x.access] + '.</p>' : '') +
           '',
         actions:[{label:'Batal'}, {label:(cur && cur.status === 'published' ? 'Tayangkan perubahan' : 'Publish \u201c' + x.name.id + '\u201d'), kind:'primary', onClick:apply}]});
     } else if (cur && cur.status === 'published'){
-      UI.modal({title:'Simpan sebagai draft?', body:'<p>' + esc(x.name.id) + ' hilang dari ' + where(cur) + ' sampai dipublikasikan lagi. Untuk menayangkan perubahan langsung, pakai Tayangkan perubahan.</p>',
-        actions:[{label:'Batal'}, {label:'Simpan sebagai draft', kind:'primary', onClick:apply}]});
+      UI.modal({title:'Simpan sebagai draf?',body:'<p>Versi aktif tetap tersedia sampai perubahan diterbitkan.</p>',
+        actions:[{label:'Batal'}, {label:'Simpan sebagai draf', kind:'primary', onClick:apply}]});
     } else apply();
   }
 

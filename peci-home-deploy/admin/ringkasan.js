@@ -30,7 +30,7 @@ window.PECI_RINGKASAN = (function(){
     {perm:'data', verb:'mengimpor', obj:'Tren tutupan lahan (CSV)', module:'Dataset Statistik', ago:4},
     {perm:'konten', verb:'mengarsipkan', obj:'Usulan desa ramah gajah dibawa ke musrenbang desa', module:'Berita & Artikel', ago:26},
     {perm:'data', verb:'memperbarui', obj:'Populasi gajah', module:'Angka Kunci', ago:75},
-    {perm:'super', verb:'mengubah role', obj:'Superadmin', module:'Pengguna', ago:140}
+    {perm:'super', verb:'mengubah izin', obj:'Admin Konten', module:'Pengguna', ago:140}
   ];
 
   function greet(){
@@ -101,7 +101,7 @@ window.PECI_RINGKASAN = (function(){
       if (state === 'ga4-error'){
         html += '<p class="rk-err">Data pengunjung belum bisa diambil dari GA4. Halaman lain tidak terpengaruh. Coba muat ulang nanti, atau minta Super Admin memeriksa koneksi GA4.</p>';
       } else {
-        html += '<p><span class="rk-src">GA4</span> Ringkasan pengunjung tampil di sini. Metrik dan periodenya <span class="tag-confirm">perlu konfirmasi</span></p>';
+        html += window.PECI_ANALYTICS.summary();
       }
       html += '<a class="rk-link" href="#/analytics">Lihat Analytics</a></section>';
     }

@@ -80,3 +80,36 @@ window.DOCS = [
    format:'pdf', size:5600000, date:'2025-10-22', sensitive:true, pages:22,
    summary:'Daftar kejadian konflik, lokasi, kerugian, dan tanggapan tim sepanjang 2025.'}
 ];
+
+;(function(){
+  /* ---------- seed ---------- */
+  var STATUS = {'mitigasi-blang-rheum':'published', 'mengenal-gajah-koridor':'published', 'status-populasi-2026':'published', 'lampiran-monitoring-q2':'published',
+    'tutupan-lahan-2020-2025':'published', 'panduan-efg':'published', 'peta-koridor-detail':'published', 'laporan-tahunan-2025':'published',
+    'skema-karbon-desa':'draft', 'drone-termal-artikel':'draft', 'agroforestri-kopi-jahe':'draft', 'usaha-desa-2025':'archived'};
+  var EN = {
+    'mitigasi-blang-rheum':['The Blang Rheum Village mitigation group', 'How villagers in one village share night watches and drive elephants away without hurting them.'],
+    'mengenal-gajah-koridor':['Getting to know Sumatran elephants in the Peusangan corridor', 'A popular summary of the behaviour, diet, and ranging paths of Sumatran elephants in the Peusangan landscape.'],
+    'status-populasi-2026':['Peusangan Elephant Population Status 2026', 'Herd monitoring results for 2026: number of individuals, group distribution, and the latest GPS collar locations.'],
+    'lampiran-monitoring-q2':['Monitoring Data Annex Q2 2026', 'Raw monitoring data for the second quarter: GPS points, camera trap photos, and patrol notes.'],
+    'tutupan-lahan-2020-2025':['Land Cover Change in the Peusangan Landscape 2020 to 2025', 'Satellite image analysis of changes in forest, plantations, and open land in the Peusangan landscape over five years.'],
+    'panduan-efg':['Planting Elephant-Friendly Gardens: Notes from the Field', 'Plant species, planting methods, and lessons from elephant-friendly gardens built with villagers.'],
+    'peta-koridor-detail':['Detailed Map of the Corridor and Conflict Hotspots', 'High-resolution map of corridor paths and conflict hotspots. Not public because it shows herd locations.'],
+    'laporan-tahunan-2025':['PECI Annual Report 2025', '']
+  };
+  var AGO = {'mitigasi-blang-rheum':5, 'skema-karbon-desa':2, 'drone-termal-artikel':20, 'status-populasi-2026':28, 'agroforestri-kopi-jahe':50, 'lampiran-monitoring-q2':75,
+    'mengenal-gajah-koridor':120, 'tutupan-lahan-2020-2025':200, 'panduan-efg':300, 'peta-koridor-detail':420, 'laporan-tahunan-2025':700, 'usaha-desa-2025':1000};
+  var uid = 0; function nid(p){ return (p || 'k') + Date.now().toString(36) + (uid++); }
+  window.seedknowledge=function(){
+    var types = (window.DOC_TYPES || [{id:'laporan', name:'Laporan'}, {id:'riset', name:'Riset Populer'}, {id:'artikel', name:'Artikel'}])
+      .map(function(t){ return {id:t.id, name:{id:t.name, en:{laporan:'Report', riset:'Popular Research', artikel:'Article'}[t.id] || ''}}; });
+    var docs = (window.DOCS || []).filter(function(d){ return STATUS[d.id]; }).map(function(d){
+      var en = EN[d.id] || ['', ''];
+      return {id:d.id, cat:d.topic, type:d.type, author:d.author, date:d.date, access:d.sensitive ? 'donor' : 'public', status:STATUS[d.id], sample:true, pending:false,
+        updatedAt:Date.now() - AGO[d.id] * 3600000, title:{id:d.title, en:en[0]}, summary:{id:d.summary, en:en[1]},
+        file:{name:d.id + '.' + d.format, format:d.format, size:d.size, pages:d.pages || null, files:d.files || null}};
+    });
+    if (window.PECI_EXTRA) docs = docs.concat(PECI_EXTRA.knowledge());   /* samples-more.js */
+    for(const d of docs)if(d.file.format!=='pdf')d.file={name:d.id+'.pdf',size:d.file.size,format:'pdf',pages:1};
+    return {docs:docs, types:types, emails:[]};
+  }
+})();

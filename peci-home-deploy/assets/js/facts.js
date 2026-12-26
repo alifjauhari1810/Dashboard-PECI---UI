@@ -28,7 +28,7 @@
     if (parent) parent.appendChild(n);
     return n;
   }
-  var fmt = function(n){ return Number(n).toLocaleString((window.PECI_LANG === 'en' ? 'en-US' : 'id-ID')); };
+  var fmt = function(n){ if(n==null)return "N/A";return Number(n).toLocaleString((window.PECI_LANG === 'en' ? 'en-US' : 'id-ID')); };
 
   /* Color: one topic hue, shades derived automatically */
   function hex2rgb(x){ x = x.replace('#', ''); return [0, 2, 4].map(function(i){ return parseInt(x.substr(i, 2), 16); }); }
@@ -229,7 +229,7 @@
       var c = h('div', {class:'v-statrow-col'}, row);
       h('p', {class:'f-label', text:it.label}, c);
       var big = h('p', {class:'v-big', text:fmt(it.value)}, c);
-      if (it.unit) h('span', {text:it.unit}, big);
+      if (it.unit && it.value!=null) h('span', {text:it.unit}, big);
       if (it.context) h('p', {class:'v-statrow-ctx', text:it.context}, c);
     });
     return {};
@@ -518,7 +518,7 @@
     /* one row per level, all bars on the same scale (the landscape = full track),
        so "how much of the whole" is read straight from bar length. The nested bar stays hidden. */
     bar.style.display = 'none';
-    var ha = function(i, n){ return i.unit === '%' ? '± ' + fmt(Math.round(whole.value * shares[n] / 100) * 100) + ' ha' : val(i); };
+    var ha = function(i, n){ return i.unit === '%' ? '± ' + fmt(Math.round(whole.value * shares[n] * 100) / 100) + ' ha' : val(i); };
     var rows = h('ul', {class:'v-scale-rows'}, box);
     it.forEach(function(i, n){
       var li = h('li', {class:'lvr' + n}, rows);

@@ -43,7 +43,7 @@ window.PECI_KATALOG = (function(){
   function find(id){ return db.items.filter(function(e){ return e.id === id; })[0]; }
   function canEdit(){ var l = A.level ? A.level(FEAT) : 'publish'; return l === 'publish' || l === 'edit'; }
   function canPublish(){ return !A.level || A.level(FEAT) === 'publish'; }
-  function ageNow(e){ if (e.age == null || e.age === '' || !e.ref) return null; return Number(e.age) + Math.max(0, (Date.now() - new Date(e.ref).getTime()) / YEAR); }
+  const ageNow=PeciStats.age;
   function band(e, bands){ var a = ageNow(e); if (a == null) return null; bands = bands || db.bands; var r = bands[0]; bands.forEach(function(b){ if (a >= b[2]) r = b; }); return r[0]; }
   function bandName(k){ var b = db.bands.filter(function(x){ return x[0] === k; })[0]; return b ? b[1] : 'Usia belum diketahui'; }
   function bandRange(i, bands){ bands = bands || db.bands; var b = bands[i], n = bands[i + 1]; return n ? b[2] + '\u2013' + (n[2] - 1) + ' tahun' : b[2] + ' tahun ke atas'; }
@@ -193,8 +193,8 @@ window.PECI_KATALOG = (function(){
     var a = ageNow(e), b = band(e);
     function prop(ic, k, v, forId, err){ return '<div class="pr ak-pr' + (err ? ' has-err' : '') + '"><' + (forId ? 'label for="' + forId + '"' : 'span') + ' class="pr-k">' + I(ic) + k + '</' + (forId ? 'label' : 'span') + '><div class="pr-v">' + v + (err ? '<span class="pr-err" role="alert">' + err + '</span>' : '') + '</div></div>'; }
     var h = '<div class="kg-photo">' + (e.photo ? '<img src="' + esc(e.photo) + '" alt="Foto profil ' + esc(e.name) + '">' : '<div class="kg-photo-empty' + (draft.err.photo ? ' is-err' : '') + '">' + I('image') + '<span>Foto profil wajib sebelum tayang</span></div>') +
-      (ed ? '<label class="btn btn-sm kg-photo-btn">' + I('upload') + (e.photo ? 'Ganti foto' : 'Pilih foto') + '<input type="file" id="kp-photo" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>' : '') + '</div>' +
-      '<p class="hint kg-photo-hint">JPG, PNG, atau WebP, maks 5 MB. Tampil di kartu katalog (Public).</p>';
+      (ed ? '<label class="btn btn-sm kg-photo-btn">' + I('upload') + (e.photo ? 'Ganti foto' : 'Pilih foto') + '<input type="file" id="kp-photo" accept="image/jpeg,image/png,image/webp,image/avif" class="sr-only"></label>' : '') + '</div>' +
+      '<p class="hint kg-photo-hint">JPEG, PNG, WebP atau AVIF, maks 15 MB. Tampil di kartu katalog (Public).</p>';
     /* status block */
     var st = e.status, impact = st === 'published' ? 'Tayang di halaman Wildlife untuk semua pengunjung.' : st === 'archived' ? 'Diarsipkan. Tidak tampil di website.' : 'Belum tampil di website.';
     h += '<div class="kg-status"><div>' + UI.statusBadge(st) + '<p class="kg-impact">' + impact + '</p></div>' +
@@ -208,7 +208,7 @@ window.PECI_KATALOG = (function(){
       prop('edit', 'Nama', '<input id="kp-name" class="pr-in" maxlength="60" value="' + esc(e.name) + '" placeholder="Nama individu">', 'kp-name', draft.err.name) +
       prop('users', 'Jenis kelamin', '<select id="kp-sex" class="pr-in">' + Object.keys(SEX).map(function(k){ return '<option value="' + k + '"' + (e.sex === k ? ' selected' : '') + '>' + SEX[k] + '</option>'; }).join('') + '</select>', 'kp-sex') +
       prop('clock', 'Estimasi usia', '<span class="kg-ageinp"><input id="kp-age" class="pr-in" inputmode="decimal" value="' + esc(e.age == null ? '' : e.age) + '" placeholder="Kosongkan bila belum diketahui"><span class="kg-unit">tahun</span></span>', 'kp-age', draft.err.age) +
-      prop('cal', 'Per tanggal', '<input id="kp-ref" class="pr-in" type="date" max="' + new Date().toISOString().slice(0, 10) + '" value="' + esc(e.ref || '') + '">', 'kp-ref', draft.err.ref) +
+      prop('cal', 'Per tanggal', '<input id="kp-ref" class="pr-in" type="date" max="' + PeciStats.today() + '" value="' + esc(e.ref || '') + '">', 'kp-ref', draft.err.ref) +
       '</fieldset><p class="hint kg-agecalc">' + (a == null ? 'Usia belum diketahui: individu ini dihitung terpisah di grafik usia.' : 'Usia sekarang \u00b1' + Math.floor(a) + ' tahun, kelompok <strong>' + bandName(b) + '</strong>. Bertambah otomatis tiap tahun.') + '</p>';
     /* description bilingual */
     h += '<section class="kg-sec"><div class="kg-sec-h"><h3>Deskripsi</h3><span class="row-meta">Opsional</span></div><div class="pv-seg kg-lang" role="group" aria-label="Bahasa">' +
@@ -225,7 +225,7 @@ window.PECI_KATALOG = (function(){
         PARTS.map(function(p){ return '<option value="' + p[0] + '"' + (d.part === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
         '<label class="sr-only" for="kd-cap-' + i + '">Keterangan ' + (draft.lang === 'id' ? 'Indonesia' : 'English') + ' foto ' + (i + 1) + '</label><input id="kd-cap-' + i + '" class="input input-sm' + (draft.lang === 'en' && d.cap.id.trim() && !d.cap.en.trim() ? ' kg-empty-en' : '') + '" data-cap="' + i + '" maxlength="120"' + ro + ' value="' + esc(d.cap[draft.lang]) + '" placeholder="' + (draft.lang === 'id' ? 'Keterangan' : 'Caption (English)') + (draft.lang === 'en' && d.cap.id ? ': ' + esc(d.cap.id) : '') + '"></div>' +
         (ed ? '<button type="button" class="icon-btn" data-del="' + i + '" data-tt="Hapus foto" aria-label="Hapus foto detail ' + (i + 1) + '">' + I('trash') + '</button>' : '') + '</li>'; }).join('') + '</ol>';
-    if (ed) h += '<label class="btn btn-sm kg-add-det">' + I('plus') + 'Tambah foto detail<input type="file" id="kp-det" accept="image/jpeg,image/png,image/webp" multiple class="sr-only"></label>';
+    if (ed) h += '<label class="btn btn-sm kg-add-det">' + I('plus') + 'Tambah foto detail<input type="file" id="kp-det" accept="image/jpeg,image/png,image/webp,image/avif" multiple class="sr-only"></label>';
     h += '</section>';
     if (!isNew) h += '<div class="sp-props kg-meta">' + prop('users', 'Diubah', '<span class="pr-txt">' + esc(orig.by) + ' \u00b7 ' + UI.when(orig.at) + '</span>') + '</div>';
     if (ed && !isNew) h += '<div class="sp-more">' + (st === 'archived' ? '<button type="button" class="link-btn" id="kp-restore">' + I('restore') + 'Pulihkan ke draft</button><button type="button" class="link-btn" id="kp-del">' + I('trash') + 'Hapus permanen</button>' :
@@ -242,7 +242,7 @@ window.PECI_KATALOG = (function(){
     function redraw(sel){ drawPanel(orig, sel); }
     on('#kp-name', 'input', function(ev){ e.name = ev.target.value; delete draft.err.name; dirty(); });
     on('#kp-sex', 'change', function(ev){ e.sex = ev.target.value; dirty(); });
-    on('#kp-age', 'change', function(ev){ var v = ev.target.value.trim().replace(',', '.'); e.age = v === '' ? '' : v; delete draft.err.age; if (v !== '' && !e.ref) e.ref = new Date().toISOString().slice(0, 10); dirty(); redraw('#kp-ref'); });
+    on('#kp-age', 'change', function(ev){ var v = ev.target.value.trim().replace(',', '.'); e.age = v === '' ? '' : v; delete draft.err.age; if (v !== '' && !e.ref) e.ref = PeciStats.today(); dirty(); redraw('#kp-ref'); });
     on('#kp-ref', 'change', function(ev){ e.ref = ev.target.value; delete draft.err.ref; dirty(); redraw('#kp-ref'); });
     on('#kp-desc', 'input', function(ev){ e.desc[draft.lang] = ev.target.value; dirty(); });
     on('#kp-desc', 'change', function(){ redraw(); });
@@ -251,8 +251,8 @@ window.PECI_KATALOG = (function(){
     body.querySelectorAll('[data-cap]').forEach(function(s){ s.addEventListener('input', function(){ e.details[s.dataset.cap].cap[draft.lang] = s.value; dirty(); }); s.addEventListener('change', function(){ redraw(); }); });
     body.querySelectorAll('[data-del]').forEach(function(b){ b.addEventListener('click', function(){ e.details.splice(Number(b.dataset.del), 1); dirty(); redraw('.kg-add-det'); }); });
     function readImgs(files, cb){ var out = [], n = files.length; if (!n) return; Array.prototype.forEach.call(files, function(f, k){
-      if (!/^image\/(jpeg|png|webp)$/.test(f.type)){ msg('err', '"' + f.name + '" bukan JPG, PNG, atau WebP.'); n--; return; }
-      if (f.size > 5 * 1048576){ msg('err', '"' + f.name + '" lebih dari 5 MB.'); n--; return; }
+      if (!/^image\/(jpeg|png|webp|avif)$/.test(f.type)){ msg('err', '"' + f.name + '" bukan JPEG, PNG, WebP atau AVIF.'); n--; return; }
+      if (f.size > 15 * 1048576){ msg('err', '"' + f.name + '" lebih dari 15 MB.'); n--; return; }
       var r = new FileReader(); r.onload = function(){ out[k] = r.result; if (out.filter(Boolean).length === n) cb(out.filter(Boolean)); }; r.readAsDataURL(f); }); }
     on('#kp-photo', 'change', function(ev){ readImgs(ev.target.files, function(r){ e.photo = r[0]; delete draft.err.photo; dirty(); redraw('.kg-photo-btn'); }); });
     on('#kp-det', 'change', function(ev){ readImgs(ev.target.files, function(r){ r.forEach(function(s){ e.details.push({src:s, part:'', cap:{id:'', en:''}}); }); dirty(); redraw('.kg-add-det'); }); });
@@ -275,9 +275,8 @@ window.PECI_KATALOG = (function(){
       if (!e.name.trim()) er.name = 'Nama wajib diisi';
       else if (db.items.some(function(x){ return x.id !== orig.id && x.name.trim().toLowerCase() === e.name.trim().toLowerCase(); })) er.name = 'Nama sudah dipakai individu lain';
       if (e.age !== '' && e.age != null && !/^\d+(\.\d+)?$/.test(String(e.age))) er.age = 'Isi angka, misal 12 atau 12.5';
-      else if (e.age !== '' && e.age != null && Number(e.age) > 80) er.age = 'Usia lebih dari 80 tahun, periksa lagi';
       if (e.age !== '' && e.age != null && !e.ref) er.ref = 'Tanggal wajib bila usia diisi';
-      if (e.ref && e.ref > new Date().toISOString().slice(0, 10)) er.ref = 'Tidak boleh tanggal mendatang';
+      if (e.ref && e.ref > PeciStats.today()) er.ref = 'Tidak boleh tanggal mendatang';
       if (publish && !e.photo) er.photo = 1;
       draft.err = er; return er;
     }

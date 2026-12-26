@@ -153,8 +153,8 @@ window.PECI_PAKAN = (function(){
     var pos = st === 'published' && !isNew ? pubPos(orig) : 0;
     var h = (ed ? '' : '<p class="nopub">' + I('lock', 'ic') + 'Anda hanya bisa melihat. Mengubah katalog perlu izin Edit.</p>') +
       '<div class="kg-photo pk-photo">' + (e.photo ? '<img src="' + esc(e.photo) + '" alt="Foto ' + esc(e.name) + '">' : '<div class="kg-photo-empty' + (draft.err.photo ? ' is-err' : '') + '">' + I('image') + '<span>Foto wajib sebelum tayang</span></div>') +
-      (ed ? '<label class="btn btn-sm kg-photo-btn">' + I('upload') + (e.photo ? 'Ganti foto' : 'Pilih foto') + '<input type="file" id="pp-photo" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>' : '') + '</div>' +
-      '<p class="hint kg-photo-hint">JPG, PNG, atau WebP, maks 5 MB. Dipotong persegi di kartu Habitat.</p>' +
+      (ed ? '<label class="btn btn-sm kg-photo-btn">' + I('upload') + (e.photo ? 'Ganti foto' : 'Pilih foto') + '<input type="file" id="pp-photo" accept="image/jpeg,image/png,image/webp,image/avif" class="sr-only"></label>' : '') + '</div>' +
+      '<p class="hint kg-photo-hint">JPEG, PNG, WebP atau AVIF, maks 15 MB. Dipotong persegi di kartu Habitat.</p>' +
       '<div class="kg-status"><div>' + UI.statusBadge(st) + '<p class="kg-impact">' + (st === 'published' ? 'Tayang di halaman Habitat, kartu ke-' + pos + '.' : st === 'archived' ? 'Diarsipkan. Tidak tampil di website.' : 'Belum tampil di website.') + '</p></div>' +
       (ed && st !== 'archived' ? '<div class="kg-btns">' + (canPublish() ? '<button type="button" class="btn btn-primary" id="pp-pub"' + (st === 'published' && !draft.dirty ? ' disabled' : '') + '>' + I('send') + (st === 'published' ? 'Simpan dan tayangkan' : 'Publish') + '</button>' : '') +
         (st !== 'published' ? '<button type="button" class="btn btn-ghost" id="pp-draft">' + I('save') + 'Simpan draft</button>' : '') + '</div>' : '') +
@@ -188,8 +188,8 @@ window.PECI_PAKAN = (function(){
     body.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ draft.lang = b.dataset.lang; redraw('[data-lang="' + draft.lang + '"]'); }); });
     function msg(t){ var m = $('#pp-msg'); m.className = 'sp-msg err'; m.hidden = false; m.textContent = t; }
     on('#pp-photo', 'change', function(ev){ var f = ev.target.files[0]; if (!f) return;
-      if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return msg('"' + f.name + '" bukan JPG, PNG, atau WebP.');
-      if (f.size > 5 * 1048576) return msg('"' + f.name + '" lebih dari 5 MB.');
+      if (!/^image\/(jpeg|png|webp|avif)$/.test(f.type)) return msg('"' + f.name + '" bukan JPEG, PNG, WebP atau AVIF.');
+      if (f.size > 15 * 1048576) return msg('"' + f.name + '" lebih dari 15 MB.');
       var r = new FileReader(); r.onload = function(){ e.photo = r.result; delete draft.err.photo; dirty(); redraw('.kg-photo-btn'); }; r.readAsDataURL(f); });
     function commit(status, verb){
       var er = {}; e.name = e.name.trim(); e.latin = e.latin.trim().replace(/\s+/g, ' ');

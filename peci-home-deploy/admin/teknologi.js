@@ -148,9 +148,9 @@ window.PECI_TEKNO = (function(){
     var pos = st === 'published' && !isNew ? pubPos(orig) : 0;
     var h = (ed ? '' : '<p class="nopub">' + I('lock', 'ic') + 'Anda hanya bisa melihat. Mengubah teknologi perlu izin Edit.</p>') +
       '<div class="kg-photo tk-photo">' + (e.photo ? '<img src="' + esc(e.photo) + '" alt="Foto ' + esc(nm(e)) + '">' : '<div class="kg-photo-empty' + (draft.err.photo ? ' is-err' : '') + '">' + I('image') + '<span>Foto wajib sebelum tayang</span></div>') +
-      (ed ? '<div class="tk-photo-btns"><label class="btn btn-sm kg-photo-btn">' + I('upload') + (e.photo ? 'Ganti foto' : 'Pilih foto') + '<input type="file" id="tp-photo" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>' +
+      (ed ? '<div class="tk-photo-btns"><label class="btn btn-sm kg-photo-btn">' + I('upload') + (e.photo ? 'Ganti foto' : 'Pilih foto') + '<input type="file" id="tp-photo" accept="image/jpeg,image/png,image/webp,image/avif" class="sr-only"></label>' +
         (e.photo ? '<button type="button" class="btn btn-sm" id="tp-nophoto">' + I('x') + 'Hapus foto</button>' : '') + '</div>' : '') + '</div>' +
-      '<p class="hint kg-photo-hint">JPG, PNG, atau WebP, maks 5 MB. Dipotong 4:3 di kartu Wildlife.</p>' +
+      '<p class="hint kg-photo-hint">JPEG, PNG, WebP atau AVIF, maks 15 MB. Dipotong 4:3 di kartu Wildlife.</p>' +
       '<div class="kg-status"><div>' + UI.statusBadge(st) + '<p class="kg-impact">' + (st === 'published' ? 'Tayang di halaman Wildlife, kartu ke-' + pos + '.' : st === 'archived' ? 'Diarsipkan. Tidak tampil di website.' : 'Belum tampil di website.') + '</p></div>' +
       (ed && st !== 'archived' ? '<div class="kg-btns">' + (canPublish() ? '<button type="button" class="btn btn-primary" id="tp-pub"' + (st === 'published' && !draft.dirty ? ' disabled' : '') + '>' + I('send') + (st === 'published' ? 'Simpan dan tayangkan' : 'Publish') + '</button>' : '') +
         (st !== 'published' ? '<button type="button" class="btn btn-ghost" id="tp-draft">' + I('save') + 'Simpan draft</button>' : '') + '</div>' : '') +
@@ -184,8 +184,8 @@ window.PECI_TEKNO = (function(){
     function msg(t){ var m = $('#tp-msg'); m.className = 'sp-msg err'; m.hidden = false; m.textContent = t; }
     on('#tp-nophoto', 'click', function(){ if (orig.status === 'published'){ msg('Kartu yang tayang wajib punya foto. Ganti foto, atau jadikan draft dulu.'); return; } e.photo = ''; dirty(); redraw('.kg-photo-btn'); });
     on('#tp-photo', 'change', function(ev){ var f = ev.target.files[0]; if (!f) return;
-      if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return msg('"' + f.name + '" bukan JPG, PNG, atau WebP.');
-      if (f.size > 5 * 1048576) return msg('"' + f.name + '" lebih dari 5 MB.');
+      if (!/^image\/(jpeg|png|webp|avif)$/.test(f.type)) return msg('"' + f.name + '" bukan JPEG, PNG, WebP atau AVIF.');
+      if (f.size > 15 * 1048576) return msg('"' + f.name + '" lebih dari 15 MB.');
       var r = new FileReader(); r.onload = function(){ e.photo = r.result; delete draft.err.photo; dirty(); redraw('.kg-photo-btn'); }; r.readAsDataURL(f); });
     function commit(status, verb){
       ['id', 'en'].forEach(function(l){ e.name[l] = e.name[l].trim(); e.desc[l] = e.desc[l].trim(); });

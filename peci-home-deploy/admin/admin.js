@@ -77,9 +77,10 @@
       {id:'master-data', label:'Master Data', icon:'db', desc:'Daftar acuan yang dipakai modul lain.'}
     ]},
     {group:'Analytics', perm:'super', items:[
-      {id:'analytics', label:'Analytics', icon:'chart', desc:'Statistik pengunjung dari GA4, diambil otomatis dan hanya bisa dibaca.'}
+      {id:'analytics', label:'Analytics', icon:'chart', desc:'Simulasi laporan pengunjung GA4, hanya baca.'}
     ]},
     {group:'Akses & sistem', perm:'super', items:[
+      {id:'site', label:'Site Configuration', icon:'menu', desc:'Footer, mitra dan donasi.'},
       {id:'pengguna', label:'Pengguna', icon:'users', desc:'Kelola akun dan izin per pengguna.'},
       {id:'activity-log', label:'Activity Log', icon:'history', desc:'Catatan siapa mengubah apa, dan kapan.'}
     ]}
@@ -384,7 +385,7 @@
     token: function(){ return ++renderToken; }, current: function(){ return renderToken; },
     syncHash: function(){ lastHash = location.hash; }
   };
-  var MODULES = {berita: window.PECI_BERITA, gallery: window.PECI_GALLERY, knowledge: window.PECI_KNOWLEDGE, 'e-learning': window.PECI_ELEARNING, pengguna: window.PECI_PENGGUNA,  'activity-log': window.PECI_LOG, 'angka-kunci': window.PECI_ANGKA, dataset: window.PECI_DATASET, 'data-petani': window.PECI_DATASET.petani, 'katalog-gajah': window.PECI_KATALOG, 'katalog-pakan': window.PECI_PAKAN, teknologi: window.PECI_TEKNO, 'layer-peta': window.PECI_LAYER, 'master-data': window.PECI_MASTER, home: window.PECI_HOME, profil: window.PECI_PROFIL, faq: window.PECI_FAQ, contact: window.PECI_CONTACT, topik: window.PECI_TOPIK};
+  var MODULES = {analytics:window.PECI_ANALYTICS, berita: window.PECI_BERITA, gallery: window.PECI_GALLERY, knowledge: window.PECI_KNOWLEDGE, 'e-learning': window.PECI_ELEARNING, pengguna: window.PECI_PENGGUNA, site:window.PECI_NAV,  'activity-log': window.PECI_LOG, 'angka-kunci': window.PECI_ANGKA, dataset: window.PECI_DATASET, 'data-petani': window.PECI_DATASET.petani, 'katalog-gajah': window.PECI_KATALOG, 'katalog-pakan': window.PECI_PAKAN, teknologi: window.PECI_TEKNO, 'layer-peta': window.PECI_LAYER, 'master-data': window.PECI_MASTER, home: window.PECI_HOME, profil: window.PECI_PROFIL, faq: window.PECI_FAQ, contact: window.PECI_CONTACT, topik: window.PECI_TOPIK};
 
   /* ---------- Router ---------- */
   var firstRender = true;
