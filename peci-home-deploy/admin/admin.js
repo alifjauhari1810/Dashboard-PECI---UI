@@ -4,16 +4,10 @@
 (function(){
   'use strict';
 
-  var SESSION_KEY = 'peci-admin-session';
+  const accounts = PECI.accounts;
   var COLLAPSE_KEY = 'peci-admin-collapsed';
 
-  /* ---------- Roles (demo): SRS 4.2-4.3 ---------- */
-  var ROLES = {
-    super:  {label:'Super Admin',  perms:['all','konten','data','super']},
-    konten: {label:'Admin Konten', perms:['all','konten']},
-    data:   {label:'Admin Data',   perms:['all','data']}
-  };
-  var ROLE_HINT = {super:'Semua menu', konten:'Halaman website, Publikasi', data:'Data & peta'};
+  const ROLES = {admin:{label:'Admin'},super:{label:'Super Admin'}};
 
   /* ---------- Icons: small, monochrome, used mostly for the collapsed sidebar ---------- */
   var IC = {
@@ -86,9 +80,7 @@
       {id:'analytics', label:'Analytics', icon:'chart', desc:'Statistik pengunjung dari GA4, diambil otomatis dan hanya bisa dibaca.'}
     ]},
     {group:'Akses & sistem', perm:'super', items:[
-      {id:'pengguna', label:'Pengguna', icon:'users', desc:'Akun yang boleh masuk ke Admin PECI lewat SSO Microsoft.'},
-      {id:'role', label:'Role & Permission', icon:'shield', desc:'Role dan fitur yang boleh diakses setiap role.'},
-      {id:'navigasi', label:'Navigasi', icon:'menu', desc:'Susunan menu navigasi website.'},
+      {id:'pengguna', label:'Pengguna', icon:'users', desc:'Kelola akun dan izin per pengguna.'},
       {id:'activity-log', label:'Activity Log', icon:'history', desc:'Catatan siapa mengubah apa, dan kapan.'}
     ]}
   ];
@@ -105,31 +97,17 @@
   /* ---------- State ---------- */
   function load(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e){ return null; } }
   function save(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e){} }
-  var session = load(SESSION_KEY);
-  syncRoles();
-  if (session && !ROLES[session.role]) session = null;
-  /* 'konten' / 'data' also hold for any role with at least one feature of that kind (Role & Permission), e.g. Admin Konten */
-  var KIND = {konten:['home','about','topik','faq','berita','gallery','knowledge','e-learning'], data:['angka-kunci','dataset','data-petani','katalog-gajah','katalog-pakan','teknologi','layer-peta','master-data']};
-  function can(perm){
-    if (!session || !ROLES[session.role]) return false;
-    var r = ROLES[session.role]; if (r.perms.indexOf(perm) > -1) return true;
-    return !!KIND[perm] && KIND[perm].some(function(f){ return r.feat && r.feat[f] && r.feat[f] !== 'none'; });
-  }
-  /* Feature permissions from Role & Permission (role.js): an item renders only if its feature is not 'none'.
-     Ringkasan: every admin. Akses & sistem: Super Admin only (brief 3.9). Topik/* share one feature 'topik'. */
+  let session;
   function syncRoles(){
-    if (!window.PECI_ROLE) return;
-    var list = PECI_ROLE.list().filter(function(r){ return r.locked !== 'donor'; }), next = {};
-    list.forEach(function(r){ next[r.id] = {label:r.name, feat:r.perms || {}, perms:['all'].concat(r.locked === 'super' ? ['konten','data','super'] : [])}; });
-    ROLES = next;
-    if (session && !ROLES[session.role]){ session.role = 'super'; save(SESSION_KEY, session); }
+    const u = accounts.current();
+    session = u && u.role !== 'donor' ? u : null;
   }
-  function level(feature){ if (!session || !ROLES[session.role]) return 'none'; var r = ROLES[session.role]; feature = {profil:'about', contact:'about'}[feature] || feature; return r.perms.indexOf('super') > -1 ? 'publish' : (r.feat[feature] || 'none'); }
-  function canItem(id, g){
-    if (!session || !ROLES[session.role]) return false;
-    if (g.perm === 'all') return true;
-    if (g.group === 'Akses & sistem') return can('super');
-    return level(id.split('/')[0]) !== 'none';
+  syncRoles();
+  function can(k){return accounts.allowed(k)}
+  function level(k){return can(k)?'publish':'none'}
+  function canItem(id){
+    if(id==='about')return can('cms')||can('contact');
+    return can(id.split('/')[0]);
   }
 
   var $ = function(s, r){ return (r || document).querySelector(s); };
@@ -171,7 +149,7 @@
           html += '<li><button type="button" class="nav-link nav-parent' + (childActive ? ' has-active' : '') + '" data-parent="' + it.id + '" data-tip="' + it.label + '" aria-expanded="' + open + '" aria-controls="sub-' + it.id + '">' +
             icon(it.icon) + '<span class="nav-label">' + it.label + '</span>' + icon('chev', 'ic-sm chev') + '</button>' +
             '<ul class="nav-sub" id="sub-' + it.id + '"' + (open ? '' : ' hidden') + '>';
-          it.children.forEach(function(c){
+          it.children.filter(c=>canItem(c.id)).forEach(function(c){
             html += '<li><a class="nav-link" href="#/' + c.id + '"' + (c.id === current ? ' aria-current="page"' : '') + ' title="' + c.label + '"><span class="nav-label">' + c.label + '</span></a></li>';
           });
           html += '</ul></li>';
@@ -243,13 +221,7 @@
   /* ---------- Account menu + role demo ---------- */
   var acctBtn = $('#acct-btn'), menu = $('#acct-menu');
   function renderRoleItems(){
-    var html = '';
-    Object.keys(ROLES).forEach(function(k){
-      html += '<button type="button" class="menu-item" role="menuitemradio" data-role="' + k + '" aria-checked="' + (session && session.role === k) + '">' +
-        icon('check', 'check') + '<span>' + ROLES[k].label + '</span></button>';
-    });
-    $('#role-items').innerHTML = html;
-    $('#acct-role').textContent = session ? ROLES[session.role].label : '';
+    $('#acct-role').textContent = session.label || ROLES[session.role].label;
     if (session && session.name) document.querySelectorAll('.acct-name').forEach(function(n){ n.textContent = session.name; });
   }
   function menuItems(){ return Array.prototype.slice.call(menu.querySelectorAll('.menu-item')); }
@@ -276,16 +248,7 @@
     else if (e.key === 'Escape'){ e.preventDefault(); closeMenu(true); }
     else if (e.key === 'Tab'){ closeMenu(false); }
   });
-  menu.addEventListener('click', function(e){
-    var b = e.target.closest('[data-role]');
-    if (!b) return;
-    if (b.dataset.role !== session.role){
-      session.role = b.dataset.role; save(SESSION_KEY, session);
-      renderRoleItems(); route();
-      toast('Role diganti ke ' + ROLES[session.role].label + '.');
-    }
-    closeMenu(true);
-  });
+
   document.addEventListener('click', function(e){ if (!e.target.closest('.acct')) closeMenu(false); });
 
   /* ---------- Logout ---------- */
@@ -293,7 +256,7 @@
   document.addEventListener('click', function(e){
     if (!e.target.closest('.js-logout')) return;
     closeMenu(false);
-    session = null; save(SESSION_KEY, null);
+    accounts.logout(); session=null;
     location.href = '../index.html';   /* logout returns to the public landing page */
   });
 
@@ -357,7 +320,7 @@
   }
 
   function denied(entry, focus){
-    var need = entry.group.group === 'Akses & sistem' ? 'Akses & sistem (hanya Super Admin)' : (entry.parent ? entry.parent.label : entry.item.label) + ' (atur di Role & Permission)';
+    var need = entry.item.label;
     var body = '<section class="empty" aria-labelledby="empty-h">' +
       '<h2 id="empty-h">Role Anda tidak punya izin untuk ' + entry.item.label + '</h2>' +
       '<p>Halaman ini hanya untuk role dengan izin ' + need + '. Role Anda saat ini: ' + ROLES[session.role].label + '. Bila Anda memerlukan akses, hubungi Super Admin.</p>' +
@@ -391,28 +354,18 @@
     if (on && !sp){ sp = document.createElement('span'); sp.className = 'spinner'; sp.setAttribute('aria-hidden', 'true'); msBtn.insertBefore(sp, logo); }
     if (!on && sp) sp.remove();
   }
-  msBtn.addEventListener('click', function(){
-    loginMessage('', '');
-    setBusy(true);
-    var result = $('#demo-result').value;
-    setTimeout(function(){
-      setBusy(false);
-      if (result === 'fail'){
-        loginMessage('err', '<p>Login tidak berhasil. Coba lagi dalam beberapa saat.</p><p>Bila masih gagal, hubungi Super Admin.</p>');
-        msBtn.focus();
-        if (window.PECI_LOG) PECI_LOG.add({actor:'Superadmin', action:'login_fail', module:'Login', result:'fail', note:'Microsoft tidak berhasil memverifikasi'});
-      } else if (result === 'notlisted'){
-        if (window.PECI_LOG) PECI_LOG.add({actor:'akun.lain@wwf.id', action:'login_fail', module:'Login', result:'fail', note:'Akun tidak terdaftar sebagai admin PECI'});
-        loginMessage('err', '<p>Akun Microsoft Anda belum terdaftar sebagai admin PECI.</p><p>Minta Super Admin menambahkan akun Anda, atau masuk dengan akun lain.</p>' +
-          '<button type="button" class="link-btn" id="other-acct">Masuk dengan akun lain</button>');
-        $('#other-acct').focus();
-      } else {
-        session = {role:result}; save(SESSION_KEY, session);
-        if (window.PECI_LOG) PECI_LOG.add({actor:'Superadmin', action:'login', module:'Login'});
-        location.hash = '#/ringkasan';
-        toast('Masuk sebagai ' + ROLES[result].label + '.');
-      }
-    }, 1200);
+  const picker=$('#demo-result');
+  for(const u of accounts.list().filter(u=>u.role!=='donor'&&accounts.active(u))){
+    picker.add(new Option(u.name+' · '+u.username,u.id));
+  }
+  picker.add(new Option('Di luar daftar izin / tenant WWF','other'));
+  msBtn.addEventListener('click',function(){
+    const u=accounts.get(picker.value);
+    if(!u||u.role==='donor'||$('#demo-mfa').value!=='123456'||!accounts.login(u)){
+      loginMessage('err','Masuk gagal. Periksa akun dan verifikasi Microsoft.');return;
+    }
+    $('#demo-mfa').value='';
+    syncRoles();location.hash='#/ringkasan';
   });
   loginMsg.addEventListener('click', function(e){
     if (e.target.id === 'other-acct'){ loginMessage('', ''); msBtn.focus(); }
@@ -431,11 +384,12 @@
     token: function(){ return ++renderToken; }, current: function(){ return renderToken; },
     syncHash: function(){ lastHash = location.hash; }
   };
-  var MODULES = {berita: window.PECI_BERITA, gallery: window.PECI_GALLERY, knowledge: window.PECI_KNOWLEDGE, 'e-learning': window.PECI_ELEARNING, pengguna: window.PECI_PENGGUNA, role: window.PECI_ROLE, navigasi: window.PECI_NAV, 'activity-log': window.PECI_LOG, 'angka-kunci': window.PECI_ANGKA, dataset: window.PECI_DATASET, 'data-petani': window.PECI_DATASET.petani, 'katalog-gajah': window.PECI_KATALOG, 'katalog-pakan': window.PECI_PAKAN, teknologi: window.PECI_TEKNO, 'layer-peta': window.PECI_LAYER, 'master-data': window.PECI_MASTER, home: window.PECI_HOME, profil: window.PECI_PROFIL, faq: window.PECI_FAQ, contact: window.PECI_CONTACT, topik: window.PECI_TOPIK};
+  var MODULES = {berita: window.PECI_BERITA, gallery: window.PECI_GALLERY, knowledge: window.PECI_KNOWLEDGE, 'e-learning': window.PECI_ELEARNING, pengguna: window.PECI_PENGGUNA,  'activity-log': window.PECI_LOG, 'angka-kunci': window.PECI_ANGKA, dataset: window.PECI_DATASET, 'data-petani': window.PECI_DATASET.petani, 'katalog-gajah': window.PECI_KATALOG, 'katalog-pakan': window.PECI_PAKAN, teknologi: window.PECI_TEKNO, 'layer-peta': window.PECI_LAYER, 'master-data': window.PECI_MASTER, home: window.PECI_HOME, profil: window.PECI_PROFIL, faq: window.PECI_FAQ, contact: window.PECI_CONTACT, topik: window.PECI_TOPIK};
 
   /* ---------- Router ---------- */
   var firstRender = true;
   function route(){
+    syncRoles();
     var path = location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
     if (path === 'login'){
       if (session){ location.replace('#/ringkasan'); return; }

@@ -1,16 +1,11 @@
-/* Activity Log (brief 3.11, layout L1): read-only table grouped per day, row expands to old -> new values, CSV download.
-   DRD DS-OPS-005: actor, action, target, timestamp, result; system generated, append/read only, no secrets (DG-036).
-   Decisions 23 Des 2026: show old -> new detail (needs DRD field `changes`), CSV export (logged as Export), failed logins shown,
-   also log Archive, Restore, role change, disable account, import.
-   Other modules write with PECI_LOG.add({action, module, target, changes:[[field, from, to]], result}).
-   PROTOTYPE: localStorage. Entries marked sample:true are examples with "Contoh" names, not real activity. */
+// Read-only activity history, scoped to the current account.
 window.PECI_LOG = (function(){
   'use strict';
   var UI = PECI_UI, esc = UI.esc, I = UI.icon;
   var KEY = 'peci-admin-log-v1', DAY = 864e5, PAGE = 40;
   var VERB = {create:'menambahkan', update:'mengubah', delete:'menghapus', publish:'menayangkan', archive:'mengarsipkan', restore:'memulihkan',
-    login:'masuk ke Admin', login_fail:'gagal masuk', export:'mengunduh', import:'mengimpor', role:'mengubah role', disable:'menonaktifkan', enable:'mengaktifkan lagi'};
-  var ACTIONS = [['create','Tambah'], ['update','Ubah'], ['publish','Publish'], ['archive','Arsipkan'], ['restore','Pulihkan'], ['delete','Hapus'], ['import','Impor'], ['export','Ekspor'], ['role','Ganti role'], ['disable','Nonaktifkan'], ['enable','Aktifkan'], ['login','Login'], ['login_fail','Login gagal']];
+    logout:'keluar',login:'masuk', login_fail:'gagal masuk', export:'mengunduh', import:'mengimpor', role:'mengubah role', disable:'menonaktifkan', enable:'mengaktifkan lagi'};
+  var ACTIONS = [['create','Tambah'], ['update','Ubah'], ['publish','Publish'], ['archive','Arsipkan'], ['restore','Pulihkan'], ['delete','Hapus'], ['import','Impor'],  ['role','Ganti role'], ['disable','Nonaktifkan'], ['enable','Aktifkan'], ['login','Login'],['logout','Logout']];
   var A, db, F = {q:'', actor:'', action:'', module:'', period:'30'}, open = {}, shown = PAGE, state = 'normal';
 
   function seed(){
@@ -26,15 +21,14 @@ window.PECI_LOG = (function(){
       e({t:n - 30 * H, actor:'Superadmin 2', action:'role', module:'Pengguna', target:'Admin 2', changes:[['Role', 'Admin Konten', 'Admin Data']]}),
       e({t:n - 3 * DAY, actor:'Admin 1', action:'archive', module:'Gallery', target:'Contoh album', changes:[['Status', 'Published', 'Archived']]}),
       e({t:n - 5 * DAY, actor:'Superadmin 2', action:'disable', module:'Pengguna', target:'Admin 4', changes:[['Status', 'Aktif', 'Dinonaktifkan']]}),
-      e({t:n - 9 * DAY, actor:'Superadmin 2', action:'export', module:'Activity Log', target:'CSV 120 baris'}),
-      e({t:n - 40 * DAY, actor:'Superadmin 2', action:'update', module:'Role & Permission', target:'Admin Konten', changes:[['Knowledge', 'Edit draft', 'Edit + Publish']]})
+
     ]};
   }
   function load(){ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e){ db = null; } if (!db || !db.entries){ db = seed(); save(); } }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e){} }
   function add(o){
     load();
-    db.entries.unshift({id:'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t:Date.now(), actor:o.actor || 'Superadmin', action:o.action, module:o.module, target:o.target || '',
+    db.entries.unshift({id:'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t:Date.now(), actor:PECI.accounts.current()?.name || o.actor || 'Sistem', action:o.action, module:o.module, target:o.target || '',
       changes:(o.changes || []).filter(function(c){ return String(c[1]) !== String(c[2]); }), result:o.result || 'ok', note:o.note || ''});
     save();
   }
@@ -56,12 +50,13 @@ window.PECI_LOG = (function(){
   function clock(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + '.' + ('0' + d.getMinutes()).slice(-2); }
   function filtered(){
     var q = F.q.trim().toLowerCase(), since = F.period === 'all' ? 0 : Date.now() - (+F.period) * DAY;
-    return db.entries.filter(function(e){
+    return visible().filter(function(e){
       return e.t >= since && (!F.actor || e.actor === F.actor) && (!F.action || e.action === F.action) && (!F.module || e.module === F.module) &&
         (!q || [e.actor, e.target, e.module, e.note].concat(e.changes.map(function(c){ return c.join(' '); })).join(' ').toLowerCase().indexOf(q) > -1);
     }).sort(function(a, b){ return b.t - a.t; });
   }
-  function uniq(key){ var s = {}; db.entries.forEach(function(e){ s[e[key]] = 1; }); return Object.keys(s).sort(); }
+  function visible(){return db.entries.filter(e=>e.action!=='login_fail'&&(PECI.accounts.allowed('super')||PECI.accounts.allowed(PECI.accounts.modules[e.module])))}
+  function uniq(key){return [...new Set(visible().map(e=>e[key]))].sort()}
   function chip(id, label, val, opts){
     return '<span class="chip' + (val ? ' on' : '') + '"><label class="sr-only" for="' + id + '">' + label + '</label><select id="' + id + '"><option value="">' + label + '</option>' +
       opts.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (val === o[0] ? ' selected' : '') + '>' + label + ': ' + esc(o[1]) + '</option>'; }).join('') + '</select>' + I('chev', 'ic chip-chev') +
@@ -79,7 +74,7 @@ window.PECI_LOG = (function(){
   function draw(focusSel){
     var h = '<div class="page page-wide"><div class="page-head"><div><h1 class="page-title" tabindex="-1">Activity Log</h1>' +
       '<p class="page-desc">Catatan otomatis siapa mengubah apa, dan kapan. Hanya bisa dibaca, tidak bisa diubah atau dihapus.</p></div>' +
-      (state === 'normal' ? '<button type="button" class="btn" id="lg-csv">' + I('download') + 'Unduh CSV</button>' : '') + '</div>';
+      '</div>';
     if (state === 'gagal'){
       A.main.innerHTML = h + '<section class="empty" role="alert"><h2>Activity Log belum bisa dimuat</h2><p>Koneksi ke server terputus. Pencatatan tetap berjalan; coba muat ulang.</p><button type="button" class="btn" id="lg-retry">Muat ulang</button></section>' + demoBar() + '</div>';
       return bind();
@@ -136,27 +131,14 @@ window.PECI_LOG = (function(){
     on('#lg-more', 'click', function(){ shown += PAGE; draw('#lg-more'); });
     on('#lg-retry', 'click', function(){ state = 'normal'; render('', A); });
     on('#lg-state', 'change', function(e){ state = e.target.value; draw('#lg-state'); });
-    on('#lg-csv', 'click', csv);
+
     m.querySelectorAll('.lg-row.has-d').forEach(function(tr){
       function tog(){ var id = tr.dataset.id; open[id] = !open[id]; draw('.lg-row[data-id="' + id + '"] .lg-tog'); }
       tr.querySelector('.lg-tog').addEventListener('click', function(e){ e.stopPropagation(); tog(); });
       tr.addEventListener('click', function(e){ if (!e.target.closest('button, a')) tog(); });
     });
   }
-  function csv(){
-    var list = filtered();
-    if (!list.length){ A.toast('Tidak ada aktivitas untuk diunduh. Longgarkan filter dulu.'); return; }
-    function q(v){ v = v == null ? '' : String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var rows = [['waktu_utc', 'pengguna', 'aksi', 'modul', 'objek', 'hasil', 'catatan', 'perubahan']].concat(list.map(function(e){
-      return [new Date(e.t).toISOString(), e.actor, e.action, e.module, e.target, e.result === 'fail' ? 'gagal' : 'berhasil', e.note, e.changes.map(function(c){ return c[0] + ': ' + c[1] + ' -> ' + c[2]; }).join(' | ')];
-    }));
-    var blob = new Blob(['\ufeff' + rows.map(function(r){ return r.map(q).join(','); }).join('\n')], {type:'text/csv;charset=utf-8'});
-    var a = document.createElement('a'), d = new Date();
-    a.href = URL.createObjectURL(blob); a.download = 'peci-activity-log-' + d.toISOString().slice(0, 10) + '.csv';
-    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    add({action:'export', module:'Activity Log', target:'CSV ' + list.length + ' baris'});
-    draw(); A.toast('CSV ' + list.length + ' aktivitas diunduh. Unduhan ini ikut tercatat.');
-  }
+
 
   return {render:render, add:add, guard:{dirty:function(){ return false; }, allows:function(){ return true; }, ask:function(p){ p(); }}};
 })();

@@ -46,13 +46,13 @@ window.PECI_RINGKASAN = (function(){
     var stale = window.PECI_ANGKA ? PECI_ANGKA.staleItems().map(function(it){
       return {kind:'stale', label:'Kedaluwarsa', perm:'data', module:'Angka Kunci', href:'#/angka-kunci/' + it.key, live:true,
         title:it.name, note:'Periode ' + it.periodText + ' sudah lewat lebih dari 12 bulan', action:'Perbarui', at:it.updatedAt}; }) : [];
-    var tasks = state === 'beres' ? [] : TASKS.concat(stale).filter(function(t){ return can(t.perm); });
-    var shortcuts = SHORTCUTS.filter(function(s){ return can(s.perm); }).slice(0, 4);
-    var acts = state === 'aktivitas-kosong' ? [] : ACTIVITY.filter(function(a){ return can(a.perm); }).slice(0, 8);
+    var tasks = state === 'beres' ? [] : TASKS.concat(stale).filter(function(t){ return can(t.href?.split('/')[1] || PECI.accounts.modules[t.module] || 'super'); });
+    var shortcuts = SHORTCUTS.filter(function(s){ return can(s.href?.split('/')[1] || PECI.accounts.modules[s.module] || 'super'); }).slice(0, 4);
+    var acts = state === 'aktivitas-kosong' ? [] : ACTIVITY.filter(function(a){ return can(a.href?.split('/')[1] || PECI.accounts.modules[a.module] || 'super'); }).slice(0, 8);
     var n = tasks.length;
 
     var html = '<div class="page rk">';
-    html += '<h1 class="page-title" tabindex="-1">' + greet() + ', ' + PECI_UI.esc(((function(){ try { return JSON.parse(localStorage.getItem('peci-admin-session')) || {}; } catch (e){ return {}; } })().name) || 'Superadmin') + '</h1>';
+    html += '<h1 class="page-title" tabindex="-1">' + greet() + ', ' + PECI_UI.esc(((function(){ try { return PECI.accounts.current() || {}; } catch (e){ return {}; } })().name) || 'Superadmin') + '</h1>';
     html += '<p class="page-desc">' + (n ? n + ' hal perlu perhatian, diurutkan dari yang paling berisiko.' : 'Semua beres. Tidak ada yang perlu ditindaklanjuti.') + '</p>';
 
     /* 2. perlu tindakan */
@@ -84,7 +84,7 @@ window.PECI_RINGKASAN = (function(){
 
     html += '<section class="rk-sec rk-box" aria-labelledby="rk-act-h"><div class="rk-head"><h2 id="rk-act-h">Aktivitas terbaru</h2>' +
       (acts.length ? '<span class="tag-demo">Contoh</span>' : '') +
-      (can('super') ? '<a class="rk-link" href="#/activity-log">Lihat Activity Log</a>' : '') + '</div>';
+      (can('activity-log') ? '<a class="rk-link" href="#/activity-log">Lihat Activity Log</a>' : '') + '</div>';
     if (!acts.length){
       html += '<div class="rk-panel rk-ok"><p>Belum ada aktivitas di modul yang bisa Anda akses. Perubahan pertama akan tercatat di sini.</p>' +
         (shortcuts[0] ? '<a class="btn btn-sm" href="' + shortcuts[0].href + '">' + shortcuts[0].label + '</a>' : '') + '</div>';
@@ -96,7 +96,7 @@ window.PECI_RINGKASAN = (function(){
     html += '</section></div>';
 
     /* 4. analytics: hanya untuk izin Analytics */
-    if (can('super')){
+    if (can('analytics')){
       html += '<section class="rk-analytics" aria-label="Analytics">';
       if (state === 'ga4-error'){
         html += '<p class="rk-err">Data pengunjung belum bisa diambil dari GA4. Halaman lain tidak terpengaruh. Coba muat ulang nanti, atau minta Super Admin memeriksa koneksi GA4.</p>';

@@ -1,46 +1,13 @@
-/* Login pop-up, shared by every page (needs role.js first). PROTOTYPE: no server; nothing is checked or sent.
-   Opened by the header's MASUK link (.account-action).
-
-   Admin: Microsoft SSO only (one button). MFA is handled by Microsoft.
-   Donor: username + password, then a 6-digit code from Microsoft Authenticator (MFA, decided 18 Des 2026).
-     Lupa password: only an admin can reset it; the donor emails PECI.
-     Aktifkan akun (first time): the admin gives the donor an activation code ->
-       1. username + activation code
-       2. the donor makes their own password (the admin never knows it)
-       3. scan a QR in Microsoft Authenticator, type its 6-digit code
-       -> account active, signed in.
-   Signed-in donor: role becomes "donor" (PECI.role), the header shows the username; Keluar returns to "publik".
-   Connected to the Admin Dashboard (same browser, prototype): donor accounts come from Pengguna (peci-admin-users-v1).
-     - only an Active donor can sign in; Pending must use Aktifkan akun with the code the admin issued (valid 30 minutes);
-     - the password the donor makes at activation is kept on the account (prototype only: production stores a hash on the server);
-       sample donors that never activated here accept any password;
-     - a donor disabled in the dashboard is signed out on the next page load (DG-028).
-   Admin: "Masuk dengan Microsoft" simulates SSO: pick one of the active admin accounts from Pengguna (its role decides the menus),
-     then Microsoft MFA (any 6 digits in the demo), then the dashboard opens signed in as that account.
-   Demo rule left: any 6 digits pass the Authenticator step. */
+// Local prototype. No credentials are sent to Microsoft.
 (function(){
-  var USER_KEY = 'peci-user';
-  var EMAIL = 'peusanganinitiative@wwf.id';
+  const db=PECI.accounts;
+  const user=()=>db.current()?.username||'';
+  const admins=()=>db.list().filter(u=>u.role!=='donor'&&db.active(u));
+  const roleLabel=r=>r==='super'?'Super Admin':'Admin';
   var role = window.PECI && PECI.role;
   if (!role) return;
 
-  function user(){ try { return localStorage.getItem(USER_KEY) || ''; } catch (e){ return ''; } }
-  function setUser(u){ try { u ? localStorage.setItem(USER_KEY, u) : localStorage.removeItem(USER_KEY); } catch (e){} }
-  var USERS_KEY = 'peci-admin-users-v1', ADMIN_KEY = 'peci-admin-session';
-  /* before the dashboard's Pengguna page has ever run, use the same sample donors it seeds (read only) */
-  var SAMPLE = {users:[{kind:'donor', username:'donor1', status:'active'}, {kind:'donor', username:'donor2', status:'active'}, {kind:'donor', username:'donor3', status:'pending'}]};
-  function db(){ var d = null; try { d = JSON.parse(localStorage.getItem(USERS_KEY)); } catch (e){} return d && d.users ? d : SAMPLE; }
-  function donorOf(d, name){ if (!d || !d.users) return null; name = String(name || '').toLowerCase();
-    for (var i = 0; i < d.users.length; i++){ var u = d.users[i]; if (u.kind === 'donor' && String(u.username).toLowerCase() === name) return u; } return null; }
-  function touch(name, fn){ var d = db(), u = donorOf(d, name); if (!u || d === SAMPLE) return; fn(u); u.updatedAt = Date.now(); try { localStorage.setItem(USERS_KEY, JSON.stringify(d)); } catch (e){} }
-  var ROLE_LABEL = {super:'Super Admin', konten:'Admin Konten', data:'Admin Data'};
-  var SAMPLE_ADMINS = [{name:'Superadmin', email:'superadmin@wwf.id', role:'super'}, {name:'Admin 1', email:'admin1@wwf.id', role:'konten'}, {name:'Admin 2', email:'admin2@wwf.id', role:'data'}];
-  function admins(){ var d = null; try { d = JSON.parse(localStorage.getItem(USERS_KEY)); } catch (e){}
-    var l = d && d.users ? d.users.filter(function(u){ return u.kind === 'admin' && u.status === 'active'; }) : SAMPLE_ADMINS;
-    return l.length ? l : SAMPLE_ADMINS; }
-  function roleLabel(r){ if (ROLE_LABEL[r]) return ROLE_LABEL[r];
-    try { var rs = JSON.parse(localStorage.getItem('peci-admin-roles-v1')); var l = rs && (rs.roles || rs); if (l && l.forEach) for (var i = 0; i < l.length; i++) if (l[i].id === r) return l[i].name; } catch (e){}
-    return r; }
+
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
   var X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
@@ -107,7 +74,7 @@
           ? '<form class="au-form" data-form="login" novalidate>' +
               field('au-user', 'Username', 'text', 'autocomplete="username" autocapitalize="none" spellcheck="false"') +
               field('au-pass', 'Password', 'password', 'autocomplete="current-password"') +
-              '<button type="button" class="au-link au-forgot" data-go="forgot">Lupa password?</button>' +
+              '<button type="button" class="au-link au-forgot" data-go="forgot">Lupa kata sandi atau kehilangan MFA?</button>' +
               '<button type="submit" class="btn btn-primary au-wide">MASUK</button></form>' +
             '<div class="au-foot"><span>Pertama kali masuk?</span><button type="button" class="au-link" data-go="act1">Aktifkan akun</button></div>'
           : '<div class="au-admin"><p>Admin masuk dengan akun Microsoft WWF.</p>' +
@@ -119,7 +86,7 @@
         '<p class="au-text">Masuk ke Admin PECI dengan akun Microsoft WWF. Menu yang tampil mengikuti role akun.</p>' +
         '<ul class="au-accts">' + admins().map(function(u, i){
           return '<li><button type="button" class="au-acct" data-acct="' + i + '"><span class="au-av" aria-hidden="true">' + esc(String(u.name).charAt(0)) + '</span>' +
-            '<span class="au-acct-t"><b>' + esc(u.name) + '</b><span>' + esc(u.email || '') + '</span></span><span class="au-acct-r">' + esc(roleLabel(u.role)) + '</span></button></li>';
+            '<span class="au-acct-t"><b>' + esc(u.name) + '</b><span>' + esc(u.username || '') + '</span></span><span class="au-acct-r">' + esc(roleLabel(u.role)) + '</span></button></li>';
         }).join('') + '</ul>' +
         '<p class="au-demo">Demo: daftar ini adalah admin aktif di menu Pengguna.</p>';
     },
@@ -136,10 +103,9 @@
         '<button type="submit" class="btn btn-primary au-wide">VERIFIKASI</button></form>';
     },
     forgot: function(){
-      return head('Lupa password', 'login') +
-        '<p class="au-text">Password donor hanya bisa direset oleh admin PECI. Kirim email dengan menyebutkan username Anda ke:</p>' +
-        '<a class="au-mail" href="mailto:' + EMAIL + '?subject=' + encodeURIComponent('Reset password donor PECI') + '">' + EMAIL + '</a>' +
-        '<p class="au-text au-small">Admin akan mengirim kode aktivasi baru. Gunakan di <button type="button" class="au-link" data-go="act1">Aktifkan akun</button> untuk membuat password baru.</p>';
+      return head('Bantuan akun','login')+
+        '<p class="au-text">Hubungi CS WWF melalui kontak resmi program untuk verifikasi identitas. CS membantu pemulihan kata sandi. Hanya Super Admin dapat menerbitkan kode pemulihan MFA setelah verifikasi terpisah. Kode berlaku 15 menit.</p>'+
+        '<a class="au-link" href="contact.html">Hubungi WWF</a><button class="btn au-wide" data-go="reset">Pulihkan kata sandi</button><button class="btn au-wide" data-go="recover">Pulihkan MFA</button>';
     },
     act1: function(){
       return head('Aktifkan akun', 'login') + steps(1) +
@@ -150,7 +116,7 @@
         '<button type="submit" class="btn btn-primary au-wide">LANJUT</button></form>';
     },
     act2: function(){
-      return head('Buat password', 'act1') + steps(2) +
+      return head('Buat password', draft.kind==='reset'?'reset':'act1') + (draft.kind==='reset'?'':steps(2)) +
         '<p class="au-text">Password ini hanya Anda yang tahu. Admin tidak bisa melihatnya.</p>' +
         '<form class="au-form" data-form="act2" novalidate>' +
         field('au-new', 'Password baru', 'password', 'autocomplete="new-password" aria-describedby="au-new-hint"') +
@@ -159,9 +125,8 @@
         '<button type="submit" class="btn btn-primary au-wide">LANJUT</button></form>';
     },
     act3: function(){
-      return head('Hubungkan Authenticator', 'act2') + steps(3) + appBadge('Pasang aplikasi ini di ponsel Anda bila belum ada.') +
-        '<ol class="au-howto"><li>Buka aplikasi Microsoft Authenticator di ponsel Anda.</li><li>Pilih tambah akun, lalu pindai kode QR ini.</li><li>Masukkan 6 digit kode yang muncul.</li></ol>' +
-        '<div class="au-qrbox">' + fakeQR() + '<div><p class="au-small">Tidak bisa memindai? Masukkan kunci ini:</p><code class="au-key">JBSW Y3DP EHPK 3PXP</code><p class="au-demo">QR dan kunci masih contoh.</p></div></div>' +
+      return head('Hubungkan Authenticator', draft.kind==='recover'?'recover':'act2') + (draft.kind==='recover'?'':steps(3)) + appBadge('Pasang aplikasi ini di ponsel Anda bila belum ada.') +
+        '<div class="au-qrbox">'+fakeQR()+'<p>QR ilustrasi. Gunakan kode demo 123456.</p></div>'+
         '<form class="au-form" data-form="act3" novalidate>' + otp('au-totp', 'Kode Authenticator') +
         '<button type="submit" class="btn btn-primary au-wide">AKTIFKAN AKUN</button></form>';
     },
@@ -172,7 +137,7 @@
     },
     account: function(){
       return '<h2 id="au-title" class="au-brand">Akun donor</h2>' +
-        '<p class="au-text">Anda masuk sebagai <b>' + esc(user()) + '</b>. Dokumen sensitif dan foto detail tubuh gajah terbuka untuk Anda.</p>' +
+        '<p class="au-text">Masuk sebagai '+esc(user())+'</p><button class="btn au-wide" data-go="change">Ubah kata sandi</button>'+
         '<button type="button" class="btn btn-outline au-wide" data-logout>KELUAR</button>';
     }
   };
@@ -182,7 +147,7 @@
   dlg.className = 'au-dlg';
   dlg.setAttribute('aria-labelledby', 'au-title');
   dlg.innerHTML = '<button type="button" class="au-close" data-close aria-label="Tutup">' + X + '</button><div class="au-body" id="au-body"></div>' +
-    '<p class="au-proto">Prototipe: akun diambil dari Admin PECI di browser ini.</p>';
+    '<p class="au-proto">Demo lokal · donor / Donor123 · MFA 123456. Jangan gunakan data asli.</p>';
   document.body.appendChild(dlg);
   var body = dlg.querySelector('#au-body'), draft = {}, opener = null;
 
@@ -218,65 +183,115 @@
     else if (b) b.focus();
     return !!b; }
 
-  function signIn(u){
-    touch(u, function(x){ x.lastLogin = Date.now(); });
-    setUser(u);
-    role.set('donor');
-    paintHeader();
+  // This verifier only models a password in the demo. Never use production credentials.
+  async function verifier(id,password){
+    const data=new TextEncoder().encode(id+'|'+password);
+    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data))).join('.');
   }
-
-  var SUBMIT = {
-    msMfa: function(){
-      six('au-msmfa'); if (firstBad()) return;
-      var a = draft.admin, btn = body.querySelector('[data-form=msMfa] [type=submit]');
-      btn.disabled = true; btn.textContent = 'MEMBUKA ADMIN PECI…';
-      try { localStorage.setItem(ADMIN_KEY, JSON.stringify({role:a.role, name:a.name, email:a.email || ''})); sessionStorage.setItem('peci-admin-welcome', '1'); } catch (e){}
-      setTimeout(function(){ location.href = 'admin/index.html#/ringkasan'; }, 600);
-    },
-    login: function(){
-      need('au-user', 'Isi username Anda.'); need('au-pass', 'Isi password Anda.');
-      if (firstBad()) return;
-      var u = donorOf(db(), val('au-user')), pw = document.getElementById('au-pass').value;
-      if (u && u.status === 'pending'){ err('au-user', 'Akun ini belum diaktifkan. Pilih Aktifkan akun di bawah, lalu masukkan kode dari admin PECI.'); firstBad(); return; }
-      if (u && u.status === 'disabled'){ err('au-user', 'Akun ini sudah dinonaktifkan. Hubungi admin PECI bila perlu akses lagi.'); firstBad(); return; }
-      if (!u || (u.pw && u.pw !== pw)){ err('au-pass', 'Username atau password salah.'); firstBad(); return; }
-      draft.user = u.username; show('mfa');
-    },
-    mfa: function(){
-      six('au-mfa'); if (firstBad()) return;
-      signIn(draft.user); dlg.close();
-      if (PECI.toast) PECI.toast('Anda masuk sebagai ' + draft.user + '. Foto detail gajah dan dokumen donor kini terbuka.');
-    },
-    act1: function(){
-      need('au-auser', 'Isi username Anda.'); err('au-acode', !val('au-acode') ? 'Isi kode aktivasi dari admin.' : val('au-acode').length < 8 ? 'Kode aktivasi terdiri dari 8 karakter.' : '');
-      if (firstBad()) return;
-      var u = donorOf(db(), val('au-auser')), code = val('au-acode').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (!u || u.status === 'disabled'){ err('au-auser', 'Username tidak ditemukan. Periksa lagi username dari admin PECI.'); firstBad(); return; }
-      if (u.status === 'active'){ err('au-auser', 'Akun ini sudah aktif. Masuk dengan username dan password Anda.'); firstBad(); return; }
-      if (!u.secret || String(u.secret).toUpperCase().replace(/[^A-Z0-9]/g, '') !== code){ err('au-acode', 'Kode aktivasi salah. Periksa lagi, atau minta kode baru ke admin PECI.'); firstBad(); return; }
-      if (!(u.codeUntil > Date.now())){ err('au-acode', 'Kode aktivasi sudah kedaluwarsa. Minta kode baru ke admin PECI.'); firstBad(); return; }
-      draft.user = u.username; show('act2');
-    },
-    act2: function(){
-      var a = document.getElementById('au-new').value, b = document.getElementById('au-new2').value;
-      err('au-new', !a ? 'Buat password Anda.' : a.length < 8 ? 'Password minimal 8 karakter.' : '');
-      err('au-new2', !b ? 'Ulangi password Anda.' : a !== b ? 'Password tidak sama.' : '');
-      if (firstBad()) return;
-      draft.pw = a; show('act3');
-    },
-    act3: function(){
-      six('au-totp'); if (firstBad()) return;
-      var pw = draft.pw;
-      touch(draft.user, function(u){ u.status = 'active'; u.pw = pw; delete u.secret; delete u.code; u.codeUntil = null;
-        u.history = u.history || []; u.history.unshift({t:Date.now(), text:'Akun diaktifkan oleh donor'}); });
-      signIn(draft.user); show('done');
+  function warn(message){
+    let box=body.querySelector('[role=alert]');
+    if(!box){box=document.createElement('p');box.setAttribute('role','alert');box.style.color='#a51b10';body.append(box)}
+    box.textContent=message;
+  }
+  function reject(){warn('Verifikasi gagal. Periksa data atau hubungi CS.')}
+  function challenge(u,input){
+    if(!db.active(u)||u.lock>Date.now()){reject();return false}
+    if(val(input)==='123456'){u.errors=0;db.save(u);return true}
+    fail(u);return false;
+  }
+  function fail(u){
+    if(u){
+      if(!u.since||Date.now()-u.since>=900000){u.since=Date.now();u.errors=0}
+      if(++u.errors>=5){u.lock=Date.now()+900000;u.errors=0;draft={};show('login')}
+      db.save(u);
     }
-  };
-
-  dlg.addEventListener('submit', function(e){
+    reject();
+  }
+  function valid(u,kind){
+    const t=u?.ticket;
+    return db.active(u)&&t?.kind===kind&&t.until>Date.now()&&draft.code===t.code;
+  }
+  function finish(u){
+    db.audit(u,"update",draft.kind==="recover"?"Pendaftaran ulang MFA":"Perubahan kata sandi");
+    u.rev++;delete u.ticket;db.save(u);draft={};show('login');
+    warn('Perubahan tersimpan. Masuk kembali dengan kata sandi dan MFA.');
+  }
+  function recovery(kind){
+    return head(kind==='recover'?'Pulihkan MFA':'Pulihkan kata sandi','forgot')+
+      '<form class="au-form" data-form="'+kind+'">'+field('au-ruser','Username','text')+
+      (kind==='recover'?field('au-rpass','Kata sandi','password'):'')+
+      field('au-rcode','Kode pemulihan dari petugas','text','maxlength="8"')+
+      '<button class="btn btn-primary au-wide">LANJUT</button></form>';
+  }
+  VIEWS.reset=()=>recovery('reset');
+  VIEWS.recover=()=>recovery('recover');
+  VIEWS.change=()=>head('Ubah kata sandi','account')+
+    '<form class="au-form" data-form="change">'+field('au-old','Kata sandi saat ini','password')+
+    field('au-new','Kata sandi baru · minimal 8 karakter','password')+field('au-new2','Ulangi kata sandi','password')+
+    '<button class="btn btn-primary au-wide">SIMPAN DAN KELUAR</button></form>';
+  const password=id=>document.getElementById(id).value;
+  async function submit(mode){
+    const kind=mode==='act1'?'activate':mode;
+    if(mode==='msMfa'){
+      const u=db.get(draft.admin?.id);
+      if(!u||u.role==='donor'||!challenge(u,'au-msmfa'))return;
+      if(db.login(u))location.href='admin/index.html#/ringkasan';
+      return;
+    }
+    if(mode==='login'||['activate','reset','recover'].includes(kind)){
+      const name=val(mode==='login'?'au-user':mode==='act1'?'au-auser':'au-ruser').toLowerCase();
+      const u=db.list().find(a=>a.role==='donor'&&a.username===name);
+      if(!db.active(u)||u.lock>Date.now())return reject();
+      draft={id:u.id,rev:u.rev,kind};
+      if(mode==='login'||kind==='recover'){
+        const pw=password(mode==='login'?'au-pass':'au-rpass');
+        if(!u.start||!pw||await verifier(u.id,pw)!==(u.digest||await verifier(u.id,'Donor123')))return fail(u);
+        if(mode==='login'){
+          if(u.mfaReset)return reject();
+          return show('mfa');
+        }
+      }
+      draft.code=val(mode==='act1'?'au-acode':'au-rcode').toUpperCase();
+      if(!valid(u,kind)){
+        if(u.ticket&&++u.ticket.failed>=5)delete u.ticket;
+        db.save(u);draft={};return reject();
+      }
+      return show(kind==='recover'?'act3':'act2');
+    }
+    const u=mode==='change'?db.current():db.get(draft.id);
+    if(!db.active(u)||u.role!=='donor'||(mode!=='change'&&draft.rev!==u.rev))return reject();
+    if(mode==='mfa'){
+      if(draft.kind==='login'&&!u.mfaReset&&challenge(u,'au-mfa')&&db.login(u)){dlg.close();paintHeader()}
+      return;
+    }
+    if(mode!=='change'&&!valid(u,draft.kind))return reject();
+    if(mode==='change'||mode==='act2'){
+      if(mode==='change'&&await verifier(u.id,password('au-old'))!==(u.digest||await verifier(u.id,'Donor123')))return reject();
+      const pw=password('au-new');
+      if(pw.length<8||pw!==password('au-new2'))return warn('Isi minimal 8 karakter dan samakan kedua kata sandi.');
+      const digest=await verifier(u.id,pw);
+      if(mode==='change'||draft.kind==='reset'){
+        if(mode==='change')db.logout();
+        u.digest=digest;return finish(u);
+      }
+      draft.digest=digest;return show('act3');
+    }
+    if(mode==='act3'&&challenge(u,'au-totp')){
+      if(draft.kind==='recover'){delete u.mfaReset;return finish(u)}
+      if(draft.kind!=='activate'||!draft.digest)return reject();
+      u.digest=draft.digest;delete u.ticket;u.start=db.today();db.save(u);
+      db.audit(u,"update","Aktivasi Donor");db.login(u);draft={};show('done');
+    }
+  }
+  dlg.addEventListener('submit',async e=>{
     e.preventDefault();
-    var f = e.target.dataset.form; if (SUBMIT[f]) SUBMIT[f]();
+    if(dlg.dataset.busy)return;
+    dlg.dataset.busy='1';
+    try{await submit(e.target.dataset.form)}
+    catch(err){warn('Simulasi gagal. Buka melalui localhost atau HTTPS.');console.error(err)}
+    finally{delete dlg.dataset.busy}
   });
+
   /* code boxes: one character each, move on as you type, Backspace goes back, paste fills every box */
   function sync(g){ var v = ''; g.querySelectorAll('.au-box').forEach(function(b){ v += b.value; }); document.getElementById(g.dataset.code).value = v; }
   function clean(g, s){ s = String(s || '').toUpperCase(); return g.dataset.num === '1' ? s.replace(/\D/g, '') : s.replace(/[^A-Z0-9]/g, ''); }
@@ -338,23 +353,21 @@
 
   /* ---------- header ---------- */
   var links = document.querySelectorAll('.account-action');
-  /* header button: MASUK opens the pop-up; a signed-in donor gets KELUAR (signs out at once);
-     a signed-in admin gets DASHBOARD (opens the Admin). A donor session wins when both exist. */
-  function adminSession(){ try { return JSON.parse(localStorage.getItem(ADMIN_KEY)); } catch (e){ return null; } }
-  function state(){ return role.isDonor() ? 'donor' : adminSession() ? 'admin' : 'out'; }
+  function adminSession(){const u=db.current();return u&&u.role!=='donor'?u:null}
+  function state(){return role.isDonor()?'donor':adminSession()?'admin':'out'}
   function paintHeader(){
     var s = state(), u = user() || 'donor', a0 = adminSession();
     links.forEach(function(a){
-      a.textContent = s === 'donor' ? 'KELUAR' : s === 'admin' ? 'DASHBOARD' : 'MASUK';
+      a.textContent = s === 'donor' ? 'AKUN' : s === 'admin' ? 'DASHBOARD' : 'MASUK';
       a.dataset.state = s;
       a.setAttribute('href', s === 'admin' ? 'admin/index.html#/ringkasan' : '#');
       a.setAttribute('role', s === 'admin' ? 'link' : 'button');
       a.setAttribute('title', s === 'donor' ? 'Masuk sebagai ' + u : s === 'admin' ? 'Masuk sebagai ' + ((a0 && a0.name) || 'admin') : '');
-      a.setAttribute('aria-label', s === 'donor' ? 'Keluar dari akun donor ' + u : s === 'admin' ? 'Buka Admin PECI' : 'Masuk');
+      a.setAttribute('aria-label', s === 'donor' ? 'Pengaturan akun donor ' + u : s === 'admin' ? 'Buka Admin PECI' : 'Masuk');
     });
   }
   function signOut(){
-    setUser(''); role.set('publik'); paintHeader();
+    db.logout();paintHeader();
     if (PECI.toast) PECI.toast('Anda sudah keluar dari akun donor.');
   }
   links.forEach(function(a){
@@ -362,17 +375,11 @@
       var s = state();
       if (s === 'admin') return;   /* plain link to the dashboard */
       e.preventDefault();
-      if (s === 'donor') signOut(); else open(a);
+      open(a);
     });
   });
-  /* the demo role switch can also change the role: keep the header honest */
-  document.addEventListener('peci:role', function(){
-    if (!role.isDonor()) setUser('');
-    paintHeader();
-  });
-  /* a donor removed or disabled in the dashboard loses access on the next page (DG-028) */
-  (function(){ var u = user(); if (!u || !role.isDonor()) return; var d = db(); if (!d) return; var a = donorOf(d, u);
-    if (!a || a.status !== 'active'){ setUser(''); role.set('publik'); } })();
+  document.addEventListener('peci:role',paintHeader);
+  dlg.addEventListener('close',()=>{draft={};body.replaceChildren()});
   paintHeader();
 
   window.PECI.auth = {open: open};
