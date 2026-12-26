@@ -2180,3 +2180,10 @@ input[type=range]{accent-color:var(--green,#007932)}
 .lyr-place-ic{flex:0 0 20px;display:flex;align-items:center;justify-content:center;margin-top:1px;color:var(--text-2,#6B6B6B);}
 .lyr-place-ic svg{width:18px;height:18px;}
 .lyr-place.on .lyr-place-ic{color:var(--green);}
+
+.account-form{display:grid;gap:16px;max-width:700px;margin:24px 0}
+.account-form label{display:grid;gap:6px;font-size:14px}
+.account-form fieldset{padding:16px;border:1px solid #ddd;margin:18px 0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.account-form fieldset label,.account-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.account-form [hidden]{display:none}
+#account-error{color:#a02012}

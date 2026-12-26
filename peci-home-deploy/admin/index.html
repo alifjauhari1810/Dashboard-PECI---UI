@@ -53,12 +53,10 @@
     <div class="demo-box">
       <label for="demo-result"><span class="tag-demo">Demo</span> Hasil login yang disimulasikan</label>
       <select id="demo-result">
-        <option value="super">Berhasil: Super Admin</option>
-        <option value="konten">Berhasil: Admin Konten</option>
-        <option value="data">Berhasil: Admin Data</option>
-        <option value="fail">Gagal login</option>
-        <option value="notlisted">Akun tidak terdaftar</option>
-      </select>
+
+</select>
+<label for="demo-mfa">Simulasi MFA Microsoft · gunakan 123456</label>
+<input class="input" id="demo-mfa" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 digit demo">
     </div>
   </div>
 </main>
@@ -106,9 +104,7 @@
               <span class="menu-meta">Nama dan email diambil dari akun Microsoft saat SSO aktif.</span>
             </div>
             <div class="menu-sep" role="separator"></div>
-            <div class="menu-label" id="role-label">Simulasi role <span class="tag-demo">Demo</span></div>
-            <div role="group" aria-labelledby="role-label" id="role-items"></div>
-            <div class="menu-sep" role="separator"></div>
+
             <button type="button" class="menu-item js-logout" role="menuitem">Keluar</button>
           </div>
         </div>
@@ -150,7 +146,7 @@
 <script src="topik.js?v=r10nd"></script>
 <script src="log.js?v=r2nd"></script>
 <script src="navigasi.js?v=r10"></script>
-<script src="role.js?v=r2nd"></script>
+<script src="../assets/js/role.js?v=batch1"></script>
 <script src="pengguna.js?v=r3"></script>
 <script src="admin.js?v=r23"></script>
 </body>
