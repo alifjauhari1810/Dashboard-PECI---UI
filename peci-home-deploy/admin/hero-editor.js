@@ -6,7 +6,7 @@
    Usage: PECI_HERO.render(helpers, {crumbs, back, backLabel, hero, button:{label:{id,en}, url:true}|null, onSave(hero)}) */
 window.PECI_HERO = (function(){
   'use strict';
-  var UI = PECI_UI, esc = UI.esc, I = UI.icon, MAX = 3 * 1024 * 1024, SLOTS = 3;
+  var UI = PECI_UI, esc = UI.esc, I = UI.icon, MAX = 15 * 1024 * 1024, SLOTS = 3;
   var A, C, H, dirty = false, lang = 'id', cur = 0, timer = null, paused = false, failSave = false, upErr = '';
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -33,7 +33,7 @@ window.PECI_HERO = (function(){
       '<button type="button" class="icon-btn icon-btn-line" id="he-play" data-tt="' + (paused ? 'Putar slide' : 'Jeda slide') + '" aria-label="' + (paused ? 'Putar slide' : 'Jeda slide') + '">' + I(paused ? 'play' : 'pause') + '</button></div>' +
       '<div class="he-pv" id="he-pv" aria-live="off"></div>' +
       '<section class="he-slots" aria-labelledby="he-sh"><div class="gx-head"><h2 id="he-sh">Foto slide <span class="rk-n">' + filled().length + ' / ' + SLOTS + '</span></h2></div>' +
-      '<p class="hint">Foto 1 wajib, foto 2 dan 3 opsional. Klik untuk melihat di preview, seret untuk mengurutkan. JPG, PNG, atau WebP, maks. 3 MB.</p>' +
+      '<p class="hint">Foto 1 wajib, foto 2 dan 3 opsional. Klik untuk melihat di preview, seret untuk mengurutkan. JPG, PNG, WebP, atau AVIF, maks. 15 MB.</p>' +
       (upErr ? '<p class="field-err" role="alert">' + esc(upErr) + '</p>' : '') +
       '<ol class="he-grid">' + H.slides.map(slot).join('') + '</ol></section>' + slideDetail() + '</div>' + side() + '</div></div>';
     A.main.innerHTML = h;
@@ -43,7 +43,7 @@ window.PECI_HERO = (function(){
   function slot(s, i){
     var on = i === cur;
     if (!s) return '<li class="he-slot is-empty' + (on ? ' on' : '') + '" data-i="' + i + '"><label class="he-add" for="he-file-' + i + '">' + I('plus', 'ic') + '<span>Foto ' + (i + 1) + (i ? ' (opsional)' : '') + '</span></label>' +
-      '<input type="file" id="he-file-' + i + '" class="sr-only" data-file="' + i + '" accept="image/jpeg,image/png,image/webp"></li>';
+      '<input type="file" id="he-file-' + i + '" class="sr-only" data-file="' + i + '" accept="image/jpeg,image/png,image/webp,image/avif"></li>';
     return '<li class="he-slot' + (on ? ' on' : '') + '" data-i="' + i + '" draggable="true"><button type="button" class="he-pick" data-pick="' + i + '" aria-pressed="' + on + '" aria-label="Foto ' + (i + 1) + (on ? ', tampil di preview' : '') + '">' +
       '<img src="' + esc(s.img) + '" alt="" style="object-position:' + esc(s.pos) + '"><span class="he-n">' + (i + 1) + '</span></button>' +
       (!(s.alt.id || '').trim() || !(s.alt.en || '').trim() ? '<p class="gx-cap warn"><i aria-hidden="true"></i>Teks alt belum lengkap</p>' : '<p class="gx-cap">' + esc(s.alt.id) + '</p>') + '</li>';
@@ -51,7 +51,7 @@ window.PECI_HERO = (function(){
   function slideDetail(){
     var s = H.slides[cur]; if (!s) return '';
     return '<section class="he-detail" aria-labelledby="he-dh"><div class="gx-head"><h2 id="he-dh">Foto ' + (cur + 1) + '</h2><div class="gx-tools">' +
-      '<label class="btn btn-sm" for="he-rep">' + I('upload') + 'Ganti</label><input type="file" id="he-rep" class="sr-only" data-file="' + cur + '" accept="image/jpeg,image/png,image/webp">' +
+      '<label class="btn btn-sm" for="he-rep">' + I('upload') + 'Ganti</label><input type="file" id="he-rep" class="sr-only" data-file="' + cur + '" accept="image/jpeg,image/png,image/webp,image/avif">' +
       (cur > 0 ? '<button type="button" class="btn btn-sm" data-mv="-1">' + I('chevu') + 'Majukan</button>' : '') +
       (cur < filled().length - 1 ? '<button type="button" class="btn btn-sm" data-mv="1">' + I('chev') + 'Mundurkan</button>' : '') +
       '<button type="button" class="btn btn-sm" id="he-del">' + I('trash') + 'Hapus</button></div></div>' +
@@ -114,8 +114,8 @@ window.PECI_HERO = (function(){
   }
   function compact(){ var f = filled(); while (f.length < SLOTS) f.push(null); H.slides = f; }
   function addFile(i, f){
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type)){ upErr = '\u201c' + f.name + '\u201d bukan JPG, PNG, atau WebP.'; return draw(); }
-    if (f.size > MAX){ upErr = '\u201c' + f.name + '\u201d lebih dari 3 MB (' + (f.size / 1048576).toFixed(1) + ' MB). Kecilkan dulu, lalu unggah lagi.'; return draw(); }
+    if (!/^image\/(jpeg|png|webp|avif)$/.test(f.type)){ upErr = '\u201c' + f.name + '\u201d bukan JPG, PNG, WebP, atau AVIF.'; return draw(); }
+    if (f.size > MAX){ upErr = '\u201c' + f.name + '\u201d lebih dari 15 MB (' + (f.size / 1048576).toFixed(1) + ' MB). Kecilkan dulu, lalu unggah lagi.'; return draw(); }
     var r = new FileReader();
     r.onload = function(){
       var old = H.slides[i];

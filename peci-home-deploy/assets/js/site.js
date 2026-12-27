@@ -102,7 +102,7 @@
     function setLang(l, announce){
       try { localStorage.setItem(LANG_KEY, l); } catch (e){}
       langBtn.querySelector('.lang-code').textContent = CODES[l];
-      langBtn.setAttribute('aria-label', 'Pilih bahasa, sekarang ' + NAMES[l]);
+      langBtn.setAttribute('aria-label', (l==='en' ? 'Select language, current language ' : 'Pilih bahasa, sekarang ') + NAMES[l]);
       langItem.querySelectorAll('[data-lang]').forEach(function(a){
         var on = a.dataset.lang === l;
         a.classList.toggle('active', on);
@@ -113,13 +113,14 @@
     langItem.querySelectorAll('[data-lang]').forEach(function(a){
       a.addEventListener('click', function(e){
         e.preventDefault(); e.stopPropagation();
+        if(a.dataset.lang!==(window.PECI_LANG||'id'))window.PECI.track?.('language_change');
         setLang(a.dataset.lang, true);
         closeAll(); langBtn.focus();
       });
     });
     var saved = 'id';
     try { saved = localStorage.getItem(LANG_KEY) || 'id'; } catch (e){}
-    if (saved !== 'id') setLang(saved, false);
+    if (saved === 'en' && new URLSearchParams(location.search).get('preview') !== 'admin') setLang(saved, false);
   }
   function toast(text){
     var t = document.querySelector('.site-toast');
@@ -131,3 +132,31 @@
   window.PECI = window.PECI || {};
   window.PECI.toast = toast;   /* used by auth.js for the sign-in confirmation */
 })();
+
+/* Tautan kebijakan yang belum memiliki tujuan resmi. */
+document.addEventListener('click', function(event){
+  const link = event.target.closest('.footer-legal a[href="#"]:not(.back-to-top), .ck-bar-text a[href="#"], .ct-note a[href="#"]');
+  if (!link) return;
+  event.preventDefault();
+  const key = link.closest('.ck-bar-text') ? 'cookies' : link.closest('.ct-note') ? 'privacy' : null;
+  const target = key && window.PECI_CMS?.read('nav-v1')?.footer?.legal?.find(item=>item.key===key)?.url;
+  if (target && /^(https:\/\/\S+|[a-z0-9-]+\.html(#[\w-]+)?)$/.test(target)){
+    location.assign(target);
+    return;
+  }
+  const en = window.PECI_LANG === 'en';
+  const box = document.createElement('dialog');
+  box.style.cssText='border:0;border-radius:12px;padding:28px;max-width:min(410px,90vw);margin:auto';
+  const title = document.createElement('h2'), body = document.createElement('p'), close = document.createElement('button');
+  title.textContent = link.textContent.trim();
+  box.setAttribute('aria-label',title.textContent);
+  body.style.margin = '16px 0';
+  body.textContent = en ? 'This content will be available once provided by WWF.' : 'Konten ini akan tersedia setelah disediakan WWF.';
+  close.className = 'btn btn-primary';
+  close.textContent = en ? 'Close' : 'Tutup';
+  close.onclick = ()=>box.close();
+  box.onclose = ()=>box.remove();
+  box.append(title,body,close);
+  document.body.append(box);
+  box.showModal();
+});

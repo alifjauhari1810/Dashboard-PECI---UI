@@ -106,7 +106,7 @@
           '<p class="pp-name">' + esc(h.name || p.nama) + ' (' + esc(p.singkatan) + ')</p>' +
           (vp ? '<p class="pp-sub">di Desa ' + esc(vp.Desa || '') + ', ' + esc(vp.Kabupaten || '') + '</p>' : '') +
           '<p class="pp-ha"><b>' + fmt(Math.round(p.luas_ha)) + '</b> ha di wilayah PECI</p>' +
-          '<p class="pp-src">Sumber: Kawasan Hutan 250K, SIGAP Kemenhut, Juni 2026</p>').addTo(map);
+          '<p class="pp-src">Sumber: Kawasan Hutan 250K, SIGAP Kemenhut, Juni 2026</p>').addTo(map);window.PECI.track?.('map_info');
       });
     }
     map.addSource('d', {type:'geojson', data:data});
@@ -127,7 +127,7 @@
         '<p class="pp-name">' + esc(p.Desa || '') + '</p>' +
         '<p class="pp-sub">Kec. ' + esc(p.Kecamatan || '-') + '</p>' +
         '<p class="pp-ha"><b>' + fmt(p.luas_ha) + '</b> ha</p>' +
-        '<p class="pp-src">Sumber: ' + esc(source(p.sumber_dat)) + '</p>').addTo(map);
+        '<p class="pp-src">Sumber: ' + esc(source(p.sumber_dat)) + '</p>').addTo(map);window.PECI.track?.('map_info');
     });
   });
 })();

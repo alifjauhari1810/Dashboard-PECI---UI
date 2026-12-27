@@ -156,3 +156,25 @@
 
   window.PECI.consent = {get:get, open:openSettings};
 })();
+
+// Simulasi event saja. Tidak ada pengiriman, penyimpanan, atau parameter dari pengguna.
+(()=>{
+  if(window.self!==window.top)return;
+  const events=new Set(['page_view','donate_click','learning_click','pdf_view','pdf_download','photo_view','photo_download','volunteer_accepted','contact_accepted','layer_select','map_info','language_change']);
+  const enabled=()=>window.PECI.consent.get()?.analytics===true;
+  window.PECI.track=name=>{
+    if(events.has(name)&&enabled())document.dispatchEvent(new CustomEvent('peci:metric',{detail:name}));
+  };
+  let seen=false;
+  function page(){
+    if(!seen&&enabled()){seen=true;PECI.track('page_view')}
+  }
+  page();
+  document.addEventListener('peci:consent',page);
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a');
+    if(!a||e.defaultPrevented)return;
+    if(a.closest('.el-cta'))PECI.track('learning_click');
+    else if(a.matches('[data-donate]'))PECI.track('donate_click');
+  });
+})();

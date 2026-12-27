@@ -1,50 +1,21 @@
-/* Knowledge (brief 3.5): List -> Form (F1: file card on top, ID/EN text, status panel right with Access choice) -> Preview -> Publish.
-   Settings (P1): side panel from the list toolbar: document types + request-form recipients.
-   PROTOTYPE: data in localStorage. Samples = documents of the public Knowledge page (docs-data.js), labelled "Contoh".
-   English text for published samples is a translation of the existing Indonesian text.
-   Decisions 23 Des 2026: bilingual title + summary, one file (not per language), types editable, access only Public / Donor-only,
-   request-form recipient editable here, file limit 50 MB. Requests are emailed, never stored in the dashboard. */
 window.PECI_KNOWLEDGE = (function(){
   'use strict';
   /* brief 3.9: 'Edit draft' role cannot publish, archive, or delete live items */
   function canPub(){ return typeof A === 'undefined' || !A || !A.level || A.level('knowledge') === 'publish'; }
   var UI = PECI_UI, esc = UI.esc, I = UI.icon, TAX = PECI_TAX;
-  var KEY = 'peci-admin-knowledge-v1', MAX = 50 * 1024 * 1024, EXT = ['pdf', 'docx', 'zip'];
+  var KEY = 'peci-admin-knowledge-v1', MAX = 50 * 1024 * 1024, EXT = ['pdf'];
   var A;
   function cat(id){ return TAX.cat(id); }
   function catName(id){ return TAX.catName(id); }
 
-  /* ---------- seed ---------- */
-  var STATUS = {'mitigasi-blang-rheum':'published', 'mengenal-gajah-koridor':'published', 'status-populasi-2026':'published', 'lampiran-monitoring-q2':'published',
-    'tutupan-lahan-2020-2025':'published', 'panduan-efg':'published', 'peta-koridor-detail':'published', 'laporan-tahunan-2025':'published',
-    'skema-karbon-desa':'draft', 'drone-termal-artikel':'draft', 'agroforestri-kopi-jahe':'draft', 'usaha-desa-2025':'archived'};
-  var EN = {
-    'mitigasi-blang-rheum':['The Blang Rheum Village mitigation group', 'How villagers in one village share night watches and drive elephants away without hurting them.'],
-    'mengenal-gajah-koridor':['Getting to know Sumatran elephants in the Peusangan corridor', 'A popular summary of the behaviour, diet, and ranging paths of Sumatran elephants in the Peusangan landscape.'],
-    'status-populasi-2026':['Peusangan Elephant Population Status 2026', 'Herd monitoring results for 2026: number of individuals, group distribution, and the latest GPS collar locations.'],
-    'lampiran-monitoring-q2':['Monitoring Data Annex Q2 2026', 'Raw monitoring data for the second quarter: GPS points, camera trap photos, and patrol notes.'],
-    'tutupan-lahan-2020-2025':['Land Cover Change in the Peusangan Landscape 2020 to 2025', 'Satellite image analysis of changes in forest, plantations, and open land in the Peusangan landscape over five years.'],
-    'panduan-efg':['Planting Elephant-Friendly Gardens: Notes from the Field', 'Plant species, planting methods, and lessons from elephant-friendly gardens built with villagers.'],
-    'peta-koridor-detail':['Detailed Map of the Corridor and Conflict Hotspots', 'High-resolution map of corridor paths and conflict hotspots. Not public because it shows herd locations.'],
-    'laporan-tahunan-2025':['PECI Annual Report 2025', '']
-  };
-  var AGO = {'mitigasi-blang-rheum':5, 'skema-karbon-desa':2, 'drone-termal-artikel':20, 'status-populasi-2026':28, 'agroforestri-kopi-jahe':50, 'lampiran-monitoring-q2':75,
-    'mengenal-gajah-koridor':120, 'tutupan-lahan-2020-2025':200, 'panduan-efg':300, 'peta-koridor-detail':420, 'laporan-tahunan-2025':700, 'usaha-desa-2025':1000};
   var uid = 0; function nid(p){ return (p || 'k') + Date.now().toString(36) + (uid++); }
-  function seed(){
-    var types = (window.DOC_TYPES || [{id:'laporan', name:'Laporan'}, {id:'riset', name:'Riset Populer'}, {id:'artikel', name:'Artikel'}])
-      .map(function(t){ return {id:t.id, name:{id:t.name, en:{laporan:'Report', riset:'Popular Research', artikel:'Article'}[t.id] || ''}}; });
-    var docs = (window.DOCS || []).filter(function(d){ return STATUS[d.id]; }).map(function(d){
-      var en = EN[d.id] || ['', ''];
-      return {id:d.id, cat:d.topic, type:d.type, author:d.author, date:d.date, access:d.sensitive ? 'donor' : 'public', status:STATUS[d.id], sample:true, pending:false,
-        updatedAt:Date.now() - AGO[d.id] * 3600000, title:{id:d.title, en:en[0]}, summary:{id:d.summary, en:en[1]},
-        file:{name:d.id + '.' + d.format, format:d.format, size:d.size, pages:d.pages || null, files:d.files || null}};
-    });
-    if (window.PECI_EXTRA) docs = docs.concat(PECI_EXTRA.knowledge());   /* samples-more.js */
-    return {docs:docs, types:types, emails:[]};
-  }
+  const seed=window.seedknowledge;
   var db;
-  function load(){ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e){ db = null; } if (!db || !db.docs){ db = seed(); save(); } }
+  function load(){ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e){ db = null; } if (!db || !db.docs){ db = seed(); save(); }
+    const categories=JSON.parse(localStorage.getItem('peci-admin-master-v1')||'null')?.types.find(t=>t.key==='dokumen');
+    if(categories)db.types=categories.values.map(x=>({id:x.code,name:{id:x.id,en:x.en},active:x.active}));
+    for(const d of db.docs)if(d.sample && d.file && d.file.format!=='pdf')d.file={format:'pdf',name:d.id+'.pdf',size:d.file.size,pages:1};
+  }
   function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
   function find(id){ for (var i = 0; i < db.docs.length; i++) if (db.docs[i].id === id) return db.docs[i]; return null; }
   function type(id){ for (var i = 0; i < db.types.length; i++) if (db.types[i].id === id) return db.types[i]; return null; }
@@ -62,8 +33,9 @@ window.PECI_KNOWLEDGE = (function(){
     return m;
   }
   var ACC = {
-    public:{name:'Public', see:'Semua pengunjung melihat dan bisa membuka pratinjau.', dl:'Tidak bisa diunduh. Pengunjung bisa mengajukan permintaan lewat formulir.'},
+    public:{name:'Publik',see:'Semua pengunjung dapat membaca PDF. Permintaan salinan melalui aplikasi email.',dl:'Donor dapat mengunduh.'},
     donor:{name:'Donor-only', see:'Hanya Donor yang login yang melihat dokumen ini. Publik tidak tahu dokumen ini ada.', dl:'Donor bisa mengunduh.'}
+    ,internal:{name:'Internal',see:'Hanya pengelola Knowledge berizin melalui dashboard.',dl:'Tidak tersedia di situs.'}
   };
 
   /* ---------- LIST ---------- */
@@ -108,17 +80,16 @@ window.PECI_KNOWLEDGE = (function(){
         return '<button type="button" class="tab" data-st="' + t[0] + '" aria-pressed="' + (F.status === t[0]) + '">' + t[1] + ' <span class="tab-n">' + c[t[0]] + '</span></button>'; }).join('') + '</div>' +
       '<div class="filters"><label class="sr-only" for="kl-q">Cari dokumen</label><span class="search">' + I('search') +
       '<input id="kl-q" class="input input-search" type="search" placeholder="Cari dokumen" title="Cari judul atau penulis" value="' + esc(F.q) + '"><kbd aria-hidden="true">/</kbd></span>' +
-      chip('kl-cat', 'Kategori', F.cat, TAX.cats().map(function(x){ return [x.id, x.name.id]; })) +
-      chip('kl-type', 'Jenis', F.type, db.types.map(function(x){ return [x.id, x.name.id]; })) +
-      chip('kl-acc', 'Akses', F.access, [['public', 'Public'], ['donor', 'Donor-only']]) +
+      chip('kl-cat', 'Topik', F.cat, TAX.cats().map(function(x){ return [x.id, x.name.id]; })) +
+      chip('kl-type', 'Kategori', F.type, db.types.map(function(x){ return [x.id, x.name.id]; })) +
+      chip('kl-acc', 'Akses', F.access, [['public', 'Public'], ['donor', 'Donor-only'],['internal','Internal']]) +
       ((F.q || F.cat || F.type || F.access) ? '<button type="button" class="link-btn" id="kl-reset">Reset</button>' : '') +
-      '<button type="button" class="icon-btn icon-btn-line" id="kl-cats" data-tt="Kelola kategori & label" aria-label="Kelola kategori & label">' + I('tag') + '</button>' +
-      '<button type="button" class="icon-btn icon-btn-line" id="kl-set" data-tt="Pengaturan Knowledge" aria-label="Pengaturan Knowledge">' + I('settings') + '</button></div></div>';
+      '</div></div>';
     if (!rows.length){
       h += '<div class="lp-empty"><h2>Tidak ada dokumen yang cocok</h2><p>Coba kata kunci lain atau longgarkan filter.</p><button type="button" class="btn btn-sm" id="kl-reset2">Reset filter</button></div></section>';
     } else {
       h += '<table class="table kl-table"><caption class="sr-only">Daftar dokumen</caption><thead><tr><th scope="col" class="col-thumb"><span class="sr-only">Format</span></th>' +
-        '<th scope="col">Judul</th><th scope="col" class="c-cat">Kategori</th><th scope="col" class="c-acc">Akses</th><th scope="col" class="c-status">Status</th><th scope="col" class="c-when">Diubah</th><th scope="col" class="col-menu"><span class="sr-only">Aksi</span></th></tr></thead><tbody>';
+        '<th scope="col">Judul</th><th scope="col" class="c-cat">Topik</th><th scope="col" class="c-acc">Akses</th><th scope="col" class="c-status">Status</th><th scope="col" class="c-when">Diubah</th><th scope="col" class="col-menu"><span class="sr-only">Aksi</span></th></tr></thead><tbody>';
       rows.forEach(function(d){
         var notes = [typeName(d.type), d.file ? fileInfo(d.file) : 'Belum ada file', fmtDate(d.date)];
         if (missing(d, 'en').length) notes.push('English belum lengkap');
@@ -157,12 +128,10 @@ window.PECI_KNOWLEDGE = (function(){
     m.querySelectorAll('[data-clear]').forEach(function(x){ x.addEventListener('click', function(){ F[{'kl-cat':'cat', 'kl-type':'type', 'kl-acc':'access'}[x.dataset.clear]] = ''; renderList('#kl-q'); }); });
     function reset(){ F = {status:'all', q:'', cat:'', type:'', access:''}; renderList('#kl-q'); }
     on('#kl-reset', 'click', reset); on('#kl-reset2', 'click', reset);
-    on('#kl-cats', 'click', function(){ TAX.open(A, function(){ if (location.hash === '#/knowledge') renderList('#kl-cats'); }); });
-    on('#kl-set', 'click', openSettings);
     on('#kl-retry', 'click', function(){ listState = 'normal'; list(); });
     on('#kl-state', 'change', function(e){ listState = e.target.value; renderList('#kl-state'); });
     on('#kl-seed', 'click', function(){
-      UI.modal({title:'Kembalikan data contoh?', body:'<p>Semua perubahan di demo Knowledge (dokumen, jenis dokumen, email penerima) diganti dengan data contoh dari halaman Knowledge.</p>',
+      UI.modal({title:'Kembalikan data contoh?', body:'<p>Semua perubahan di demo Knowledge (dokumen, kategori dokumen) diganti dengan data contoh dari halaman Knowledge.</p>',
         actions:[{label:'Batal'}, {label:'Kembalikan data contoh', kind:'primary', onClick:function(){ db = seed(); save(); listState = 'normal'; reset(); A.toast('Data contoh dikembalikan.'); }}]});
     });
     m.querySelectorAll('tbody tr').forEach(function(tr){
@@ -224,13 +193,13 @@ window.PECI_KNOWLEDGE = (function(){
     if (up && up.state === 'uploading') return '<div class="kx-file is-up" aria-live="polite"><span class="kx-fmt kx-fmt-lg f-' + up.ext + '">' + up.ext.toUpperCase() + '</span><div class="kx-file-b"><strong>' + esc(short(up.name, 60)) + '</strong>' +
       '<span class="gx-prog kx-prog"><span style="width:' + up.progress + '%"></span></span><span class="row-meta">Mengunggah\u2026 ' + up.progress + '%</span></div></div>';
     var err = up && up.state === 'error' ? '<p class="field-err kx-ferr" role="alert">' + esc(up.msg) + '</p>' : '';
-    if (!W.file) return '<label class="gx-drop kx-drop" for="kx-file" id="kx-drop">' + I('upload', 'ic') + '<strong>Unggah dokumen</strong><span>PDF, DOCX, atau ZIP, maks. 50 MB. Seret file ke sini atau klik untuk memilih.</span></label>' +
-      '<input type="file" id="kx-file" class="sr-only" accept=".pdf,.docx,.zip">' + err;
+    if (!W.file) return '<label class="gx-drop kx-drop" for="kx-file" id="kx-drop">' + I('upload', 'ic') + '<strong>Unggah dokumen</strong><span>PDF, maks. 50 MB. Seret file ke sini atau klik untuk memilih.</span></label>' +
+      '<input type="file" id="kx-file" class="sr-only" accept=".pdf,application/pdf">' + err;
     var f = W.file, replaced = saved && saved.file && saved.file.name !== f.name;
     return '<div class="kx-file"><span class="kx-fmt kx-fmt-lg f-' + f.format + '">' + f.format.toUpperCase() + '</span><div class="kx-file-b"><strong title="' + esc(f.name) + '">' + esc(f.name) + '</strong>' +
-      '<span class="row-meta">' + fileInfo(f).replace(/^[A-Z]+ · /, '') + '</span></div><label class="btn btn-sm" for="kx-file">' + I('upload') + 'Ganti file</label><input type="file" id="kx-file" class="sr-only" accept=".pdf,.docx,.zip"></div>' + err +
+      '<span class="row-meta">' + fileInfo(f).replace(/^[A-Z]+ · /, '') + '</span></div><label class="btn btn-sm" for="kx-file">' + I('upload') + 'Ganti file</label><input type="file" id="kx-file" class="sr-only" accept=".pdf,application/pdf"></div>' + err +
       (replaced && live ? '<p class="sp-note kx-note">File baru belum tayang. File lama tetap tayang sampai Anda klik Publish ulang.</p>' : '') +
-      (f.files ? '<details class="kx-zip"><summary>Isi ZIP (' + f.files.length + ' file)</summary><ul>' + f.files.map(function(x){ return '<li><span>' + esc(x[0]) + '</span><span class="row-meta">' + mb(x[1]) + '</span></li>'; }).join('') + '</ul></details>' : '');
+      '';
   }
   function renderForm(){
     var live = W.status === 'published', arch = W.status === 'archived';
@@ -254,7 +223,7 @@ window.PECI_KNOWLEDGE = (function(){
       return '<div class="pr"><' + (forId ? 'label for="' + forId + '"' : 'span') + ' class="pr-k">' + I(ic) + label + '</' + (forId ? 'label' : 'span') + '><div class="pr-v">' + ctl + '</div></div>';
     }
     h += '<aside class="status-panel" aria-label="Status dan pengaturan"><div class="sp-sec sp-head2">' + UI.statusBadge(W.status) +
-      '<p class="sp-v">' + (live ? (W.access === 'donor' ? 'Tayang untuk Donor yang login.' : 'Tayang di halaman Knowledge.') : arch ? 'Tidak tayang.' : 'Belum tayang.') + '</p>' +
+      '<p class="sp-v">' + (live ? W.access==='internal'?'Hanya di dashboard.':(W.access === 'donor' ? 'Tayang untuk Donor yang login.' : 'Tayang di halaman Knowledge.') : arch ? 'Tidak tayang.' : 'Belum tayang.') + '</p>' +
       (W.pending || (live && dirty) ? '<p class="sp-note">Perubahan belum tayang. Klik Publish ulang untuk menayangkannya.</p>' : '') +
       '<div class="sp-actions">' + (arch ? '<button type="button" class="btn btn-primary" id="a-restore">' + I('restore') + 'Pulihkan ke Draft</button>' :
         (canPub() ? '<button type="button" class="btn btn-primary" id="a-publish">' + I('send') + (live ? 'Publish ulang' : 'Publish') + '</button>' : '<p class="sp-note nopub">' + PECI_UI.icon('lock') + '<span>Role Anda hanya bisa menyimpan draft. Minta rekan dengan izin Publish untuk menayangkan.</span></p>') +
@@ -262,14 +231,14 @@ window.PECI_KNOWLEDGE = (function(){
         '<button type="button" class="btn" id="a-preview">' + I('eye') + 'Preview</button>') + '</div>' +
       '<div class="sp-msg" id="sp-msg" role="alert" hidden></div></div>' +
       '<fieldset class="sp-sec kx-access"' + (arch ? ' disabled' : '') + '><legend class="kx-leg">Siapa yang bisa melihat</legend>' +
-      ['public', 'donor'].map(function(a){
+      ['public', 'donor','internal'].map(function(a){
         return '<label class="kx-opt"><input type="radio" name="f-acc" value="' + a + '"' + (W.access === a ? ' checked' : '') + '><span><strong>' + ACC[a].name + '</strong>' +
           '<span>' + ACC[a].see + ' ' + ACC[a].dl + '</span></span></label>'; }).join('') + '</fieldset>' +
       '<fieldset class="sp-sec sp-props"' + (arch ? ' disabled' : '') + '><legend class="sr-only">Metadata</legend>' +
-      prop('folder', 'Kategori', 'f-cat', '<select id="f-cat" class="pr-in"><option value="">Pilih kategori</option>' +
+      prop('folder', 'Topik', 'f-cat', '<select id="f-cat" class="pr-in"><option value="">Pilih topik</option>' +
         TAX.cats().map(function(x){ return '<option value="' + x.id + '"' + (W.cat === x.id ? ' selected' : '') + '>' + esc(x.name.id) + '</option>'; }).join('') + '</select>') +
-      prop('doc', 'Jenis', 'f-type', '<select id="f-type" class="pr-in"><option value="">Pilih jenis</option>' +
-        db.types.map(function(x){ return '<option value="' + x.id + '"' + (W.type === x.id ? ' selected' : '') + '>' + esc(x.name.id) + '</option>'; }).join('') + '</select>') +
+      prop('doc', 'Kategori', 'f-type', '<select id="f-type" class="pr-in"><option value="">Pilih kategori</option>' +
+        db.types.filter(x=>x.active!==false||x.id===W.type).map(function(x){ return '<option value="' + x.id + '"' + (W.type === x.id ? ' selected' : '') + '>' + esc(x.name.id) + '</option>'; }).join('') + '</select>') +
       prop('edit', 'Penulis', 'f-author', '<input id="f-author" class="pr-in" value="' + esc(W.author) + '" placeholder="Misal Tim Monitoring">') +
       prop('cal', 'Tanggal', 'f-date', '<input id="f-date" class="pr-in" type="date" value="' + esc(W.date) + '">') +
       prop('clock', 'Diubah', '', '<span class="pr-txt">' + (W.isNew ? 'Belum disimpan' : esc(UI.byOf(W)) + ' \u00b7 ' + UI.when(W.updatedAt)) + '</span>') +
@@ -299,15 +268,25 @@ window.PECI_KNOWLEDGE = (function(){
   function drawFile(){ var w = A.main.querySelector('#kx-fwrap'); if (w){ w.innerHTML = fileCard(); bindFile(); } }
   function addFile(f){
     var ext = (f.name.split('.').pop() || '').toLowerCase();
-    if (EXT.indexOf(ext) < 0){ up = {state:'error', msg:'\u201c' + f.name + '\u201d bukan PDF, DOCX, atau ZIP. Simpan dokumen dalam salah satu format itu, lalu unggah lagi.'}; return drawFile(); }
+    if (EXT.indexOf(ext) < 0){ up = {state:'error', msg:'\u201c' + f.name + '\u201d bukan PDF. Simpan dokumen sebagai PDF, lalu unggah lagi.'}; return drawFile(); }
     if (f.size > MAX){ up = {state:'error', msg:'\u201c' + f.name + '\u201d berukuran ' + mb(f.size) + ', lebih dari 50 MB. Kecilkan atau pisahkan dulu, lalu unggah lagi.'}; return drawFile(); }
+    if(!f.size || (f.type && f.type!=='application/pdf')){up={state:'error',msg:'Pilih berkas PDF yang valid.'};return drawFile();}
     var fail = demoFailUpload, me = up = {state:'uploading', name:f.name, ext:ext, progress:10};
     drawFile();
     [40, 75].forEach(function(p, k){ setTimeout(function(){ if (up === me){ me.progress = p; drawFile(); } }, 250 * (k + 1)); });
-    setTimeout(function(){
+    setTimeout(async function(){
       if (up !== me || !W) return;
       if (fail){ up = {state:'error', msg:'Unggahan \u201c' + f.name + '\u201d terputus.' + (W.file ? ' File sebelumnya tetap dipakai.' : '') + ' Coba unggah lagi.'}; return drawFile(); }
-      up = null; W.file = {name:f.name, format:ext, size:f.size, pages:null, files:null}; dirty = true;
+      const key=crypto.randomUUID();
+      try {
+        if(await f.slice(0,5).text()!=='%PDF-') throw Error();
+        await PECI.media.pdf(key,f);
+      } catch {
+        if(up===me){up={state:'error',msg:'PDF tidak valid atau penyimpanan browser penuh.'};drawFile();}
+        return;
+      }
+      if(up!==me || !W)return;
+      up=null; W.file={name:f.name,format:ext,size:f.size,blobKey:key};dirty=true;
       if (!W.title.id.trim()){ W.title.id = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '); }
       renderForm(); A.toast('File diunggah.');
     }, 800);
@@ -343,19 +322,19 @@ window.PECI_KNOWLEDGE = (function(){
   /* Donor-only -> Public on a published document exposes it to everyone: confirm, naming the impact. */
   function setAccess(v){
     function apply(){ W.access = v; dirty = true; renderForm(); A.main.querySelector('input[name="f-acc"][value="' + v + '"]').focus(); }
-    if (v === 'public' && saved && saved.status === 'published' && saved.access === 'donor'){
-      UI.modal({title:'Buka ' + named(W) + ' untuk publik?', body:'<p>Dokumen ini sekarang hanya terlihat oleh Donor. Setelah Publish ulang, <strong>semua pengunjung</strong> akan melihat judul, ringkasan, dan pratinjaunya, dan bisa mengajukan permintaan file.</p>' +
+    if (v === 'public' && saved && saved.status === 'published' && saved.access !== 'public'){
+      UI.modal({title:'Buka ' + named(W) + ' untuk publik?', body:'<p>Dokumen ini memiliki akses terbatas. Setelah Publish ulang, <strong>semua pengunjung</strong> akan melihat judul, ringkasan, dan pratinjaunya, dan bisa mengajukan permintaan file.</p>' +
         '<p>Pastikan dokumen tidak memuat data sensitif, misalnya lokasi kawanan atau data penerima manfaat.</p>',
-        actions:[{label:'Tetap Donor-only', kind:'primary', onClick:function(){ renderForm(); }}, {label:'Ubah ke Public', onClick:apply}]});
+        actions:[{label:'Batalkan perubahan', kind:'primary', onClick:function(){ renderForm(); }}, {label:'Ubah ke Public', onClick:apply}]});
       return;
     }
     apply();
   }
   function general(d){
     var g = [];
-    if (!d.file) g.push('File belum diunggah.');
-    if (!d.cat) g.push('Kategori belum dipilih.');
-    if (!d.type) g.push('Jenis belum dipilih.');
+    if (d.file && d.file.format!=='pdf') g.push('Ganti berkas dengan PDF.'); if (!d.file) g.push('File belum diunggah.');
+    if (!d.cat) g.push('Topik belum dipilih.');
+    if (!d.type) g.push('Kategori belum dipilih.');
     return g;
   }
   function validate(focus){
@@ -392,7 +371,7 @@ window.PECI_KNOWLEDGE = (function(){
     tried = true;
     if (!validate(true)) return;
     var live = W.status === 'published', a = ACC[W.access];
-    UI.modal({title:(live ? 'Publish ulang ' : 'Publish ') + named(W) + '?', body:'<p>Dokumen tampil di halaman Knowledge dalam bahasa Indonesia dan English, sebagai <strong>' + a.name + '</strong>.</p>' +
+    UI.modal({title:(live ? 'Publish ulang ' : 'Publish ') + named(W) + '?', body:'<p>Klasifikasi dokumen <strong>' + a.name + '</strong>.</p>' +
       '<p>' + a.see + ' ' + a.dl + '</p>',
       actions:[{label:'Batal'}, {label:live ? 'Publish ulang' : 'Publish', kind:'primary', onClick:function(){
         W.status = 'published'; W.pending = false;
@@ -413,7 +392,7 @@ window.PECI_KNOWLEDGE = (function(){
       '<div class="pv-seg" role="group" aria-label="Dilihat sebagai">' + [['public', 'Public'], ['donor', 'Donor']].map(function(o){ return '<button type="button" data-pa="' + o[0] + '" aria-pressed="' + (pv.aud === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<a class="btn btn-sm" href="#/knowledge/' + encodeURIComponent(d.id) + '">' + I('back') + 'Kembali ke form</a></div>';
     var body;
-    if (pv.aud === 'public' && d.access === 'donor'){
+    if(d.access==='internal'){body='<p class="kpv-hidden">Dokumen internal hanya tersedia di dashboard.</p>';} else if (pv.aud === 'public' && d.access === 'donor'){
       body = '<div class="kpv-hidden" role="status"><h2>Dokumen ini tidak tampil untuk publik</h2><p>Aksesnya Donor-only. Pengunjung publik tidak melihat kartu, judul, atau pratinjaunya, dan tidak tahu dokumen ini ada. Pilih Donor untuk melihat tampilannya.</p></div>';
     } else {
       var title = d.title[l], sum = d.summary[l], f = d.file;
@@ -424,112 +403,12 @@ window.PECI_KNOWLEDGE = (function(){
         '<p class="kpv-m">' + esc(d.author || '\u2013') + ' \u00b7 ' + fmtDate(d.date) + (f ? ' \u00b7 ' + mb(f.size) + (f.pages ? ' \u00b7 ' + f.pages + (en ? ' pages' : ' halaman') : '') : '') + '</p>' +
         '<div class="kpv-act"><span class="btn btn-sm">' + I('eye') + (en ? 'Preview' : 'Pratinjau') + '</span>' +
         (pv.aud === 'donor' ? '<span class="btn btn-sm btn-primary">' + I('download') + (en ? 'Download' : 'Unduh') + '</span>' : '<span class="btn btn-sm">' + (en ? 'Request document' : 'Ajukan permintaan') + '</span>') + '</div>' +
-        (pv.aud === 'public' ? '<p class="kpv-note">' + (en ? 'The file cannot be downloaded directly. Submit a request and the PECI team will contact you.' : 'File belum bisa diunduh langsung. Ajukan permintaan, tim PECI akan menghubungi Anda.') + '</p>' : '') +
+        (pv.aud === 'public' ? '<p class="kpv-note">' + (en ? 'The file cannot be downloaded directly. Submit a request and the PECI team will contact you.' : 'Ajukan permintaan melalui aplikasi email.') + '</p>' : '') +
         (d.access === 'donor' ? '<p class="kpv-note">' + (en ? 'Sensitive document. Please do not share without permission from the PECI team.' : 'Dokumen sensitif. Mohon tidak disebarkan tanpa izin tim PECI.') + '</p>' : '') + '</article>';
     }
     A.main.innerHTML = '<div class="pv">' + bar + '<div class="kpv">' + body + '</div></div>';
     A.main.querySelectorAll('[data-pl]').forEach(function(b){ b.addEventListener('click', function(){ pv.lang = b.dataset.pl; preview(id); A.main.querySelector('[data-pl="' + pv.lang + '"]').focus(); }); });
     A.main.querySelectorAll('[data-pa]').forEach(function(b){ b.addEventListener('click', function(){ pv.aud = b.dataset.pa; preview(id); A.main.querySelector('[data-pa="' + pv.aud + '"]').focus(); }); });
-  }
-
-  /* ---------- SETTINGS (P1): list -> detail, same pattern as Kategori & label ---------- */
-  var S = {body:null, view:null, editing:null};
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  function openSettings(){
-    S.view = null; S.editing = null;
-    S.body = UI.sidePanel('Pengaturan Knowledge', '', function(){ if (location.hash === '#/knowledge') renderList('#kl-set'); });
-    drawSet();
-  }
-  function used(tid){ return db.docs.filter(function(d){ return d.type === tid; }).length; }
-  function moreBtn(key, name){ return '<button type="button" class="icon-btn tx-more" data-more="' + key + '" aria-haspopup="menu" aria-expanded="false" aria-label="Aksi untuk ' + esc(name) + '">' + I('more', 'ic') + '</button>'; }
-  function editRow(key, idv, env, isEmail){
-    return '<li class="tx-row tx-editing"><div class="tx-edit">' + (isEmail ?
-      '<label class="sub-label" for="tx-id">Alamat email</label><input id="tx-id" class="input" type="email" value="' + esc(idv) + '" placeholder="nama@wwf.id" spellcheck="false">' :
-      '<div class="two"><div><label class="sub-label" for="tx-id">Nama Indonesia</label><input id="tx-id" class="input" value="' + esc(idv) + '"></div>' +
-      '<div><label class="sub-label" for="tx-en">Nama English</label><input id="tx-en" class="input" value="' + esc(env) + '" placeholder="Bisa diisi nanti"></div></div>') +
-      '<p class="field-err" id="tx-err" hidden></p><div class="tx-edit-act"><button type="button" class="btn btn-sm btn-primary" data-ok>' + (key.indexOf('new') === 0 ? (isEmail ? 'Tambah email' : 'Tambah jenis') : 'Simpan') + '</button>' +
-      '<button type="button" class="btn btn-sm" data-cancel>Batal</button><span class="tx-keys">Enter untuk simpan, Esc untuk batal</span></div></div></li>';
-  }
-  function drawSet(focusSel){
-    var h, E = S.editing;
-    if (!S.view){
-      h = '<ul class="tx-list">' +
-        '<li class="tx-row"><button type="button" class="tx-open" data-view="types"><span class="tx-name">Jenis dokumen</span><span class="tx-meta">' + db.types.length + ' jenis</span>' + I('chevr', 'ic tx-chev') + '</button></li>' +
-        '<li class="tx-row"><button type="button" class="tx-open" data-view="emails"><span class="tx-name">Email penerima permintaan' + (db.emails.length ? '' : '<span class="tx-warn">Belum diisi</span>') + '</span><span class="tx-meta">' + (db.emails.length ? db.emails.length + ' alamat' : '') + '</span>' + I('chevr', 'ic tx-chev') + '</button></li></ul>';
-    } else if (S.view === 'types'){
-      h = '<button type="button" class="tx-back" data-back>' + I('back') + 'Pengaturan</button><div class="tx-title"><div><h3 tabindex="-1" id="tx-h">Jenis dokumen</h3><p>Dipakai sebagai filter di halaman Knowledge.</p></div></div><ul class="tx-list">' +
-        db.types.map(function(t){
-          if (E === 'type:' + t.id) return editRow(E, t.name.id, t.name.en);
-          var n = used(t.id);
-          return '<li class="tx-row"><div class="tx-static"><span class="tx-name">' + esc(t.name.id) + (t.name.en ? '<span class="tx-sub">' + esc(t.name.en) + '</span>' : '<span class="tx-warn">EN belum diisi</span>') + '</span>' +
-            '<span class="tx-meta">' + (n ? n + ' dokumen' : 'belum dipakai') + '</span></div>' + moreBtn('type:' + t.id, t.name.id) + '</li>';
-        }).join('') + (E === 'new-type' ? editRow('new-type', '', '') : '<li class="tx-row"><button type="button" class="tx-add" data-add>' + I('plus') + 'Tambah jenis</button></li>') + '</ul>';
-    } else {
-      h = '<button type="button" class="tx-back" data-back>' + I('back') + 'Pengaturan</button><div class="tx-title"><div><h3 tabindex="-1" id="tx-h">Email penerima permintaan</h3>' +
-        '<p>Formulir "Ajukan permintaan" di halaman Knowledge dikirim ke alamat ini. Permintaan tidak disimpan di dashboard.</p></div></div>' +
-        (db.emails.length ? '' : '<p class="sp-note">Belum ada penerima. Selama kosong, permintaan dokumen dari pengunjung tidak terkirim ke siapa pun.</p>') + '<ul class="tx-list">' +
-        db.emails.map(function(e, i){
-          if (E === 'mail:' + i) return editRow(E, e, '', true);
-          return '<li class="tx-row"><div class="tx-static"><span class="tx-name">' + esc(e) + '</span></div>' + moreBtn('mail:' + i, e) + '</li>';
-        }).join('') + (E === 'new-mail' ? editRow('new-mail', '', '', true) : '<li class="tx-row"><button type="button" class="tx-add" data-add>' + I('plus') + 'Tambah email</button></li>') + '</ul>';
-    }
-    S.body.innerHTML = h; bindSet();
-    var f = focusSel && S.body.querySelector(focusSel); if (!f && E) f = S.body.querySelector('#tx-id');
-    if (f){ f.focus(); if (f.id === 'tx-id' && f.select) f.select(); }
-  }
-  function commitSet(){
-    var b = S.body, v = b.querySelector('#tx-id').value.trim(), en = b.querySelector('#tx-en'), err = b.querySelector('#tx-err'), E = S.editing, sel;
-    function bad(m){ err.textContent = m; err.hidden = false; b.querySelector('#tx-id').setAttribute('aria-invalid', 'true'); b.querySelector('#tx-id').focus(); }
-    if (S.view === 'types'){
-      if (!v) return bad('Isi nama Indonesia.');
-      var self = E === 'new-type' ? null : type(E.slice(5));
-      if (db.types.some(function(t){ return t !== self && t.name.id.toLowerCase() === v.toLowerCase(); })) return bad('Jenis \u201c' + v + '\u201d sudah ada.');
-      if (self){ self.name = {id:v, en:en.value.trim()}; A.toast('Jenis dokumen disimpan.'); sel = '[data-more="type:' + self.id + '"]'; }
-      else { db.types.push({id:'t' + Date.now().toString(36), name:{id:v, en:en.value.trim()}}); A.toast('Jenis dokumen ditambahkan.'); sel = '[data-add]'; }
-    } else {
-      if (!EMAIL_RE.test(v)) return bad(v ? 'Alamat email belum benar. Contoh: nama@wwf.id' : 'Isi alamat email.');
-      var idx = E === 'new-mail' ? -1 : +E.slice(5);
-      if (db.emails.some(function(x, i){ return i !== idx && x.toLowerCase() === v.toLowerCase(); })) return bad('Alamat ini sudah ada.');
-      if (idx > -1){ db.emails[idx] = v; A.toast('Email penerima disimpan.'); sel = '[data-more="mail:' + idx + '"]'; }
-      else { db.emails.push(v); A.toast('Email penerima ditambahkan.'); sel = '[data-add]'; }
-    }
-    S.editing = null; save(); drawSet(sel);
-  }
-  function delType(t){
-    var n = used(t.id), others = db.types.filter(function(x){ return x !== t; });
-    if (!others.length){ A.toast('Minimal harus ada satu jenis dokumen.'); return; }
-    UI.modal({title:'Hapus jenis \u201c' + esc(t.name.id) + '\u201d?',
-      body: n ? '<p>Jenis ini dipakai ' + n + ' dokumen. Pilih jenis pengganti untuk dokumen tersebut.</p><label class="sub-label" for="m-move">Pindahkan ke</label><select id="m-move" class="input">' +
-        others.map(function(o){ return '<option value="' + o.id + '">' + esc(o.name.id) + '</option>'; }).join('') + '</select>' : '<p>Jenis ini belum dipakai dokumen mana pun.</p>',
-      actions:[{label:'Batal'}, {label:'Hapus \u201c' + esc(short(t.name.id, 24)) + '\u201d', kind:'danger', onClick:function(w){
-        if (n){ var to = w.querySelector('#m-move').value; db.docs.forEach(function(d){ if (d.type === t.id){ d.type = to; touch(d); } }); }
-        db.types = others; save(); drawSet('[data-add]'); A.toast('Jenis dokumen dihapus' + (n ? ', ' + n + ' dokumen dipindah.' : '.'));
-      }}]});
-  }
-  function bindSet(){
-    var b = S.body;
-    function on(sel, fn){ b.querySelectorAll(sel).forEach(function(el){ el.addEventListener('click', function(e){ fn(el, e); }); }); }
-    on('[data-view]', function(el){ S.view = el.dataset.view; S.editing = null; drawSet('#tx-h'); });
-    on('[data-back]', function(){ var from = S.view; S.view = null; S.editing = null; drawSet('[data-view="' + from + '"]'); });
-    on('[data-add]', function(){ S.editing = S.view === 'types' ? 'new-type' : 'new-mail'; drawSet(); });
-    on('[data-ok]', commitSet);
-    on('[data-cancel]', function(){ var k = S.editing; S.editing = null; drawSet(k.indexOf('new') === 0 ? '[data-add]' : '[data-more="' + k + '"]'); });
-    var ed = b.querySelector('.tx-edit');
-    if (ed) ed.addEventListener('keydown', function(e){
-      if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); commitSet(); }
-      else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); b.querySelector('[data-cancel]').click(); }
-    });
-    on('[data-more]', function(el, e){
-      e.stopPropagation();
-      var k = el.dataset.more, items = [{label:k.indexOf('mail:') === 0 ? 'Ubah alamat' : 'Ubah nama', icon:'edit', onClick:function(){ S.editing = k; drawSet(); }}, {sep:true}];
-      if (k.indexOf('type:') === 0) items.push({label:'Hapus jenis', icon:'trash', onClick:function(){ delType(type(k.slice(5))); }});
-      else items.push({label:'Hapus email', icon:'trash', onClick:function(){
-        var i = +k.slice(5), e = db.emails[i], last = db.emails.length === 1;
-        UI.modal({title:'Hapus ' + esc(e) + '?', body:'<p>Alamat ini tidak lagi menerima permintaan dokumen.' + (last ? ' Ini penerima terakhir: setelah dihapus, permintaan dari pengunjung tidak terkirim ke siapa pun.' : '') + '</p>',
-          actions:[{label:'Batal'}, {label:'Hapus email', kind:'danger', onClick:function(){ db.emails.splice(i, 1); save(); drawSet('[data-add]'); A.toast('Email penerima dihapus.'); }}]});
-      }});
-      UI.rowMenu(el, items);
-    });
   }
 
   /* ---------- shared taxonomy usage ---------- */

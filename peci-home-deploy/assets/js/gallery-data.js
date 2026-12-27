@@ -96,3 +96,41 @@ window.GALLERY = [
      {type:'foto', src:'assets/hero-forest.jpg', caption:'Kabut pagi di atas hutan.'}
    ]}
 ];
+
+;(function(){
+  /* ---------- seed ---------- */
+  var SAMPLE = {'mengenal-tubuh-gajah':'published', 'kebun-ramah-gajah':'published', 'sungai-peusangan':'published', 'salt-lick':'published',
+    'patroli-malam-hari':'draft', 'pakan-alami':'draft', 'video-profil-peci':'draft', 'dialog-desa':'archived'};
+  var HOME = {'mengenal-tubuh-gajah':1, 'kebun-ramah-gajah':1, 'sungai-peusangan':1};
+  var EN = {
+    'mengenal-tubuh-gajah':{title:'Getting to know an elephant\u2019s body', desc:'Body features the team uses to recognise each individual elephant.',
+      caps:['Ear tears and patterns differ on every elephant.', 'The trunk, used to eat, drink, and greet.', 'Footprints help estimate age.', 'A broken tail tip becomes an identifying mark.']},
+    'kebun-ramah-gajah':{title:'Elephant-friendly garden in Blang Rheum Village', desc:'Villagers plant crops elephants dislike around their farms.',
+      caps:['The elephant-friendly garden after six months.', 'Forage plants grown outside the farm boundary.', 'The corridor path is left open.']},
+    'sungai-peusangan':{title:'The herd on the banks of the Peusangan River', desc:'Moments when the herd comes down to the river to drink and bathe.',
+      caps:['The herd comes down to the river.', 'Wallowing in mud to cool down.', 'A calf never strays far from its mother.', 'Climbing back up the hill.']},
+    'salt-lick':{title:'A natural salt lick', desc:'A natural salt spot the herd visits regularly.', caps:['A salt lick in the middle of the forest.']},
+    'patroli-malam-hari':{title:'Night patrol in the elephant corridor', desc:'', caps:[]}
+  };
+  var AGO = {'mengenal-tubuh-gajah':30, 'kebun-ramah-gajah':54, 'sungai-peusangan':170, 'salt-lick':400, 'patroli-malam-hari':3, 'pakan-alami':8, 'video-profil-peci':26, 'dialog-desa':900};
+  var LABEL = {'patroli-malam-hari':'patroli', 'kebun-ramah-gajah':'restorasi'};
+  var uid = 0; function nid(p){ return (p || 'i') + Date.now().toString(36) + (uid++); }
+
+  window.seedgallery=function(){
+    var cats = (window.NEWS_TOPICS || [{id:'wildlife',name:'Wildlife'},{id:'habitat',name:'Habitat'},{id:'community',name:'Community'},{id:'livelihood',name:'Livelihood'}])
+      .map(function(t){ return {id:t.id, base:true, name:{id:t.name, en:t.name}}; });
+    var albums = (window.GALLERY || []).filter(function(g){ return SAMPLE[g.id]; }).map(function(g){
+      var en = EN[g.id] || {title:'', desc:'', caps:[]};
+      return {id:g.id, cat:g.topic, label:LABEL[g.id] || '', date:g.date, access:g.id==='salt-lick'?'donor':'public',status:SAMPLE[g.id], home:!!HOME[g.id], cover:null, pending:false, sample:true,
+        updatedAt:Date.now() - AGO[g.id] * 3600000,
+        title:{id:g.title, en:en.title}, desc:{id:g.desc, en:en.desc},
+        items:g.items.map(function(it, i){
+          return it.type === 'video'
+            ? {id:nid(), type:'video', youtube:it.youtube || '', poster:it.poster, duration:it.duration || '', caption:{id:it.caption, en:en.caps[i] || ''}}
+            : {id:nid(), type:'foto', src:it.src, credit:it.credit || '', pos:it.pos || '50% 50%', caption:{id:it.caption, en:en.caps[i] || ''}};
+        })};
+    });
+    if (window.PECI_EXTRA) albums = albums.concat(PECI_EXTRA.gallery());   /* samples-more.js */
+    return {albums:albums};
+  }
+})();

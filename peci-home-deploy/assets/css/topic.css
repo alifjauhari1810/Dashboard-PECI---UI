@@ -108,9 +108,9 @@ body.topic-page{background:var(--bg-page);}
 .text-link svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.6;}
 
 /* status: IUCN Red List colors (DR-001). NE/DD gray, LC..EW white between rules, EX black, current = red */
-.v-status{--iucn-red:#E8322B;display:grid;grid-template-columns:repeat(var(--n,9),1fr);list-style:none;padding:44px 0 4px;}
+.v-status{--iucn-red:#E8322B;display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,1fr));list-style:none;padding:44px 0 4px;}
 .v-status-step{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:12px;}
-.v-status-bar{height:64px;display:flex;align-items:center;justify-content:center;padding:0 6px;text-align:center;
+.v-status-bar{overflow-wrap:anywhere;height:64px;display:flex;align-items:center;justify-content:center;padding:0 6px;text-align:center;
   font-family:var(--font-wwf);font-size:16px;line-height:17px;text-transform:uppercase;color:#000;background:#fff;
   border-top:2px solid #000;border-bottom:2px solid #000;}
 .v-status-code{text-align:center;font-family:var(--font-wwf);font-size:18px;line-height:20px;color:#000;}
@@ -726,3 +726,11 @@ body.t-wildlife .t-lead,body.t-habitat .t-lead{grid-template-columns:4fr 8fr;}
 .v-status-ghost{z-index:0;}
 .v-status-ghost .v-status-bar{background:#fff;}
 .m-status .v-status-step{transition:opacity .4s ease;}
+
+/* Habitat: retain independent metrics when there is no comparable landscape area. */
+[data-facts="area"] .v-statrow{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-facts="area"] .v-statrow .v-big{font-size:clamp(30px,3.3vw,56px);overflow-wrap:anywhere}
+@media(max-width:900px){
+  [data-facts="area"] .v-statrow{grid-template-columns:1fr;gap:24px}
+  [data-facts="area"] .v-statrow-col{padding:0;border:0}
+}

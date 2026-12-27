@@ -10,7 +10,7 @@
 window.PECI_CMS = (function(){
   'use strict';
   function read(k){ try { return JSON.parse(localStorage.getItem('peci-admin-' + k)); } catch (e){ return null; } }
-  function live(it){ if (!it || it.status !== 'published') return null; return it.pending && it.pub ? it.pub : it; }
+  function live(it){ if (!it || it.status !== 'published') return null; return it.pending ? (it.pub || null) : it; }
   var EN = window.PECI_LANG === 'en';   /* set by i18n.js from the IND / ENG menu */
   function L(o){ return o == null ? '' : typeof o === 'string' ? o : ((EN && o.en) || o.id || ''); }
   function asset(p){ return typeof p === 'string' ? p.replace(/^\.\.\//, '') : p; }
@@ -42,18 +42,18 @@ window.PECI_CMS = (function(){
   var news = read('berita-v1');
   if (news && news.items){
     pin('NEWS', news.items.map(live).filter(Boolean).map(function(d){
-      return {slug:d.slug || d.id, kind:d.kind, topic:d.cat, label:d.label || '', date:d.date,
+      return {slug:d.slug || d.id, publishedAt:d.publishedAt, kind:d.kind, topic:d.cat, label:d.label || '', date:d.date,
         img:asset(d.cover && d.cover.src), pos:pos(d.cover && d.cover.pos), credit:d.cover && d.cover.credit,
         alt:L(d.alt), title:L(d.title), excerpt:L(d.excerpt), body:L(d.body)};
     }));
   }
 
   /* ---------- Gallery ---------- */
-  var gal = read('gallery-v2');
+  var gal = read('gallery-v2') || window.seedgallery?.();
   if (gal && gal.albums){
-    pin('GALLERY', gal.albums.map(live).filter(Boolean).map(function(a){
-      return {id:a.id, title:L(a.title), topic:a.cat, label:a.label || '', date:a.date, desc:L(a.desc), home:!!a.home,
-        cover:a.cover ? asset(a.cover) : undefined,
+    pin('GALLERY', gal.albums.map(live).filter(a=>a && a.access!=='internal').map(function(a){
+      return {id:a.id, access:a.access||'public', title:L(a.title), topic:a.cat, label:a.label || '', date:a.date, desc:L(a.desc), home:!!a.home,
+        cover:asset(a.items.find(i=>i.id===a.cover)?.src),
         items:(a.items || []).map(function(x){
           return x.type === 'video' ? {type:'video', youtube:x.youtube || '', poster:asset(x.poster), duration:x.duration || '', caption:L(x.caption)}
             : {type:'foto', src:asset(x.src), caption:L(x.caption), credit:x.credit || '', pos:pos(x.pos)};
@@ -62,12 +62,12 @@ window.PECI_CMS = (function(){
   }
 
   /* ---------- Knowledge ---------- */
-  var kn = read('knowledge-v1');
+  var kn = read('knowledge-v1') || window.seedknowledge?.();
   if (kn && kn.docs){
     if (kn.types) pin('DOC_TYPES', kn.types.map(function(t){ return {id:t.id, name:L(t.name)}; }));
-    pin('DOCS', kn.docs.map(live).filter(Boolean).map(function(d){
+    pin('DOCS', kn.docs.map(live).filter(d=>d && d.access!=='internal' && (d.sample || d.file?.format==='pdf')).map(function(d){
       var f = d.file || {};
-      return {id:d.id, title:L(d.title), author:d.author || '', topic:d.cat, type:d.type, format:f.format || 'pdf', size:f.size || 0,
+      return {id:d.id, blobKey:f.blobKey, access:d.access, title:L(d.title), author:d.author || '', topic:d.cat, type:d.type, format:f.format || 'pdf', size:f.size || 0,
         date:d.date, sensitive:d.access === 'donor', pages:f.pages || null, files:f.files || undefined, summary:L(d.summary), url:f.url || f.data || ''};
     }));
   }
@@ -147,7 +147,7 @@ PECI_CMS.hero = function(sel, h, o){
         if (dds[1] && ct.address) dds[1].textContent = ct.address;
         box.querySelectorAll('.ct-links li').forEach(function(li, i){ var l = (ct.links || [])[i]; if (!l) return; var sp = li.querySelector('span'); sp.innerHTML = '<b>' + esc(L(l.t)) + '</b>' + esc(L(l.d)); });
         var chips = document.querySelector('.ct-chips');
-        if (chips && ct.topics && ct.topics.length) chips.innerHTML = ct.topics.map(function(t, i){ return '<label><input type="radio" name="topic" value="' + esc(L(t)) + '"' + (i ? '' : ' checked') + '><span>' + esc(L(t)) + '</span></label>'; }).join('');
+        if (chips && ct.topics && ct.topics.length) chips.innerHTML = ct.topics.map(function(t, i){ return '<label><input type="radio" name="topic" value="' + esc(L(t)) + '"' + '><span>' + esc(L(t)) + '</span></label>'; }).join('');
         var note = document.querySelector('.ct-note'); if (note && L(ct.privacy)){ var a = note.querySelector('a'); note.textContent = L(ct.privacy) + ' '; if (a){ note.append('Baca ', a, '.'); } }
       }
       if (ct.address) document.querySelectorAll('.footer-info h5').forEach(function(h){ if (/ALAMAT/i.test(h.textContent)) h.nextElementSibling.textContent = ct.address; });
@@ -178,19 +178,9 @@ PECI_CMS.hero = function(sel, h, o){
   function isHere(u){ return u && u.split('#')[0] === here && u.indexOf('#') < 0; }
   function ext(u){ return /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''; }
   C.ready(function(){
-    var mn = document.querySelector('.main-nav');
-    if (mn && nav.header){
-      mn.innerHTML = nav.header.filter(function(h){ return h.show !== false; }).map(function(h){
-        var kids = (h.children || []).filter(function(c){ return c.show !== false; });
-        if (!kids.length){ var u = fix(h.url || '#'), on = isHere(u);
-          return '<div class="nav-item"><a class="nav-link' + (on ? ' active" aria-current="page' : '') + '" href="' + esc(u) + '"' + ext(u) + '>' + esc(L(h.label)) + '</a></div>'; }
-        var act = kids.some(function(c){ return isHere(fix(c.url)); });
-        return '<div class="nav-item"><button class="nav-link' + (act ? ' active' : '') + '" aria-expanded="false" aria-haspopup="true">' + esc(L(h.label)) +
-          ' <img src="assets/ic-chevron' + (act ? '-white' : '') + '.svg" alt=""></button><div class="dropdown">' +
-          kids.map(function(c){ var u = fix(c.url || '#'), on = isHere(u); return '<a href="' + esc(u) + '"' + ext(u) + (on ? ' class="active" aria-current="page"' : '') + '>' + esc(L(c.label)) + '</a>'; }).join('') + '</div></div>';
-      }).join('');
-    }
+    // The main navigation follows the fixed public sitemap, even for legacy demo records.
     var donate = nav.donate || {};
+    if(/^https:\/\//.test(donate.url)) document.querySelectorAll('a[href*="membership.wwf.id/en/berbagiruang/aceh"]').forEach(a=>a.href=donate.url);
     document.querySelectorAll('.site-header .right .btn-primary').forEach(function(b){ if (donate.url) b.href = donate.url; if (L(donate.label)) b.textContent = L(donate.label); });
     var f = nav.footer || {};
     var fn = document.querySelector('.footer-nav');
@@ -226,14 +216,7 @@ PECI_CMS.hero = function(sel, h, o){
   if (!h || !h.hero || C.adminPreview) return;   /* the Home editor patches its own preview from unsaved edits */
   function up(s){ return String(s || '').toUpperCase(); }
   function fix(u){ return u === 'about.html' ? 'profil.html' : u; }
-  /* the 4 stories shown on Home: picked ones first, then (when auto) the newest published */
-  C.homeNews = function(){
-    var all = (window.NEWS || []).slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; }), map = {};
-    all.forEach(function(n){ map[n.slug] = n; });
-    var ids = (h.news && h.news.ids) || [], out = ids.map(function(id){ return map[id]; }).filter(Boolean);
-    if (!h.news || h.news.auto !== false) all.forEach(function(n){ if (out.length < 4 && out.indexOf(n) < 0) out.push(n); });
-    return out.slice(0, 4);
-  };
+
   var HSEL = {label:'.section-label span:last-child', title:'.section-title', cap:'.peta-caption', mitra:'.mitra .label'};
   var HBTN = {kabar:'#hl-list .btn', profil:'.profil .btn-ghost', capaian:'.peta-open', topik:'.topic-card .panel .btn'};
   var SEC = {kabar:'.highlight', profil:'.profil', capaian:'.fakta', topik:'.topik'};
@@ -310,6 +293,14 @@ PECI_CMS.hero = function(sel, h, o){
     if (sto && m.story){ put(sto.querySelector('.t-stories-title'), m.story.title); put(sto.querySelector('.t-stories-text'), m.story.text);
       var si = sto.querySelector('img'); if (si && m.story.img) si.src = C.asset(m.story.img); }
   }
+  if(topic==='wildlife' && m.iucn) C.facts.before.push(function(list){
+    list.forEach(card=>{
+      if(card.type==='status' && card.data.steps.some(s=>s.code===m.iucn)){
+        card.data.active=m.iucn;
+        card.data.wild='none';
+      }
+    });
+  });
   C.facts.after.push(patchGrid); C.facts.page.push(titles);
   C.hero('.t-hero', {sub:m.hero && m.hero.sub, intro:m.hero && m.hero.lead,
     slides:((m.hero && m.hero.photos) || []).map(function(p){ return {img:p.src, alt:p.alt, pos:'center ' + (p.fy == null ? 50 : p.fy) + '%'}; })});
@@ -330,7 +321,7 @@ PECI_CMS.hero = function(sel, h, o){
   var C = PECI_CMS, L = C.L;
   var ak = C.read('angka-v1'), ds = C.read('dataset-v1'), kat = C.read('katalog-v1'), pk = C.read('pakan-v1'), tk = C.read('tekno-v1'), nav = C.read('nav-v1');
   var A = {}; ((ak && ak.items) || []).forEach(function(i){ A[i.key] = i; });
-  function num(k){ var i = A[k]; return i && i.value != null && i.value !== '' ? Number(i.value) : null; }
+  function num(k){ if(k==='aoi')return window.PeciStats?.landscape()??null;var i = A[k]; return i && i.value != null && i.value !== '' ? Number(i.value) : null; }
   function period(p){ return String(p || '').replace(/\s*[\u2013-]\s*/, ' sampai '); }
   function akMeta(f, k){ var i = A[k]; if (!i) return; if (i.source) f.source = i.source; var y = i.period || (i.start ? (i.start === i.end || !i.end ? i.start : i.start + ' sampai ' + i.end) : ''); if (y) f.year = period(y); }
   function D(k){ var d = ds && ds.items && ds.items[k]; return d && d.active && d.active.rows && d.active.rows.length ? d.active : null; }
@@ -339,9 +330,9 @@ PECI_CMS.hero = function(sel, h, o){
   function cat(k){ var d = D(k); if (!d) return null; var m = {}; d.rows.forEach(function(r){ m[r[0]] = Number(r[1]); }); return {d:d, m:m}; }
 
   /* Katalog Gajah: published individuals; composition is counted from them (never the official population, BR-01) */
-  var YEAR = 365.25 * 864e5;
+
   var elephants = kat && kat.items ? kat.items.filter(function(e){ return e.status === 'published'; }) : null;
-  function ageNow(e){ if (e.age == null || e.age === '' || !e.ref) return e.age == null || e.age === '' ? null : Number(e.age); return Number(e.age) + Math.max(0, (Date.now() - new Date(e.ref).getTime()) / YEAR); }
+  function ageNow(e){return window.PeciStats?.age(e)??null;}
   function band(e){ var a = ageNow(e), b = kat.bands || []; if (a == null || !b.length) return null; var r = b[0]; b.forEach(function(x){ if (a >= x[2]) r = x; }); return r[0]; }
   if (elephants){
     C.catalog = elephants.map(function(e){ return {slug:String(e.code || e.id || e.name).toLowerCase(), name:e.name, sex:e.sex === 'female' ? 'F' : e.sex === 'male' ? 'M' : null,
@@ -366,7 +357,7 @@ PECI_CMS.hero = function(sel, h, o){
     'Teknologi konservasi':function(f){ if (tech) f.data.items = tech.map(function(t){ return {icon:t.icon, photo:C.asset(t.photo), name:L(t.name), text:L(t.desc)}; }); },
     'Katalog pakan':function(f){ if (forage) f.data.items = forage.map(function(t){ return {photo:C.asset(t.photo), name:t.name, latin:t.latin || '', text:L(t.desc)}; }); },
     'Luas kawasan':function(f){ var K = {'Lanskap Peusangan':'aoi', 'Kawasan habitat gajah':'cov', 'Area pengelolaan habitat':'area'};
-      f.data.items.forEach(function(it){ var v = num(K[it.label]); if (v != null) it.value = v; }); },
+      f.data.items.forEach(function(it){ var v = num(K[it.label]); if (v != null||K[it.label]==='aoi') it.value = v; }); if(!(f.data.items[0].value>0)||f.data.items[2].value>f.data.items[0].value){f.type='statrow';f.headline=false;} },
     'Kelompok warga didampingi':function(f){ var i = A.com; if (!i) return;
       (i.parts || []).forEach(function(p, j){ if (f.data.parts && f.data.parts[j]){ f.data.parts[j].value = Number(p.value) || 0; f.data.parts[j].label = p.name.replace(' dan ', ' & '); } });
       f.data.value = i.official != null && i.official !== '' ? Number(i.official) : (i.parts || []).reduce(function(s, p){ return s + (Number(p.value) || 0); }, 0); akMeta(f, 'com'); },
@@ -378,31 +369,16 @@ PECI_CMS.hero = function(sel, h, o){
     'Luas per komoditas':function(f){ var d = D('commodity'); if (!d) return;
       f.data.items = d.rows.map(function(r){ return {label:String(r[0]), value:Number(r[1]), icon:String(r[0]).trim().toLowerCase()}; }); dsMeta(f, d); }
   };
-  /* Data Petani (CSV, no names or coordinates): summary row + planted seedlings per type. Column order = dashboard spec DS-AGR-001. */
-  var PLANTED = ['Kopi Robusta', 'Kopi Arabica', 'Kakao', 'Durian', 'Alpokat', 'Kemiri', 'Jeruk Sayur', 'Jeruk Nipis', 'Petai Papan', 'Lamtaro'];
-  function farmer(){ var d = D('farmer'); if (!d) return null; var ha = 0, pt = {}, has = false;
-    d.rows.forEach(function(r){ ha += Number(r[1]) || 0; PLANTED.forEach(function(lb, i){ var v = r[10 + i]; if (v !== '' && v != null){ has = true; pt[lb] = (pt[lb] || 0) + Number(v); } }); });
-    return {d:d, n:d.rows.length, ha:Math.round(ha * 10) / 10, pt:pt, has:has, tot:Object.keys(pt).reduce(function(s, k){ return s + pt[k]; }, 0)}; }
-  BY['Jenis bibit'] = function(f){ var x = farmer(); if (!x || !x.has) return;
-    f.data.items = Object.keys(x.pt).sort(function(a, b){ return x.pt[b] - x.pt[a]; }).map(function(k){ return {label:k, value:x.pt[k]}; }); dsMeta(f, x.d); f.source = (x.d.source || f.source); };
-  function statrow(f){ var x = farmer(); if (!x) return; f.data.items.forEach(function(it){
-    if (it.label === 'Penerima manfaat'){ it.label = 'Unit lahan tercatat'; it.value = x.n; it.unit = 'lahan'; it.context = ''; }
-    else if (it.label === 'Kelompok tani'){ var v = num('farmer'); if (v != null) it.value = v; }
-    else if (it.label === 'Total luas lahan') it.value = x.ha;
-    else if (it.label === 'Bibit tertanam' && x.has) it.value = x.tot; });
-    if (x.d.period) f.year = period(x.d.period); }
-
+  BY['Kelompok tani']=function(f){const k=A.farmer;if(k){f.data.items[0].value=Number(k.value);f.source=k.source;f.year=k.period;}};
   C.facts.before.push(function(list){
-    list.forEach(function(f){ if (!f || !f.data) return;
-      if (BY[f.label]) BY[f.label](f);
-      else if (f.type === 'statrow' && f.data.items && f.data.items.some(function(i){ return i.label === 'Kelompok tani'; })) statrow(f); });
+    list.forEach(f=>{if(f?.data&&Object.hasOwn(BY,f.label))BY[f.label](f)});
   });
 
   /* Home > Capaian: landscape area (Angka Kunci) and partner count/logos (Navigasi > Mitra) */
   C.ready(function(){
     var cap = document.querySelector('.capaian'); if (!cap) return;
     var cols = cap.querySelectorAll('.capaian-col'), aoi = num('aoi');
-    if (aoi != null && cols[0]) cols[0].querySelector('.capaian-num').innerHTML = aoi.toLocaleString((window.PECI_LANG === 'en' ? 'en-US' : 'id-ID')) + '<small>' + C.esc(A.aoi.unit || 'ha') + '</small>';
+    if (aoi==null&&cols[0])cols[0].querySelector('.capaian-num').textContent='N/A';else if (cols[0]) cols[0].querySelector('.capaian-num').innerHTML = aoi.toLocaleString((window.PECI_LANG === 'en' ? 'en-US' : 'id-ID')) + '<small>' + C.esc('ha') + '</small>';
     if (nav && nav.partners){
       var ps = nav.partners.filter(function(p){ return p.show !== false; }), base = function(s){ return String(s).split('/').pop(); };
       if (cols[3]) cols[3].querySelector('.capaian-num').innerHTML = ps.length + '<small>mitra</small>';
@@ -421,9 +397,4 @@ PECI_CMS.hero = function(sel, h, o){
   C.layer = function(id){ var x = lay && lay.items && lay.items.filter(function(i){ return i.id === id; })[0]; if (!x) return null;
     var on = x.status === 'published' && x.access === 'public' && x.place && x.place.wk && x.place.wk.on;
     return {on:!!on, visible:!!(x.place && x.place.wk && x.place.wk.visible), style:x.style || {}, cats:((x.style && x.style.cats) || []).map(function(c){ return {v:c.v, color:c.color, label:L(c.label)}; })}; };
-  /* Peta Interaktif: every layer that is published, Public, and placed on it (Donor-only layers never show on the website map) */
-  C.layerPi = function(){ return ((lay && lay.items) || []).filter(function(x){ return x.status === 'published' && x.access === 'public' && x.place && x.place.pi && x.place.pi.on; }).map(function(x){
-    return {id:x.id, name:L(x.name), source:x.source || '', titleAttr:x.titleAttr || '', visible:x.place.pi.visible !== false, style:x.style || {},
-      attrs:(x.attrs || []).filter(function(a){ return a.show; }).map(function(a){ return {k:a.k, label:L(a.label) || a.k}; }),
-      cats:((x.style && x.style.cats) || []).map(function(c){ return {v:c.v, color:c.color, label:L(c.label) || c.v}; })}; }); };
 })();

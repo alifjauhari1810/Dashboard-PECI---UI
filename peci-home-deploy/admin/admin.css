@@ -2005,7 +2005,7 @@ p.kg-sum-note{margin:0 0 16px;font-size:12.5px;color:var(--muted);}
 .hc-src a{color:var(--green);font-weight:600;font-size:13px;}
 .hc-foot{border-top:1px solid var(--line);padding:12px 20px;background:#fff;display:flex;flex-direction:column;gap:8px;}
 .hc-foot .sp-msg{margin:0;}
-.hc-foot-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.hc-foot-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
 .hc-foot-row .row-meta{margin:0;}
 .hc-ed textarea.hc-grow{resize:none !important;} .hc-foot-row .row-meta{white-space:nowrap;}
 .hc-pk{grid-template-columns:auto 52px minmax(0,1fr) auto;gap:8px;}

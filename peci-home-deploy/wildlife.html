@@ -37,13 +37,8 @@
           <a href="livelihood.html">LIVELIHOOD</a>
         </div>
       </div>
-      <div class="nav-item">
-        <button class="nav-link" aria-expanded="false" aria-haspopup="true">KNOWLEDGE &amp; E-LEARNING <img src="assets/ic-chevron.svg" alt=""></button>
-        <div class="dropdown">
-          <a href="knowledge.html">KNOWLEDGE</a>
-          <a href="elearning.html">E-LEARNING</a>
-        </div>
-      </div>
+      <div class="nav-item"><a class="nav-link" href="knowledge.html">KNOWLEDGE</a></div>
+      <div class="nav-item"><a class="nav-link" href="elearning.html">E-LEARNING</a></div>
       <div class="nav-item"><a class="nav-link" href="berita.html">BERITA &amp; ARTIKEL</a></div>
       <div class="nav-item"><a class="nav-link" href="galeri.html">GALERI</a></div>
       <div class="nav-item"><a class="nav-link" href="volunteer.html">VOLUNTEER</a></div>
@@ -57,7 +52,7 @@
           <a href="#" data-lang="en" lang="en">ENGLISH</a>
         </div>
       </div>
-    <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+    <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
     <a class="account-action" href="#">MASUK</a>
     <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
@@ -164,6 +159,7 @@
         <button type="button" class="chip" data-sex="" aria-pressed="true">Semua</button>
         <button type="button" class="chip chip-f" data-sex="F" aria-pressed="false"><span class="dot"></span>Betina</button>
         <button type="button" class="chip chip-m" data-sex="M" aria-pressed="false"><span class="dot"></span>Jantan</button>
+        <button type="button" class="chip" data-sex="U" aria-pressed="false">Belum diketahui</button>
       </div>
       <span class="cat-bar-sep" aria-hidden="true"></span>
       <div class="chips" role="group" aria-label="Kelompok usia">
@@ -172,6 +168,7 @@
         <button type="button" class="chip" data-age="juvenile" aria-pressed="false">Remaja</button>
         <button type="button" class="chip" data-age="subadult" aria-pressed="false">Pradewasa</button>
         <button type="button" class="chip" data-age="adult" aria-pressed="false">Dewasa</button>
+        <button type="button" class="chip" data-age="unknown" aria-pressed="false">Belum diketahui</button>
       </div>
       <button type="button" class="btn btn-outline cat-random" id="random">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 4h3c3 0 4 8 7 8h3M12 10l2 2-2 2M1 12h3c1.2 0 2-1 2.7-2.4M9.3 6.4C10 5 10.8 4 12 4h2M12 2l2 2-2 2"/></svg>
@@ -205,7 +202,7 @@
           </dl>
           <ol class="stage-line" id="p-stage" aria-label="Kelompok usia"></ol>
           <div class="profile-locked" id="p-locked"></div>
-          <a class="btn btn-primary profile-donate" id="p-donate" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener"></a>
+          <a class="btn btn-primary profile-donate" id="p-donate" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener"></a>
           <p class="profile-note" id="p-note"></p>
         </div>
       </article>
@@ -253,7 +250,7 @@
     <div class="gallery-lock" id="g-lock">
       <svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 0a3.5 3.5 0 0 0-3.5 3.5V6H1.5A1.5 1.5 0 0 0 0 7.5v5A1.5 1.5 0 0 0 1.5 14h9a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 10.5 6H9.5V3.5A3.5 3.5 0 0 0 6 0zm-2 3.5a2 2 0 1 1 4 0V6H4z"/></svg>
       <p id="g-lock-text"></p>
-      <a class="btn btn-primary" id="g-donate" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener"></a>
+      <a class="btn btn-primary" id="g-donate" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener"></a>
     </div>
     <button type="button" class="gallery-arrow prev" id="g-prev" aria-label="Foto sebelumnya"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
     <button type="button" class="gallery-arrow next" id="g-next" aria-label="Foto berikutnya"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
@@ -280,7 +277,7 @@
           </div>
         </div>
         <nav class="footer-nav" aria-label="Menu footer">
-          <a href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+          <a data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
           <a href="volunteer.html">VOLUNTEER</a>
           <a href="contact.html">HUBUNGI KAMI</a>
           <a href="faq.html">FAQ</a>
@@ -315,15 +312,16 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n.js?v=18"></script>
+<script src="assets/js/i18n.js?v=batch2"></script>
 <script src="admin/samples-more.js?v=6"></script>
-<script src="assets/js/cms.js?v=11"></script>
-<script src="assets/js/site.js?v=20261223zzy"></script>
+<script src="assets/js/statistics.js?v=batch5"></script>
+<script src="assets/js/cms.js?v=batch6"></script>
+<script src="assets/js/site.js?v=batch6"></script>
 <script src="assets/js/role.js?v=20261223zzw"></script>
 <script src="assets/js/auth.js?v=20261224b"></script>
-<script src="assets/js/cookies.js?v=20261223zzw"></script>
+<script src="assets/js/cookies.js?v=batch6"></script>
 <script src="assets/js/facts.js?v=20261223zzwe"></script>
 <script src="assets/js/topic.js?v=20261223zzw"></script>
-<script src="assets/js/wildlife.js?v=20261223zzwc"></script>
+<script src="assets/js/wildlife.js?v=batch5"></script>
 </body>
 </html>

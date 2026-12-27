@@ -1,4 +1,4 @@
-/* Navigasi (brief 3.10, layout N1): live preview on top, editable list below; tabs Menu header / Footer / Mitra / Tombol Donasi.
+/* Site Configuration (brief 3.10, layout N1): live preview on top, editable list below; tabs Menu header / Footer / Mitra / Tombol Donasi.
    DRD DS-CMS-007 (fixed supported menu structure: label ID/EN, order, visible), DS-CMS-006 (partners & logos), DS-CMS-008 (footer & site settings).
    Decisions 23 Des 2026: only existing menu items (no add), no moving between groups, Donasi + footer + partner logos live here
    (sidebar "Mitra & Footer" removed), changes go live on save. Changes are written to Activity Log.
@@ -6,14 +6,14 @@
 window.PECI_NAV = (function(){
   'use strict';
   var UI = PECI_UI, esc = UI.esc, I = UI.icon;
-  var KEY = 'peci-admin-nav-v1', MAXLOGO = 1024 * 1024, MAXFOOT = 6; /* MAXFOOT: usulan, perlu konfirmasi */
+  var KEY = 'peci-admin-nav-v1', MAXLOGO = 15 * 1024 * 1024, MAXFOOT = 6; /* MAXFOOT: usulan, perlu konfirmasi */
   var PAGES = [['index.html', 'Home'], ['profil.html', 'Profil Program'], ['faq.html', 'FAQ'], ['contact.html', 'Contact Us'], ['peta-interaktif.html', 'Peta Interaktif'],
     ['wildlife.html', 'Wildlife'], ['habitat.html', 'Habitat'], ['community.html', 'Community'], ['livelihood.html', 'Livelihood'], ['knowledge.html', 'Knowledge'],
     ['elearning.html', 'E-Learning'], ['berita.html', 'Berita & Artikel'], ['galeri.html', 'Galeri'], ['volunteer.html', 'Volunteer']];
   function pageName(u){ if (u === 'donate') return 'Sama dengan tombol Donasi'; var p = PAGES.filter(function(x){ return x[0] === u; })[0]; return p ? p[1] : u; }
   function isPage(u){ return PAGES.some(function(p){ return p[0] === u; }); }
   function extOk(u){ return /^https:\/\/\S+\.\S+/.test(u); }
-  var A, saved, D, tab = 'header', lang = 'id', state = 'normal', demoFail = false;
+  var A, saved, D, tab = 'footer', lang = 'id', state = 'normal', demoFail = false;
 
   function L(id, en){ return {id:id, en:en}; }
   function seed(){
@@ -29,9 +29,8 @@ window.PECI_NAV = (function(){
           {key:'habitat', label:L('HABITAT', 'HABITAT'), url:'habitat.html', show:true},
           {key:'community', label:L('COMMUNITY', 'COMMUNITY'), url:'community.html', show:true},
           {key:'livelihood', label:L('LIVELIHOOD', 'LIVELIHOOD'), url:'livelihood.html', show:true}]},
-        {key:'knowledge-el', label:L('KNOWLEDGE & E-LEARNING', 'KNOWLEDGE & E-LEARNING'), show:true, children:[
-          {key:'knowledge', label:L('KNOWLEDGE', 'KNOWLEDGE'), url:'knowledge.html', show:true},
-          {key:'elearning', label:L('E-LEARNING', 'E-LEARNING'), url:'elearning.html', show:true}]},
+        {key:'knowledge', label:L('KNOWLEDGE','KNOWLEDGE'), url:'knowledge.html', show:true},
+        {key:'elearning', label:L('E-LEARNING','E-LEARNING'), url:'elearning.html', show:true},
         {key:'berita', label:L('BERITA & ARTIKEL', 'NEWS & ARTICLES'), url:'berita.html', show:true},
         {key:'galeri', label:L('GALERI', 'GALLERY'), url:'galeri.html', show:true},
         {key:'volunteer', label:L('VOLUNTEER', 'VOLUNTEER'), url:'volunteer.html', show:true}],
@@ -97,9 +96,10 @@ window.PECI_NAV = (function(){
 
   /* ---------- page ---------- */
   function render(sub, helpers){
-    A = helpers; load();
-    if (sub){ A.main.innerHTML = '<div class="page"><section class="empty"><h1 class="page-title" tabindex="-1">Halaman tidak ditemukan</h1><a class="btn" href="#/navigasi">Kembali ke Navigasi</a></section></div>'; return; }
-    A.setCrumbs(['Akses & sistem', 'Navigasi']); document.title = 'Navigasi \u00b7 PECI Admin';
+    A = helpers; load(); saved.header=seed().header;
+    if(!saved.footer.legal.some(l=>l.key==='cookies'))saved.footer.legal.push({key:'cookies',label:{id:'Kebijakan Cookie',en:'Cookie Policy'},url:''});
+    if (sub){ A.main.innerHTML = '<div class="page"><section class="empty"><h1 class="page-title" tabindex="-1">Halaman tidak ditemukan</h1><a class="btn" href="#/site">Kembali ke Site Configuration</a></section></div>'; return; }
+    A.setCrumbs(['Akses & sistem', 'Site Configuration']); document.title = 'Site Configuration \u00b7 PECI Admin';
     var tok = A.token();
     A.main.innerHTML = '<div class="page page-wide" aria-busy="true"><div class="skel" style="width:200px;height:32px"></div><div class="skel" style="height:120px;margin-top:36px;border-radius:8px"></div><div class="skel" style="height:320px;margin-top:16px;border-radius:8px"></div></div>';
     setTimeout(function(){ if (tok === A.current()){ if (!D) D = clone(saved); draw(); } }, 350);
@@ -176,14 +176,7 @@ window.PECI_NAV = (function(){
   }
   function body(){
     var h = '';
-    if (tab === 'header'){
-      h += ''+
-        '<div class="nv-cols" aria-hidden="true"><span></span><span>Label Indonesia</span><span>English</span><span>Tujuan</span><span>Tampil</span></div>';
-      D.header.forEach(function(g, i){
-        h += row('h', i, D.header.length, g, {lid:'h-' + g.key, group:!!g.children, urlText:g.children ? g.children.length + ' submenu' : g.url});
-        (g.children || []).forEach(function(c, j){ h += row('c-' + i, j, g.children.length, c, {lid:'h-' + c.key, child:true, parentOff:!g.show, urlText:c.url}); });
-      });
-    } else if (tab === 'donate'){
+    if (tab === 'donate'){
       h += '<div class="nv-form">' +
         '<div class="pr"><span class="pr-k">Label</span><div class="pr-v nv-labs">' + labIn('donate', D.donate.label, 'Donasi') + '</div></div>' +
         '<div class="pr"><label class="pr-k" for="dn-url">URL tujuan</label><div class="pr-v"><input id="dn-url" class="nv-in nv-wide' + (/^https:\/\/\S+\.\S+/.test(D.donate.url) ? '' : ' is-err') + '" value="' + esc(D.donate.url) + '" spellcheck="false" placeholder="https://"></div></div>' +
@@ -219,7 +212,7 @@ window.PECI_NAV = (function(){
           tgl('ps-' + p.id, p.show, p.name) +
           '<button type="button" class="icon-btn" data-pmenu="' + p.id + '" aria-haspopup="menu" data-tt="Aksi lain" aria-label="Aksi lain untuk ' + esc(p.name) + '">' + I('more', 'ic') + '</button></div>';
       });
-      h += '<div class="nv-add"><input type="file" id="pt-file" accept=".svg,.png,.webp,image/svg+xml,image/png,image/webp" hidden><button type="button" class="btn btn-sm" id="pt-add">' + I('plus') + 'Tambah logo mitra</button><span class="nv-help">SVG, PNG, atau WebP, maks 1 MB</span><p class="field-err" id="pt-err" hidden></p></div>';
+      h += '<div class="nv-add"><input type="file" id="pt-file" accept="image/jpeg,image/png,image/webp,image/avif" hidden><button type="button" class="btn btn-sm" id="pt-add">' + I('plus') + 'Tambah logo mitra</button><span class="nv-help">JPEG, PNG, WebP, atau AVIF, maks 15 MB</span><p class="field-err" id="pt-err" hidden></p></div>';
       if (D.partners.length && D.partners.every(function(p){ return !p.show; })) h += '<p class="sp-note">Semua logo disembunyikan. Bagian "Didukung oleh" tidak tampil di website.</p>';
     }
     return h;
@@ -245,15 +238,15 @@ window.PECI_NAV = (function(){
   }
   function draw(focusSel){
     if (state === 'gagal'){
-      A.main.innerHTML = '<div class="page page-wide"><div class="page-head"><div><h1 class="page-title" tabindex="-1">Navigasi</h1></div></div><section class="empty" role="alert"><h2>Pengaturan navigasi belum bisa dimuat</h2><p>Koneksi ke server terputus. Menu di website tetap seperti terakhir disimpan. Coba muat ulang.</p><button type="button" class="btn" id="nv-retry">Muat ulang</button></section>' + demoBar() + '</div>';
+      A.main.innerHTML = '<div class="page page-wide"><div class="page-head"><div><h1 class="page-title" tabindex="-1">Site Configuration</h1></div></div><section class="empty" role="alert"><h2>Pengaturan navigasi belum bisa dimuat</h2><p>Koneksi ke server terputus. Menu di website tetap seperti terakhir disimpan. Coba muat ulang.</p><button type="button" class="btn" id="nv-retry">Muat ulang</button></section>' + demoBar() + '</div>';
       return bind();
     }
     var ch = diff(), d = ch.length > 0;
-    var h = '<div class="page page-wide"><div class="page-head"><div><h1 class="page-title" tabindex="-1">Navigasi</h1>' +
-      '<p class="page-desc">Menu header, footer, logo mitra, dan tombol Donasi di semua halaman website.</p></div>' +
+    var h = '<div class="page page-wide"><div class="page-head"><div><h1 class="page-title" tabindex="-1">Site Configuration</h1>' +
+      '<p class="page-desc">Kelola footer, mitra dan tujuan donasi. Urutan menu utama tetap.</p></div>' +
       '</div>' +
       '<section class="lp nv"><div class="lp-bar"><div class="seg-tabs" role="tablist" aria-label="Bagian navigasi">' +
-      [['header', 'Menu header'], ['footer', 'Footer'], ['partners', 'Mitra'], ['donate', 'Tombol Donasi']].map(function(t){
+      [['footer', 'Footer'], ['partners', 'Mitra'], ['donate', 'Tombol Donasi']].map(function(t){
         var n = tabErr(t[0]);
         return '<button type="button" class="tab" role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + (n ? ' <span class="tab-n nv-tab-err">' + n + '</span>' : t[0] === 'partners' ? ' <span class="tab-n">' + D.partners.length + '</span>' : '') + '</button>'; }).join('') +
       '</div></div>' +
@@ -346,8 +339,8 @@ window.PECI_NAV = (function(){
     var f = A.main.querySelector('#pt-file'), err = A.main.querySelector('#pt-err');
     f.value = ''; f.onchange = function(){
       var file = f.files[0]; if (!file) return;
-      if (!/\.(svg|png|webp)$/i.test(file.name)){ err.textContent = file.name + ' bukan SVG, PNG, atau WebP. Pilih file logo lain.'; err.hidden = false; return; }
-      if (file.size > MAXLOGO){ err.textContent = file.name + ' berukuran ' + (file.size / 1048576).toFixed(1).replace('.', ',') + ' MB. Maksimal 1 MB.'; err.hidden = false; return; }
+      if (!/^image\/(jpeg|png|webp|avif)$/.test(file.type)||!/\.(jpe?g|png|webp|avif)$/i.test(file.name)){ err.textContent = file.name + ' bukan JPEG, PNG, WebP, atau AVIF. Pilih file logo lain.'; err.hidden = false; return; }
+      if (file.size > MAXLOGO){ err.textContent = file.name + ' berukuran ' + (file.size / 1048576).toFixed(1).replace('.', ',') + ' MB. Maksimal 15 MB.'; err.hidden = false; return; }
       var r = new FileReader(); r.onload = function(){
         if (p){ p.img = r.result; draw(); A.toast('Logo ' + p.name + ' diganti. Belum tayang sampai disimpan.'); }
         else { var n = {id:'p' + Date.now().toString(36), name:file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), img:r.result, url:'', show:true}; D.partners.push(n); draw('#pn-' + n.id); A.toast('Logo ditambahkan. Periksa namanya, lalu simpan.'); }
@@ -362,21 +355,21 @@ window.PECI_NAV = (function(){
     var e = errors();
     if (e.length){ UI.modal({title:'Belum bisa ditayangkan', body:'<p>Perbaiki dulu:</p><ul class="nv-errs">' + e.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>', actions:[{label:'Perbaiki', kind:'primary'}]}); return; }
     var ch = diff();
-    UI.modal({title:'Tayangkan ' + ch.length + ' perubahan navigasi?', body:'<ul class="rl-chg">' + ch.slice(0, 8).map(function(c){ return '<li><span>' + esc(c[0]) + '</span><span>' + (c[1] === '' ? '<span class="nil">kosong</span>' : esc(c[1])) + ' \u2192 <strong>' + (c[2] === '' ? 'kosong' : esc(c[2])) + '</strong></span></li>'; }).join('') + '</ul>' +
+    UI.modal({title:'Tayangkan ' + ch.length + ' perubahan konfigurasi situs?', body:'<ul class="rl-chg">' + ch.slice(0, 8).map(function(c){ return '<li><span>' + esc(c[0]) + '</span><span>' + (c[1] === '' ? '<span class="nil">kosong</span>' : esc(c[1])) + ' \u2192 <strong>' + (c[2] === '' ? 'kosong' : esc(c[2])) + '</strong></span></li>'; }).join('') + '</ul>' +
       (ch.length > 8 ? '<p class="row-meta">dan ' + (ch.length - 8) + ' perubahan lain</p>' : '') + '<p>Langsung tampil di header dan footer semua halaman website.</p>',
       actions:[{label:'Batal'}, {label:'Simpan dan tayangkan', kind:'primary', onClick:function(){
         if (demoFail){ A.toast('Belum tersimpan karena koneksi terputus. Website tetap memakai menu lama. Coba lagi.'); return; }
-        D.updatedAt = Date.now(); D.updatedBy = 'Superadmin'; saved = clone(D);
+        D.updatedAt = Date.now(); D.updatedBy = document.querySelector('.acct-name')?.textContent.trim() || 'Admin'; saved = clone(D);
         if (!persist()){ A.toast('Belum tersimpan: penyimpanan browser penuh. Coba logo yang lebih kecil.'); return; }
-        if (window.PECI_LOG) PECI_LOG.add({action:'update', module:'Navigasi', target:'Navigasi website', changes:ch});
-        draw(); A.toast('Navigasi disimpan dan tayang di website.');
+        if (window.PECI_LOG) PECI_LOG.add({action:'update', module:'Site Configuration', target:'Site Configuration website', changes:ch});
+        draw(); A.toast('Site Configuration disimpan dan tayang di website.');
       }}]});
   }
   function leave(go){
     if (!dirty()) return go();
-    UI.modal({title:'Tinggalkan tanpa menyimpan?', body:'<p>' + diff().length + ' perubahan navigasi belum tayang dan akan hilang.</p>',
+    UI.modal({title:'Tinggalkan tanpa menyimpan?', body:'<p>' + diff().length + ' perubahan konfigurasi situs belum tayang dan akan hilang.</p>',
       actions:[{label:'Tetap di sini', kind:'primary'}, {label:'Tinggalkan', onClick:function(){ D = clone(saved); go(); }}]});
   }
-  document.addEventListener('keydown', function(e){ if ((e.metaKey || e.ctrlKey) && e.key === 's' && location.hash === '#/navigasi' && !document.getElementById('ui-modal')){ e.preventDefault(); if (dirty()) save(); } });
-  return {render:render, guard:{dirty:function(){ return dirty(); }, allows:function(t){ return t === '#/navigasi'; }, ask:function(p){ leave(p); }}};
+  document.addEventListener('keydown', function(e){ if ((e.metaKey || e.ctrlKey) && e.key === 's' && location.hash === '#/site' && !document.getElementById('ui-modal')){ e.preventDefault(); if (dirty()) save(); } });
+  return {render:render, guard:{dirty:function(){ return dirty(); }, allows:function(t){ return t === '#/site'; }, ask:function(p){ leave(p); }}};
 })();

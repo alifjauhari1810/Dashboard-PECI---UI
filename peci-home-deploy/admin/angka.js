@@ -104,6 +104,8 @@ window.PECI_ANGKA = (function(){
     return '<span class="ak-flag ak-' + f[0] + '">' + I(ic, 'ic') + esc(f[1]) + '</span>';
   }
   function draw(focusSel){
+    const landscape=db.items.find(i=>i.key==='aoi');
+    if(landscape)landscape.value=PeciStats.landscape();
     var head = '<div class="page page-wide"><div class="page-head"><div><h1 class="page-title" tabindex="-1">Angka Kunci</h1>' +
       '<p class="page-desc">Satu sumber untuk setiap angka di website. Ubah sekali di sini, semua halaman yang memakainya ikut berubah.</p></div></div>';
     if (state === 'gagal'){

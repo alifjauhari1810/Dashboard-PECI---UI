@@ -39,13 +39,8 @@
           <a href="livelihood.html">LIVELIHOOD</a>
         </div>
       </div>
-      <div class="nav-item">
-        <button class="nav-link active" aria-expanded="false" aria-haspopup="true">KNOWLEDGE &amp; E-LEARNING <img src="assets/ic-chevron-white.svg" alt=""></button>
-        <div class="dropdown">
-          <a href="knowledge.html" class="active" aria-current="page">KNOWLEDGE</a>
-          <a href="elearning.html">E-LEARNING</a>
-        </div>
-      </div>
+      <div class="nav-item"><a class="nav-link active" aria-current="page" href="knowledge.html">KNOWLEDGE</a></div>
+      <div class="nav-item"><a class="nav-link" href="elearning.html">E-LEARNING</a></div>
       <div class="nav-item"><a class="nav-link" href="berita.html">BERITA &amp; ARTIKEL</a></div>
       <div class="nav-item"><a class="nav-link" href="galeri.html">GALERI</a></div>
       <div class="nav-item"><a class="nav-link" href="volunteer.html">VOLUNTEER</a></div>
@@ -59,7 +54,7 @@
           <a href="#" data-lang="en" lang="en">ENGLISH</a>
         </div>
       </div>
-    <a class="btn btn-primary" href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+    <a class="btn btn-primary" data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
     <a class="account-action" href="#">MASUK</a>
     <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
@@ -70,7 +65,7 @@
   <!-- Polos tanpa hero: halaman ini untuk mencari dan membuka banyak file, jadi alat cari langsung di atas. -->
   <header class="kc-head">
     <h1>Knowledge &amp; Download Center</h1>
-    <p class="kc-lead">Laporan, riset populer, dan artikel program PECI. Saring menurut topik dan jenis, lalu buka pratinjaunya.</p>
+    <p class="kc-lead">Laporan, riset populer, dan artikel program PECI. Saring menurut topik dan kategori, lalu buka pratinjaunya.</p>
   </header>
 
   <!-- Two layers, two weights (same as Berita & Artikel): topik = outline chips, jenis = quiet pills under a dashed line -->
@@ -79,12 +74,12 @@
       <div class="field-search">
         <label for="kc-q" class="visually-hidden">Cari dokumen</label>
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l3.6 3.6"/></svg>
-        <input id="kc-q" type="search" placeholder="Cari judul atau penyusun" autocomplete="off">
+        <input id="kc-q" type="search" placeholder="Cari judul dokumen" autocomplete="off">
       </div>
       <div class="chips" id="kc-topics" role="group" aria-label="Topik"></div>
     </div>
     <div class="n-bar-row n-labels" id="kc-types-row">
-      <span class="n-labels-title" id="lbl-jenis">Jenis dokumen</span>
+      <span class="n-labels-title" id="lbl-jenis">Kategori dokumen</span>
       <div class="chips" id="kc-types" role="group" aria-labelledby="lbl-jenis"></div>
     </div>
   </div>
@@ -101,7 +96,7 @@
 
   <table class="kc-table" id="kc-table">
     <thead>
-      <tr><th scope="col">Nama dokumen</th><th scope="col">Topik</th><th scope="col">Jenis</th><th scope="col">Ukuran</th><th scope="col">Tanggal</th><th scope="col"><span class="visually-hidden">Aksi</span></th></tr>
+      <tr><th scope="col">Nama dokumen</th><th scope="col">Topik</th><th scope="col">Kategori</th><th scope="col">Ukuran</th><th scope="col">Tanggal</th><th scope="col"><span class="visually-hidden">Aksi</span></th></tr>
     </thead>
     <tbody id="kc-rows"></tbody>
   </table>
@@ -131,39 +126,6 @@
   </div>
 </dialog>
 
-<!-- Formulir permintaan dokumen (publik) -->
-<dialog class="kc-dlg kc-request" id="kc-request" aria-labelledby="rq-title">
-  <div class="kc-pv-top">
-    <p class="kc-pv-kind">Permintaan dokumen</p>
-    <h2 id="rq-title">Butuh dokumen ini?</h2>
-    <button type="button" class="kc-close" data-close aria-label="Tutup formulir"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
-  </div>
-  <form class="kc-form" id="rq-form" novalidate>
-    <p class="kc-form-doc">Dokumen: <b id="rq-doc"></b></p>
-    <p class="kc-form-intro">Isi data berikut. Tim PECI akan meninjau permintaan Anda dan menghubungi lewat email.</p>
-    <div class="kc-field"><label for="rq-name">Nama lengkap</label><input id="rq-name" name="name" autocomplete="name" required><p class="kc-err" id="rq-name-err"></p></div>
-    <div class="kc-field"><label for="rq-email">Email</label><input id="rq-email" name="email" type="email" autocomplete="email" required><p class="kc-err" id="rq-email-err"></p></div>
-    <div class="kc-field"><label for="rq-org">Instansi atau lembaga</label><input id="rq-org" name="org" autocomplete="organization" required><p class="kc-err" id="rq-org-err"></p></div>
-    <div class="kc-field"><label for="rq-purpose">Keperluan</label>
-      <select id="rq-purpose" name="purpose" required>
-        <option value="">Pilih keperluan</option>
-        <option>Penelitian atau akademik</option>
-        <option>Kebijakan atau pemerintahan</option>
-        <option>Media atau jurnalistik</option>
-        <option>Mitra program</option>
-        <option>Lainnya</option>
-      </select><p class="kc-err" id="rq-purpose-err"></p></div>
-    <div class="kc-field"><label for="rq-msg">Pesan <span>(opsional)</span></label><textarea id="rq-msg" name="msg" rows="3"></textarea></div>
-    <button type="submit" class="btn btn-primary kc-submit">KIRIM PERMINTAAN</button>
-  </form>
-  <div class="kc-done" id="rq-done" hidden tabindex="-1">
-    <p class="kc-done-title">Permintaan terkirim</p>
-    <p id="rq-done-text"></p>
-    <p class="kc-done-demo">Demo: formulir ini belum terhubung ke server, jadi belum ada yang terkirim.</p>
-    <button type="button" class="btn btn-outline" data-close>TUTUP</button>
-  </div>
-</dialog>
-</main>
 
 
 <footer id="kontak">
@@ -182,7 +144,7 @@
           </div>
         </div>
         <nav class="footer-nav" aria-label="Menu footer">
-          <a href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
+          <a data-donate href="https://membership.wwf.id/en/berbagiruang/aceh" target="_blank" rel="noopener">DONASI</a>
           <a href="volunteer.html">VOLUNTEER</a>
           <a href="contact.html">HUBUNGI KAMI</a>
           <a href="faq.html">FAQ</a>
@@ -218,14 +180,14 @@
 </footer>
 
 
-<script src="assets/js/i18n.js?v=18"></script>
+<script src="assets/js/i18n.js?v=batch2"></script>
 <script src="admin/samples-more.js?v=6"></script>
-<script src="assets/js/cms.js?v=11"></script>
-<script src="assets/js/site.js?v=20261223zzy"></script>
-<script src="assets/js/role.js?v=20261223zzw"></script>
+<script src="assets/js/docs-data.js?v=batch3"></script>
+<script src="assets/js/cms.js?v=batch6"></script>
+<script src="assets/js/site.js?v=batch6"></script>
+<script src="assets/js/role.js?v=batch3"></script>
 <script src="assets/js/auth.js?v=20261224b"></script>
-<script src="assets/js/cookies.js?v=20261223zzw"></script>
-<script src="assets/js/docs-data.js?v=20261223zzw"></script>
-<script src="assets/js/knowledge.js?v=20261223zzwe"></script>
+<script src="assets/js/cookies.js?v=batch6"></script>
+<script src="assets/js/knowledge.js?v=batch6"></script>
 </body>
 </html>

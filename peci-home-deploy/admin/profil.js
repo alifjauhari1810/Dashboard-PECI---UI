@@ -50,8 +50,8 @@ window.PECI_PROFIL = (function(){
       '<h1 class="page-title" tabindex="-1">Profil Program</h1><p class="page-desc">Halaman About > Profil Program di website. Berbeda dengan section Tentang PECI di Home.</p>' +
       '<fieldset class="form-body">' +
       '<div class="field"><span class="label" id="lbl-cover">Foto sampul</span><div class="cover' + (W.cover.src ? ' has' : '') + '">' +
-      (W.cover.src ? '<img src="' + esc(src(W.cover.src)) + '" alt="">' : '<p>JPG, PNG, atau WebP, maksimal 5 MB. Rasio 2:1 paling pas.</p>') +
-      '<div class="cover-actions"><label class="btn btn-sm" for="f-cover">' + (W.cover.src ? 'Ganti foto' : 'Pilih foto') + '</label><input id="f-cover" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-labelledby="lbl-cover"></div></div>' + fieldErr('cover') +
+      (W.cover.src ? '<img src="' + esc(src(W.cover.src)) + '" alt="">' : '<p>JPG, PNG, WebP, atau AVIF, maksimal 15 MB. Rasio 2:1 paling pas.</p>') +
+      '<div class="cover-actions"><label class="btn btn-sm" for="f-cover">' + (W.cover.src ? 'Ganti foto' : 'Pilih foto') + '</label><input id="f-cover" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-labelledby="lbl-cover"></div></div>' + fieldErr('cover') +
       '<label class="sub-label" for="f-credit">Kredit foto</label><input id="f-credit" class="input" data-k="credit" placeholder="Tim PECI / WWF-Indonesia" value="' + esc(W.cover.credit) + '"></div>' +
       '<div class="lang-tabs"><div role="tablist" aria-label="Bahasa konten">' + ['id', 'en'].map(function(l){ var n = missing(l).length;
         return '<button type="button" role="tab" id="tab-' + l + '" aria-controls="pane-' + l + '" aria-selected="' + (lang === l) + '" tabindex="' + (lang === l ? 0 : -1) + '" class="ltab">' + (l === 'id' ? 'Indonesia' : 'English') + '<span class="ltab-n' + (n ? ' has' : '') + '">' + (n ? n + ' field kosong' : 'Lengkap') + '</span></button>'; }).join('') +
@@ -93,8 +93,8 @@ window.PECI_PROFIL = (function(){
     $('#f-cover').addEventListener('change', function(e){ var f = e.target.files[0], err = $('#err-cover'); if (!f) return;
       function show(t){ err.textContent = t; err.hidden = false; }
       if (demoFailUpload) return show('Foto belum terunggah karena koneksi terputus. Pilih foto lagi.');
-      if (f.size > 5 * 1048576) return show('Foto ' + (f.size / 1048576).toFixed(1) + ' MB, lebih dari batas 5 MB. Perkecil ukurannya lalu pilih lagi.');
-      if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return show('Format belum didukung. Gunakan JPG, PNG, atau WebP.');
+      if (f.size > 15 * 1048576) return show('Foto ' + (f.size / 1048576).toFixed(1) + ' MB, lebih dari batas 15 MB. Perkecil ukurannya lalu pilih lagi.');
+      if (!/^image\/(jpeg|png|webp|avif)$/.test(f.type)) return show('Format belum didukung. Gunakan JPG, PNG, WebP, atau AVIF.');
       W.cover.src = URL.createObjectURL(f); markDirty(); renderForm(); A.toast('Foto sampul diunggah.'); });
     $('#a-save').addEventListener('click', saveDraft);
     $('#a-preview').addEventListener('click', function(){ location.hash = '#/profil/preview'; });

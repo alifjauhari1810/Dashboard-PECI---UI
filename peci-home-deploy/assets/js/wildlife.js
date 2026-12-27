@@ -143,7 +143,15 @@
       PECI.facts.render(grid, FACTS[grid.dataset.facts], {color:TOPIC, tones:{female:FEMALE, male:MALE, muted:UNKNOWN}});
     });
   }
-  function renderOverview(){ renderFacts(document.getElementById('overview')); }
+  function renderOverview(){
+    const root=document.getElementById('overview');renderFacts(root);
+    if(!document.getElementById('unknown-sex')){
+      const note=document.createElement('p');note.id='unknown-sex';note.className='f-context';
+      const unknown=DATA.catalog.filter(x=>!x.sex).length;
+      note.textContent=window.PECI_LANG==='en'?'Unknown sex: '+unknown+'. Percentages use only catalogued elephants of known sex.':'Jenis kelamin belum diketahui · '+unknown+' individu. Persentase hanya mencakup individu katalog dengan jenis kelamin diketahui.';
+      root.querySelector('[data-facts="population"]').after(note);
+    }
+  }
   function renderAksi(){ renderFacts(document.getElementById('aksi')); }
 
   var DATA = {catalog: (window.PECI_CMS && PECI_CMS.catalog) || buildCatalog()};   /* dashboard Katalog Gajah when published, else the sample */
@@ -151,13 +159,13 @@
 
   /* ---------------- Katalog ---------------- */
   var AGE_ORDER = ['calf', 'juvenile', 'subadult', 'adult'];
-  var state = {q:'', sex:'', age:''}, list = [], current = null;
+  var state = {q:'', sex:[], age:[]}, list = [], current = null;
   var grid = document.getElementById('catalog');
   var countEl = document.getElementById('count');
   var profile = document.getElementById('profile');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Donor access comes from login later. For the prototype it follows the demo role switcher (role.js). */
-  function isDonor(){ return !!(window.PECI && PECI.role && PECI.role.isDonor()); }
+  function isDonor(){ return PECI.role.isDonor() || PECI.accounts.allowed('catalog'); }
   var LOCK = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 0a3.5 3.5 0 0 0-3.5 3.5V6H1.5A1.5 1.5 0 0 0 0 7.5v5A1.5 1.5 0 0 0 1.5 14h9a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 10.5 6H9.5V3.5A3.5 3.5 0 0 0 6 0zm-2 3.5a2 2 0 1 1 4 0V6H4z"/></svg>';
   function sexKey(s){ return s || 'U'; }
   function sexLabel(s){ return s === 'F' ? 'Betina' : s === 'M' ? 'Jantan' : 'Belum diketahui'; }
@@ -166,14 +174,12 @@
   function filtered(){
     return DATA.catalog.filter(function(e){
       return (!state.q || e.name.toLowerCase().indexOf(state.q) > -1) &&
-             (!state.sex || e.sex === state.sex) && (!state.age || e.group === state.age);
+             (!state.sex.length || state.sex.includes(sexKey(e.sex))) && (!state.age.length || state.age.includes(e.group||'unknown'));
     });
   }
   /* "38 gajah", "20 gajah betina", "11 gajah betina dewasa", "1 gajah bernama \"mel\"" */
   function countText(){
     var t = list.length + ' gajah';
-    if (state.sex) t += ' ' + (state.sex === 'F' ? 'betina' : 'jantan');
-    if (state.age) t += ' ' + AGE[state.age].label.toLowerCase();
     if (state.q) t += ' bernama "' + state.q + '"';
     return t;
   }
@@ -199,7 +205,7 @@
           '<span class="tile-photo"><img src="' + e.photo.src + '" alt="" loading="lazy" width="300" height="225" style="object-position:' + e.photo.pos + '">' +
           '<span class="tile-sex sex-' + k + '">' + sexLabel(e.sex) + '</span></span>' +
           '<span class="tile-name">' + esc(e.name) + '</span>' +
-          '<span class="tile-meta">' + (e.group && e.age != null ? AGE[e.group].label + ', ± ' + e.age + ' tahun' : 'Usia belum diketahui') + '</span>' +
+          '<span class="tile-meta">' + (e.group && e.age != null ? AGE[e.group].label + ', ± ' + e.age + ' tahun' : 'Usia N/A') + '</span>' +
         '</button>';
       frag.appendChild(li);
     });
@@ -231,7 +237,7 @@
       document.getElementById('p-name').textContent = e.name;
       var k = sexKey(e.sex);
       document.getElementById('p-sex').innerHTML = '<span class="sex-tag sex-' + k + '">' + sexLabel(e.sex) + '</span>';
-      document.getElementById('p-age').textContent = e.age == null ? 'Usia belum diketahui' : '± ' + e.age + ' tahun';
+      document.getElementById('p-age').textContent = e.age == null ? 'Usia N/A' : '± ' + e.age + ' tahun';
       var shades = PECI.facts.ramp(TOPIC, AGE_ORDER.length);
       document.getElementById('p-stage').innerHTML = AGE_ORDER.map(function(g, n){
         var on = g === e.group;
@@ -241,7 +247,7 @@
       lock.hidden = !gal.length;
       lock.innerHTML = gal.slice(0, 4).map(function(g, n){
         return '<button type="button" class="locked-thumb" data-i="' + n + '" aria-label="Lihat foto detail ' + (n + 1) + ' dari ' + gal.length + '">' +
-          '<img src="' + g.photo.src + '" alt="" width="80" height="80" style="object-position:' + g.photo.pos + '">' + (isDonor() ? '' : LOCK) + '</button>';
+          '<img src="' + (isDonor()?esc(g.photo.src):esc(current.photo.src)) + '" alt="" width="80" height="80" style="object-position:' + g.photo.pos + '">' + (isDonor() ? '' : LOCK) + '</button>';
       }).join('') + '<p class="locked-text">' + gal.length + ' foto detail tubuh ' + esc(e.name) + (isDonor() ? '' : ', khusus donatur') + '</p>';
       lock.classList.toggle('open', isDonor());
       document.getElementById('p-donate').textContent = 'DUKUNG ' + e.name.toUpperCase();
@@ -258,10 +264,10 @@
   }
 
   function setChips(attr, val){
-    document.querySelectorAll('.chip[data-' + attr + ']').forEach(function(c){ c.setAttribute('aria-pressed', String(c.dataset[attr] === val)); });
+    document.querySelectorAll('.chip[data-' + attr + ']').forEach(function(c){ c.setAttribute('aria-pressed', String(c.dataset[attr]?val.includes(c.dataset[attr]):!val.length)); });
   }
   function resetFilters(){
-    state = {q:'', sex:'', age:''};
+    state = {q:'', sex:[], age:[]};
     document.getElementById('q').value = '';
     setChips('sex', ''); setChips('age', '');
     renderCatalog();
@@ -270,7 +276,7 @@
   document.querySelectorAll('.chip').forEach(function(c){
     c.addEventListener('click', function(){
       var attr = 'sex' in c.dataset ? 'sex' : 'age';
-      state[attr] = c.dataset[attr];
+      const k=c.dataset[attr],a=state[attr];state[attr]=!k?[]:a.includes(k)?a.filter(x=>x!==k):[...a,k];
       setChips(attr, state[attr]);
       renderCatalog();
     });
@@ -292,7 +298,7 @@
   function gShow(i){
     var gal = current.gallery; gIndex = (i + gal.length) % gal.length;
     var g = gal[gIndex], img = document.getElementById('g-img');
-    img.src = g.photo.src; img.style.objectPosition = g.photo.pos;
+    img.src = isDonor()?g.photo.src:current.photo.src; img.style.objectPosition = g.photo.pos;
     img.alt = isDonor() ? g.caption + ' ' + current.name : '';
     document.getElementById('g-caption').textContent = isDonor() ? g.caption : 'Foto terkunci';
     document.getElementById('g-count').textContent = (gIndex + 1) + ' / ' + gal.length;
@@ -306,7 +312,7 @@
     document.getElementById('g-lock-text').textContent = gal.length + ' foto detail tubuh ' + current.name + ' terbuka untuk donatur.';
     document.getElementById('g-donate').textContent = 'DUKUNG ' + current.name.toUpperCase();
     document.getElementById('g-thumbs').innerHTML = gal.map(function(g, n){
-      return '<button type="button" data-i="' + n + '" aria-label="Foto ' + (n + 1) + '"><img src="' + g.photo.src + '" alt="" width="64" height="48" style="object-position:' + g.photo.pos + '"></button>';
+      return '<button type="button" data-i="' + n + '" aria-label="Foto ' + (n + 1) + '"><img src="' + (isDonor()?esc(g.photo.src):esc(current.photo.src)) + '" alt="" width="64" height="48" style="object-position:' + g.photo.pos + '"></button>';
     }).join('');
     gShow(i);
     gdlg.showModal();
@@ -323,7 +329,7 @@
   /* demo role switch: repaint the profile, and an open gallery locks or unlocks on the spot */
   document.addEventListener('peci:role', function(){
     if (current) select(current, false);
-    if (gdlg.open){ gdlg.classList.toggle('locked', !isDonor()); gShow(gIndex); }
+    if(!isDonor()){gdlg.close();document.getElementById('g-img').removeAttribute('src');document.getElementById('g-thumbs').replaceChildren();}else if(gdlg.open)gShow(gIndex);
   });
   gdlg.addEventListener('click', function(ev){ if (ev.target === gdlg) gdlg.close(); });
   gdlg.addEventListener('keydown', function(ev){

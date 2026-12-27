@@ -9,6 +9,7 @@
   'use strict';
   var lang = 'id';
   try { lang = localStorage.getItem('peci-lang') === 'en' ? 'en' : 'id'; } catch (e){}
+  if (new URLSearchParams(location.search).get('preview') === 'admin') lang = 'id';
   window.PECI_LANG = lang;
   if (lang !== 'en') return;
   document.documentElement.lang = 'en';
@@ -40,7 +41,7 @@
     'DUKUNG MASYARAKAT PEUSANGAN':'SUPPORT PEUSANGAN COMMUNITIES', 'LIHAT KEGIATAN MASYARAKAT':'SEE COMMUNITY ACTIVITIES',
     'Penghasilan yang tidak merugikan gajah':'Income that does not harm elephants',
     'Usaha warga yang selaras dengan konservasi, agar ekonomi dan hutan sama-sama tumbuh.':'Village businesses in line with conservation, so the economy and the forest grow together.',
-    'DUKUNG USAHA RAMAH GAJAH':'SUPPORT ELEPHANT-FRIENDLY BUSINESSES', 'INFORMASI LEBIH LANJUT':'LEARN MORE',
+    'DUKUNG USAHA RAMAH GAJAH':'SUPPORT ELEPHANT-SAFE FARMS', 'INFORMASI LEBIH LANJUT':'LEARN MORE',
     'Hutan berkabut di lanskap Koridor Peusangan':'Misty forest in the Peusangan Corridor landscape',
     'Kawanan gajah sumatera di padang rumput, dilihat dari udara':'A herd of Sumatran elephants in a grassland, seen from the air',
     'Warga desa berkumpul dalam kegiatan bersama':'Villagers gathering for a shared activity', 'Petani memetik buah kopi di kebun':'A farmer picking coffee cherries in a garden',
@@ -288,9 +289,9 @@
     'Apa yang ditanam warga?':'What do villagers plant?', 'Luas per komoditas':'Area per commodity', 'Kakao':'Cocoa', 'Kemiri':'Candlenut', 'Pinang':'Areca nut',
     'Kopi dan kakao memberi hasil, sementara pohon seperti durian dan kemiri menjaga tutupan lahan.':'Coffee and cocoa provide income, while trees such as durian and candlenut keep the land covered.',
     'Kebun yang memberi hidup':'Gardens that sustain lives', 'Donasi Anda membantu petani di lanskap Peusangan menanam dan merawat kebun agroforestri yang ramah gajah.':'Your donation helps farmers in the Peusangan landscape plant and care for elephant-friendly agroforestry gardens.',
-    'Siapa yang menanam?':'Who is planting?', 'Unit lahan tercatat':'Recorded land units', 'Kelompok tani':'Farmer groups', 'Wadah pelatihan dan pembagian bibit.':'A channel for training and seedling distribution.',
+    'Profil lahan agroforestri':'Agroforestry plots', 'Unit lahan tercatat':'Recorded land units', 'Kelompok tani':'Farmer groups', 'Wadah pelatihan dan pembagian bibit.':'A channel for training and seedling distribution.',
     'Total luas lahan':'Total land area', 'Lahan petani yang ditanami bibit agroforestri.':'Farmers\u2019 land planted with agroforestry seedlings.', 'Bibit tertanam':'Seedlings planted',
-    'Ditanam di lahan petani penerima manfaat.':'Planted on beneficiary farmers\u2019 land.', 'Bibit apa yang paling banyak?':'Which seedlings are most common?', 'Jenis bibit':'Seedling types',
+    'Ditanam di lahan petani penerima manfaat.':'Planted on beneficiary farmers\u2019 land.', 'Ketersediaan bibit':'Available seedlings', 'Jenis bibit':'Seedling types',
     'Kopi Robusta':'Robusta coffee', 'Kopi Arabica':'Arabica coffee', 'Alpokat':'Avocado', 'Jeruk Sayur':'Jeruk Sayur citrus', 'Jeruk Nipis':'Lime', 'Petai Papan':'Petai Papan', 'Lamtaro':'Lamtoro',
     'Campuran tanaman buah dan kayu: memberi hasil untuk petani, dan tidak disukai gajah.':'A mix of fruit and timber trees: income for farmers, and not liked by elephants.',
     'Jumlah dalam bibit':'Count in seedlings', 'Satu bibit, satu langkah':'One seedling, one step', 'Donasi Anda membantu petani menanam lebih banyak bibit di kebun agroforestri yang ramah gajah.':'Your donation helps farmers plant more seedlings in elephant-friendly agroforestry gardens.',
