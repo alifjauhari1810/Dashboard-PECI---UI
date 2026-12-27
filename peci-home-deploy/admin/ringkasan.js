@@ -49,12 +49,29 @@ window.PECI_RINGKASAN = (function(){
     var tasks = state === 'beres' ? [] : TASKS.concat(stale).filter(function(t){ return can(t.href?.split('/')[1] || PECI.accounts.modules[t.module] || 'super'); });
     var shortcuts = SHORTCUTS.filter(function(s){ return can(s.href?.split('/')[1] || PECI.accounts.modules[s.module] || 'super'); }).slice(0, 4);
     var acts = state === 'aktivitas-kosong' ? [] : ACTIVITY.filter(function(a){ return can(a.href?.split('/')[1] || PECI.accounts.modules[a.module] || 'super'); }).slice(0, 8);
+    const recent=JSON.parse(localStorage.getItem('peci-admin-log-v1')||'null')?.entries||[];
+    const verbs={create:'menambahkan',update:'memperbarui',publish:'menerbitkan',archive:'mengarsipkan',delete:'menghapus',import:'mengimpor',restore:'memulihkan',disable:'menonaktifkan',enable:'mengaktifkan kembali'};
+    if(state!=='aktivitas-kosong')acts=recent.filter(e=>!e.sample&&e.action!=='login_fail'&&(can('super')||can(PECI.accounts.modules[e.module]))).slice(0,6).map(e=>({
+      actor:e.actor,verb:verbs[e.action]||e.action,obj:e.target||e.module,module:e.module,time:e.t
+    }));
     var n = tasks.length;
 
     var html = '<div class="page rk">';
     html += '<h1 class="page-title" tabindex="-1">' + greet() + ', ' + PECI_UI.esc(((function(){ try { return PECI.accounts.current() || {}; } catch (e){ return {}; } })().name) || 'Superadmin') + '</h1>';
     html += '<p class="page-desc">' + (n ? n + ' hal perlu perhatian, diurutkan dari yang paling berisiko.' : 'Semua beres. Tidak ada yang perlu ditindaklanjuti.') + '</p>';
 
+    const cards=[];
+    function card(module,key,label,count){
+      if(!can(module))return;
+      const db=JSON.parse(localStorage.getItem('peci-admin-'+key)||'null');
+      cards.push('<a class="rk-box" style="padding:16px;background:white;border:1px solid #ddd;border-radius:10px" href="#/'+module+'">'+label+'<strong style="display:block;font-size:24px">'+count(db)+'</strong></a>');
+    }
+    const live=x=>x.status==='published';
+    card('katalog-gajah','katalog-v1','Profil gajah terbit',d=>d?d.items.filter(live).length:PECI_KATALOG.exampleCount());
+    card('knowledge','knowledge-v1','Dokumen terbit',d=>(d||seedknowledge()).docs.filter(live).length);
+    card('berita','berita-v1','Artikel terbit',d=>(d?d.items.filter(live):window.NEWS||[]).filter(x=>x.kind==='artikel').length);
+    card('layer-peta','layer-v2','Layer terbit',d=>(d||seedLayers()).items.filter(live).length);
+    if(cards.length)html+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px;margin:20px 0">'+cards.join('')+'</div>';
     /* 2. perlu tindakan */
     html += '<section class="rk-sec rk-box" aria-labelledby="rk-task-h"><div class="rk-head"><h2 id="rk-task-h">Perlu tindakan</h2>' +
       (n ? '<span class="rk-n">' + n + '</span><span class="tag-demo">Contoh</span>' : '') + '</div>';
@@ -90,8 +107,8 @@ window.PECI_RINGKASAN = (function(){
         (shortcuts[0] ? '<a class="btn btn-sm" href="' + shortcuts[0].href + '">' + shortcuts[0].label + '</a>' : '') + '</div>';
     } else {
       html += '<ul class="rk-panel rk-act">' + acts.map(function(a){
-        return '<li><span class="av" aria-hidden="true">SA</span><div class="rk-main"><p><strong>' + esc(PECI_UI.editor(a.obj + a.verb)) + '</strong> ' + a.verb + ' <span class="rk-obj" title="' + esc(a.obj) + '">' + esc(a.obj) + '</span></p>' +
-          '<span class="rk-meta">' + a.module + '</span></div><span class="rk-time">' + ago(a.ago) + '</span></li>'; }).join('') + '</ul>';
+        return '<li><span class="av" aria-hidden="true">' + esc(String(a.actor).slice(0,2)) + '</span><div class="rk-main"><p><strong>' + esc(a.actor) + '</strong> ' + esc(a.verb) + ' <span class="rk-obj" title="' + esc(a.obj) + '">' + esc(a.obj) + '</span></p>' +
+          '<span class="rk-meta">' + esc(a.module) + '</span></div><span class="rk-time">' + UI.when(a.time) + '</span></li>'; }).join('') + '</ul>';
     }
     html += '</section></div>';
 

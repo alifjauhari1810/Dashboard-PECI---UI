@@ -261,11 +261,12 @@ window.PECI_LAYER = (function(){
     var h = '<div class="lyr-imp">' + (x.file ? '<p class="lyr-active">' + I('check', 'ic') + '<span>Data aktif: <strong>' + esc(x.file.name) + '</strong>, ' + fmtN(x.file.features) + ' fitur. Data lama tetap tayang sampai proses selesai.</span></p>' : '') +
       '<ol class="lyr-steps">' + ['Syarat file', 'Unggah', 'Validasi', x.file ? 'Ganti data aktif' : 'Pasang'].map(function(n, i){ return '<li class="' + (i + 1 < s ? 'done' : i + 1 === s ? 'now' : '') + '">' + n + '</li>'; }).join('') + '</ol>';
     if (!v){
-      h += '<ul class="lyr-req"><li>GeoJSON (FeatureCollection) atau SHP ZIP berisi .shp, .shx, .dbf, .prj dengan nama sama</li><li>GeoJSON maksimal 25 MB. ZIP maksimal 25 MB dan 100 MB setelah ekstraksi. Demo hanya memproses GeoJSON. Koordinat WGS 84 (EPSG:4326)</li><li>Titik atau poligon. Geometri tidak valid ditolak dan diperbaiki di QGIS, tidak diperbaiki otomatis</li><li>Satu file untuk satu layer. Pisahkan bagian sensitif ke file sendiri</li></ul>' +
+      h += '<ul class="lyr-req"><li>GeoJSON (FeatureCollection) atau SHP ZIP berisi .shp, .shx, .dbf, .prj dengan nama sama</li><li>GeoJSON maksimal 25 MB. ZIP maksimal 25 MB dan 100 MB setelah ekstraksi. ZIP hanya memeriksa daftar berkas dan ukuran deklaratif. Pratinjau ZIP memakai poligon contoh. Koordinat WGS 84 (EPSG:4326)</li><li>Titik atau poligon. Geometri tidak valid ditolak dan diperbaiki di QGIS, tidak diperbaiki otomatis</li><li>Satu file untuk satu layer. Pisahkan bagian sensitif ke file sendiri</li></ul>' +
         '<label class="lyr-drop" id="ly-drop">' + I('upload') + '<span><strong>Pilih file</strong> atau tarik ke sini</span><span class="row-meta">.geojson, .json, .zip</span><input type="file" id="ly-file" accept=".geojson,.json,.zip,application/geo+json,application/json,application/zip" class="sr-only"></label>' +
         (imp && imp.err ? '<div class="sp-msg err" role="alert">' + esc(imp.err) + '</div>' : '') +
         (x.file ? '<button type="button" class="link-btn" id="ly-imp-cancel">Batal, tetap pakai data aktif</button>' : '');
     } else {
+      if(imp.simulated)h+='<p class="hint" role="status">Simulasi ZIP · Geometri, atribut dan luas berikut adalah contoh, bukan hasil pembacaan SHP.</p>';
       var bad = v.errs.length;
       h += '<div class="lyr-sum"><span class="lyr-sum-i ' + (bad ? 'is-err' : 'is-ok') + '">' + I(bad ? 'x' : 'check', 'ic') + '<strong>' + fmtN(v.n - v.badN) + '</strong> fitur valid' + (bad ? ', <strong>' + v.badN + '</strong> bermasalah' : '') + '</span>' +
         '<span class="row-meta">' + esc(imp.name) + ' \u00b7 ' + kb(imp.size) + ' \u00b7 ' + esc(v.geom) + ' \u00b7 CRS ' + esc(v.crs) + '</span></div>';
@@ -399,7 +400,46 @@ window.PECI_LAYER = (function(){
     function takeFile(f){
       if (!f) return;
     if(/\.zip$/i.test(f.name)&&f.size>MAXB){imp={step:1,err:'ZIP melebihi 25 MB.'};return drawDetail();}
-      if (/\.zip$/i.test(f.name)){ imp = {step:1, err:'"' + f.name + '": SHP ZIP diproses di server. Di prototipe ini, pakai GeoJSON untuk mencoba validasi.'}; return drawDetail('#ly-file'); }
+      if (/\.zip$/i.test(f.name)){
+        // Demo: inspect directory metadata only. Never extract submitted files.
+        const ticket=imp={step:2};
+        drawDetail();
+        f.arrayBuffer().then(buffer=>{
+          if(W!==x||imp!==ticket)return;
+          const view=new DataView(buffer),u16=n=>view.getUint16(n,true),u32=n=>view.getUint32(n,true);
+          let pos=buffer.byteLength-22;
+          while(pos>=0&&pos>=buffer.byteLength-65557&&u32(pos)!==0x06054b50)pos--;
+          if(pos<0||pos<buffer.byteLength-65557)throw Error();
+          const count=u16(pos+10),groups=new Map();
+          let cursor=u32(pos+16),total=0;
+          if(count>1000)throw Error();
+          for(let n=0;n<count;n++){
+            if(u32(cursor)!==0x02014b50||u16(cursor+8)&1)throw Error();
+            total+=u32(cursor+24);
+            if(total>100*1048576)throw Error('size');
+            const len=u16(cursor+28);
+            const path=new TextDecoder().decode(new Uint8Array(buffer,cursor+46,len)).toLowerCase();
+            if(path.includes('..')||/^[/\\]/.test(path))throw Error();
+            const match=path.match(/^(.+)\.(shp|shx|prj|dbf)$/);
+            if(match&&!path.startsWith('__macosx/')){
+              if(!groups.has(match[1]))groups.set(match[1],new Set());
+              groups.get(match[1]).add(match[2]);
+            }
+            cursor+=46+len+u16(cursor+30)+u16(cursor+32);
+          }
+          if(groups.size!==1||[...groups.values()][0].size!==4)throw Error();
+          const example={type:'FeatureCollection',features:[{type:'Feature',properties:{nama:'Simulasi ZIP',kategori:'Contoh'},geometry:{type:'Polygon',coordinates:[[[96.7,4.7],[96.71,4.7],[96.71,4.71],[96.7,4.71],[96.7,4.7]]]}}]};
+          const v=validate(JSON.stringify(example),x);
+          imp={step:3,v,name:'[Simulasi ZIP] '+f.name,size:f.size,geo:v.json,simulated:true};
+          drawDetail('#ly-apply');
+        }).catch(e=>{
+          if(W!==x||imp!==ticket)return;
+          imp={step:1,err:e.message==='size'?'Ukuran setelah ekstraksi melebihi 100 MB.':'Pilih ZIP standar berisi satu set .shp, .shx, .dbf dan .prj dengan nama yang sama.'};
+          drawDetail();
+        });
+        return;
+      }
+
       if (!/\.(geo)?json$/i.test(f.name)){ imp = {step:1, err:'"' + f.name + '" bukan GeoJSON atau SHP ZIP.'}; return drawDetail('#ly-file'); }
       if (f.size > MAXB){ imp = {step:1, err:'"' + f.name + '" ' + kb(f.size) + ', lebih dari 25 MB. Sederhanakan geometri di QGIS atau pecah per wilayah.'}; return drawDetail('#ly-file'); }
       var r = new FileReader(); r.onload = function(){ if(W!==x||imp?.reader!==r)return;var v;try{v=validate(r.result,x)}catch(e){imp={step:1,err:'Struktur atau luas GeoJSON tidak valid.'};return drawDetail()} imp = {step:3, v:v, name:f.name, size:f.size, geo:v.json && !v.fatal ? v.json : null}; drawDetail('#ly-apply'); }; imp={step:2,reader:r};r.onerror=()=>{imp={step:1,err:'Gagal membaca berkas.'};drawDetail()};r.readAsText(f);
@@ -411,7 +451,7 @@ window.PECI_LAYER = (function(){
       var v = imp.v, key = 'u' + Date.now().toString(36), old = x.file;
       try {localStorage.setItem('peci-admin-geo-'+key,JSON.stringify(v.json));}catch(e){msg('Penyimpanan browser penuh. Gunakan berkas contoh lebih kecil.');return;}
       UP[key]=v.json;x.area=v.area||null;x.approved=false;
-      x.file = {name:imp.name, src:key, size:imp.size, features:v.n, geom:v.geom, crs:'WGS 84', at:Date.now(), by:PECI.accounts.current()?.name||'Admin'};
+      x.file = {simulated:!!imp.simulated,name:imp.name, src:key, size:imp.size, features:v.n, geom:v.geom, crs:'WGS 84', at:Date.now(), by:PECI.accounts.current()?.name||'Admin'};
       var oldA = x.attrs; x.attrs = v.keys.map(function(k){ var o = oldA.filter(function(a){ return a.k === k; })[0]; return o || {k:k, show:false, label:{id:k, en:''}}; });
       if (x.titleAttr && v.keys.indexOf(x.titleAttr) < 0) x.titleAttr = '';
       if (x.style.mode === 'cat'){ if (v.keys.indexOf(x.style.attr) < 0){ x.style.attr = ''; x.style.cats = []; } else x.style.cats = catsFor(v.json, x.style.attr, x.style.cats); }

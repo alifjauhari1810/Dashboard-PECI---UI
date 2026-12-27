@@ -346,6 +346,6 @@ window.PECI_KATALOG = (function(){
     bind();
   }
 
-  return {render:render, guard:{dirty:function(){ return !!(draft && draft.dirty); }, allows:function(){ return false; },
+  return {exampleCount:()=>seed().items.filter(x=>x.status==='published').length,render:render, guard:{dirty:function(){ return !!(draft && draft.dirty); }, allows:function(){ return false; },
     ask:function(proceed){ UI.modal({title:'Tinggalkan tanpa menyimpan?', body:'<p>Perubahan pada individu belum disimpan.</p>', actions:[{label:'Tetap di sini'}, {label:'Tinggalkan', kind:'primary', onClick:function(){ draft = null; var p = document.getElementById('ui-panel'); if (p){ p._force = true; UI.closePanel(); } proceed(); }}]}); }}};
 })();

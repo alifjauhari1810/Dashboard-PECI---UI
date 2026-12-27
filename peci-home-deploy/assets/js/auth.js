@@ -103,9 +103,11 @@
         '<button type="submit" class="btn btn-primary au-wide">VERIFIKASI</button></form>';
     },
     forgot: function(){
+      const mail=window.PECI_CMS?.read('nav-v1')?.footer?.cs||'';
+      const cs=/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]+$/i.test(mail)?'<a class="au-link" href="mailto:'+esc(mail)+'">CS · '+esc(mail)+'</a>':'<a class="au-link" href="contact.html">Kontak CS belum tersedia · Hubungi WWF</a>';
       return head('Bantuan akun','login')+
         '<p class="au-text">Hubungi CS WWF melalui kontak resmi program untuk verifikasi identitas. CS membantu pemulihan kata sandi. Hanya Super Admin dapat menerbitkan kode pemulihan MFA setelah verifikasi terpisah. Kode berlaku 15 menit.</p>'+
-        '<a class="au-link" href="contact.html">Hubungi WWF</a><button class="btn au-wide" data-go="reset">Pulihkan kata sandi</button><button class="btn au-wide" data-go="recover">Pulihkan MFA</button>';
+        cs+'<button class="btn au-wide" data-go="reset">Pulihkan kata sandi</button><button class="btn au-wide" data-go="recover">Pulihkan MFA</button>';
     },
     act1: function(){
       return head('Aktifkan akun', 'login') + steps(1) +

@@ -46,7 +46,7 @@ window.PeciGIS=(()=>{
       if(style.mode==='cat'&&!keys.has(style.attr))style.mode='single';
       const data={type:'FeatureCollection',features:geo.features.map(f=>({type:'Feature',geometry:f.geometry,
         properties:Object.fromEntries(Object.entries(f.properties||{}).filter(([key])=>keys.has(key)))}))};
-      return {id:x.id,topic:x.topic||topic(x.id),order:x.order??10,name:C.L(x.name),visible:x.place[map].visible!==false,source:x.source,attrs,titleAttr,style,data,
+      return {id:x.id,topic:x.topic||topic(x.id),order:x.order??10,name:(x.file.simulated?'[Demo ZIP] ':'')+C.L(x.name),visible:x.place[map].visible!==false,source:x.source,attrs,titleAttr,style,data,
         point:/Point$/.test(data.features[0].geometry.type),area:display(x.area||area(geo)),
         cats:(style.cats||[]).map(c=>({v:c.v,label:C.L(c.label)||c.v,color:c.color}))};
     }).filter(Boolean).sort((a,b)=>a.order-b.order);

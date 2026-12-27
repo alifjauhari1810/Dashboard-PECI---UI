@@ -142,22 +142,22 @@
 
 
 
-<script src="assets/js/i18n.js?v=batch2"></script>
+<script src="assets/js/i18n.js?v=batch8"></script>
 <script src="admin/samples-more.js?v=6"></script>
-<script src="assets/js/gis.js?v=batch4"></script>
-<script src="assets/js/cms.js?v=batch6"></script>
+<script src="assets/js/gis.js?v=batch8"></script>
+<script src="assets/js/cms.js?v=batch8"></script>
 <script src="assets/js/site.js?v=batch6"></script>
 <script src="assets/js/role.js?v=20261223zzw"></script>
-<script src="assets/js/auth.js?v=20261224b"></script>
+<script src="assets/js/auth.js?v=batch8"></script>
 <script src="assets/js/cookies.js?v=batch6"></script>
 <script>
 /* Mapbox and the layer files load after the page; if Mapbox fails, peta-interaktif.js shows the error state */
 (function(){
-  var V = '?v=batch4a', files = ['https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.js', 'assets/js/hutan-data.js' + V, 'assets/js/desa-data.js' + V, 'assets/js/peta-interaktif.js' + V];
+  var V = '?v=batch8', files = ['https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.js', 'assets/js/hutan-data.js' + V, 'assets/js/desa-data.js' + V, 'assets/js/peta-interaktif.js' + V];
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.css'; document.head.appendChild(css);
   (function next(i){ if (i >= files.length) return; var s = document.createElement('script'); s.src = files[i];
     s.onload = function(){ next(i + 1); };
-    s.onerror = function(){ if (i === 0){ window.PI_NO_MAPBOX = true; var last = document.createElement('script'); last.src = files[files.length - 1]; document.body.appendChild(last); } else next(i + 1); };
+    s.onerror = function(){ if (i === 0){ window.PI_NO_MAPBOX = true; var last = document.createElement('script'); last.src = files[files.length - 1]; document.body.appendChild(last); } else if(i<files.length-1){window.PI_DATA_ERROR=true;next(i + 1);} };
     document.body.appendChild(s); })(0);
 })();
 </script>

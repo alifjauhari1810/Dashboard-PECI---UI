@@ -222,6 +222,16 @@
   };
 
   /* statrow: several totals from one source in one panel, columns split by thin rules (Livelihood Data Petani) */
+  V.cropbars=function(box,d){
+    const peak=d.items.reduce((n,i)=>Math.max(n,i.value),1);
+    for(const item of d.items){
+      const row=h('div',{},box);
+      row.style.marginBottom='14px';
+      h('span',{text:item.label+' · '+fmt(item.value)+' ha'},row);
+      const bar=h('div',{},row);bar.style.cssText='height:10px;margin-top:5px;background:#e8ede9;border-radius:5px';
+      h('div',{style:'height:100%;border-radius:5px;background:#247650;width:'+100*item.value/peak+'%'},bar);
+    }
+  };
   V.statrow = function(box, d){
     if (!d.items || !d.items.length) throw {empty:true};
     var row = h('div', {class:'v-statrow'}, box);
@@ -610,7 +620,7 @@
     progress: function(t){   /* name the target, so "7%" has something to stand on */
       var s = Math.round(t.pct) + '% dari target ' + fmt(t.target) + ' ' + (t.unit || '') + ' tercapai';
       return t.pct >= 100 ? 'Target ' + fmt(t.target) + ' ' + (t.unit || '') + ' tercapai' : t.pct < 50 ? 'Baru ' + s : s; },
-    statrow: function(){ return ''; },
+    cropbars: function(){return "";}, statrow: function(){ return ''; },
     columns: function(t){   /* same number as the % on the yellow bar, so headline and chart agree */
       var top = t.items.slice().sort(function(a, b){ return b.value - a.value; })[0];
       return top.label + ' terbanyak: ' + Math.round(top.value / t.total * 100) + '% dari semua ' + (t.unit || '');

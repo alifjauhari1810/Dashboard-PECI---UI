@@ -54,7 +54,7 @@
     'PECI mendorong koeksistensi manusia dan gajah serta pengurangan risiko bencana. Melalui tata kelola yang inklusif, PECI menghubungkan pemerintah, sektor swasta, masyarakat sipil, dan masyarakat lokal untuk manfaat yang berkelanjutan, berkeadilan, dan tangguh bencana.':
       'PECI promotes human-elephant coexistence and disaster risk reduction. Through inclusive governance, PECI connects government, the private sector, civil society, and local communities for benefits that are sustainable, fair, and disaster resilient.',
     'Induk gajah sumatra bersama anaknya di hutan':'A Sumatran elephant mother with her calf in the forest',
-    'CAPAIAN':'ACHIEVEMENTS', 'Luas lanskap':'Landscape area', 'Koridor Peusangan':'Peusangan Corridor', 'Periode':'Program', 'program':'period',
+    'FAKTA PROGRAM':'PROGRAM FACTS','LANSKAP PEUSANGAN DALAM ANGKA':'PEUSANGAN IN NUMBERS', 'Luas lanskap':'Landscape area', 'Koridor Peusangan':'Peusangan Corridor', 'Periode':'Program', 'program':'period',
     'topik':'topics', 'Fokus kerja':'Connected', 'yang saling terhubung':'areas of work', 'mitra':'partners', 'Kelompok mitra':'Partner groups', 'lintas sektor':'across sectors',
     'LIHAT PETA INTERAKTIF':'VIEW INTERACTIVE MAP',
     'Batas desa dampingan PECI di Koridor Peusangan, Aceh. Pilih kabupaten untuk memperbesar areanya, klik desa untuk detail. Sumber batas desa tertera di detail tiap desa. Kawasan hutan: SIGAP Kemenhut, 2026.':

@@ -376,6 +376,9 @@ PECI_CMS.hero = function(sel, h, o){
 
   /* Home > Capaian: landscape area (Angka Kunci) and partner count/logos (Navigasi > Mitra) */
   C.ready(function(){
+    const area=document.getElementById('landscape-area');
+    if(area)area.textContent=num('aoi')?.toLocaleString(window.PECI_LANG==='en'?'en-US':'id-ID')+' ha';
+    if(area&&num('aoi')==null)area.textContent='N/A';
     var cap = document.querySelector('.capaian'); if (!cap) return;
     var cols = cap.querySelectorAll('.capaian-col'), aoi = num('aoi');
     if (aoi==null&&cols[0])cols[0].querySelector('.capaian-num').textContent='N/A';else if (cols[0]) cols[0].querySelector('.capaian-num').innerHTML = aoi.toLocaleString((window.PECI_LANG === 'en' ? 'en-US' : 'id-ID')) + '<small>' + C.esc('ha') + '</small>';

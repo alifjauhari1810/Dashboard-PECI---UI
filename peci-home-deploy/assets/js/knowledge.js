@@ -178,10 +178,11 @@
     current=null;
   });
   function requestLink(x){
-    const recipient=PECI_CMS.read('knowledge-v1')?.emails?.[0]||'';
+    const recipient=PECI_CMS.read('nav-v1')?.footer?.copies||'';
     const address=/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]+$/i.test(recipient)?recipient:'';
     const subject=(en?'Document request - ':'Permintaan dokumen - ')+x.title.replace(/[\r\n]/g,' ');
     const body=en?'Dear PECI team,\nPlease share a copy of '+x.title+'.\n\nName:\nOrganization:\nPurpose:':'Halo Tim PECI,\nSaya ingin meminta salinan '+x.title+'.\n\nNama:\nInstansi:\nKeperluan:';
+    if(!address)return '<p class="kc-note">'+(en?'Recipient not configured.':'Alamat penerima belum ditentukan.')+'</p><button id="pv-request" class="btn kc-wide" disabled>'+(en?'Request a copy':'Minta salinan')+'</button>';
     return '<p class="kc-note">'+(address?(en?'Opens your email app.':'Membuka aplikasi email Anda.'):(en?'Demo · Recipient pending confirmation.':'Demo · Alamat penerima belum ditentukan.'))+'</p>'+
       '<a class="btn btn-primary kc-wide" id="pv-request" href="mailto:'+address+'?subject='+encodeURIComponent(subject)+'&amp;body='+encodeURIComponent(body)+'">'+(en?'REQUEST DOCUMENT':'MINTA DOKUMEN')+'</a>';
   }

@@ -60,7 +60,7 @@ window.PECI_CONTACT = (function(){
     var ro = !canEdit(), l = lang;
     var h = '<div class="page page-wide"><div class="form-grid"><div class="form-main">' +
       '<h1 class="page-title" tabindex="-1">Contact Us</h1>' +
-      '<div class="cu-contact"><div class="field"><label for="ct-email">Email kontak</label><input id="ct-email" class="input" type="email" value="' + esc(W.email) + '"' + (ro ? ' disabled' : '') + '><p class="hint">Juga menerima pesan dari formulir. Sama untuk kedua bahasa.</p><p class="field-err" id="err-email" hidden></p></div>' +
+      '<div class="cu-contact"><div class="field"><label for="ct-email">Email kontak</label><input id="ct-email" class="input" type="email" value="' + esc(W.email) + '"' + (ro ? ' disabled' : '') + '><p class="hint">Kontak publik untuk kedua bahasa. Penerima formulir diatur terpisah oleh ICT.</p><p class="field-err" id="err-email" hidden></p></div>' +
       '<div class="field"><label for="ct-address">Alamat kantor</label><textarea id="ct-address" class="input" rows="2" maxlength="200"' + (ro ? ' disabled' : '') + '>' + esc(W.address) + '</textarea><p class="field-err" id="err-address" hidden></p></div></div>' +
       '<div class="cu-bar"><div class="pv-seg" role="group" aria-label="Bahasa">' + ['id', 'en'].map(function(x){ var n = missing(x).length;
         return '<button type="button" id="tab-' + x + '" aria-pressed="' + (l === x) + '">' + (x === 'id' ? 'Indonesia' : 'English') + '<span class="ltab-n' + (n ? ' has' : '') + '">' + (n ? ' \u00b7 ' + n + ' kosong' : '') + '</span></button>'; }).join('') + '</div>' +
@@ -141,7 +141,7 @@ window.PECI_CONTACT = (function(){
       W = JSON.parse(JSON.stringify(db)); dirty = false; tried = false; A.toast('Contact Us disimpan dan tayang.'); draw();
     }
     if (!emailChanged) return go();
-    UI.modal({title:'Ganti email kontak ke ' + W.email.trim() + '?', body:'<p>Pesan baru dari formulir Contact Us akan dikirim ke alamat ini, dan email di halaman Contact Us, FAQ, serta footer website ikut berganti. Pesan yang sudah terkirim ke ' + esc(db.email) + ' tidak dipindahkan.</p>',
+    UI.modal({title:'Ganti email kontak ke ' + W.email.trim() + '?', body:'<p>Email pada Contact Us, FAQ dan footer akan berubah. Tujuan pengiriman formulir tetap sama.</p>',
       actions:[{label:'Batal'}, {label:'Ganti email dan tayangkan', kind:'primary', onClick:function(){ setTimeout(go, 0); }}]});
   }
   /* single source: footer (Navigasi) and FAQ read the contact email from here */
