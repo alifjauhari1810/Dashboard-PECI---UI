@@ -24,7 +24,7 @@ window.PECI_DATASET = (function(){
     village:{csv:'CSV-005', ds:'DS-COM-003', name:'Progres desa ramah gajah', topic:'community', page:'Community', viz:'Grafik donat', kind:'snap',
       hint:'Setiap desa hanya punya satu status.',
       cols:[{k:'status', t:'cat', cats:{planned:'Direncanakan', prepared:'Dipersiapkan', running:'Berjalan'}}, {k:'village_count', t:'int', label:'Desa', unit:'desa'}]},
-    commodity:{csv:'CSV-006', ds:'DS-LIV-002', name:'Luas per komoditas', topic:'livelihood', page:'Livelihood', viz:'Grafik donat', kind:'snap',
+    commodity:{csv:'CSV-006', ds:'DS-LIV-002', name:'Luas per komoditas', topic:'livelihood', page:'Livelihood', viz:'Grafik batang', kind:'snap',
       hint:'Luas antar komoditas bisa tumpang tindih, jadi jumlahnya bukan total lahan.',
       cols:[{k:'commodity_name', t:'text'}, {k:'area_ha', t:'dec', label:'Luas', unit:'ha'}]}
   };

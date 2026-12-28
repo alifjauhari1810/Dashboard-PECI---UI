@@ -68,6 +68,7 @@ window.PECI_NAV = (function(){
     ord('h', 'Urutan menu header', d.header, function(x){ return x.label.id; });
     d.header.forEach(function(g){ if (g.children) ord('h.' + g.key, 'Urutan submenu ' + g.label.id, g.children, function(x){ return x.label.id; }); });
     lab('donate', 'Tombol Donasi', d.donate.label); o.push(['donate.url', 'Tombol Donasi: URL', d.donate.url]);
+    for(const key of ['cs','copies'])o.push(['f.'+key,key==='cs'?'Bantuan akun':'Permintaan PDF',d.footer[key]||'']);
     o.push(['f.address', 'Footer: alamat', d.footer.address]); o.push(['f.email', 'Footer: email kontak', d.footer.email]);
     d.footer.links.forEach(function(l, i){ o.push(['f.' + l.key + '.ex', 'Menu footer ' + l.label.id, 'ada']); if (l.custom) o.push(['f.' + l.key + '.url', 'Footer ' + l.label.id + ': tujuan', l.url]); lab('f.' + l.key, 'Footer ' + l.label.id, l.label); o.push(['f.' + l.key + '.show', 'Footer ' + l.label.id + ': tampil', l.show ? 'Tampil' : 'Tersembunyi']); });
     d.footer.social.forEach(function(s){ o.push(['f.s.' + s.key, 'Footer: ' + s.name, s.url]); });
@@ -186,6 +187,8 @@ window.PECI_NAV = (function(){
       h += '<div class="nv-form"><h3 class="nv-h3">Informasi</h3>' +
         '<div class="pr pr-top"><label class="pr-k" for="ft-addr">Alamat</label><div class="pr-v"><textarea id="ft-addr" class="nv-in nv-wide" rows="2" maxlength="200">' + esc(f.address) + '</textarea></div></div>' +
         '<div class="pr"><span class="pr-k">Email kontak</span><div class="pr-v nv-ro"><span>' + esc(f.email) + '</span><a href="#/contact" title="Email yang sama dipakai di Contact Us, FAQ, dan footer">Ubah di Contact Us</a></div></div>' +
+        ['cs','copies'].map(key=>'<div class="pr"><label class="pr-k" for="mail-'+key+'">'+(key==='cs'?'Bantuan akun (CS)':'Permintaan salinan PDF')+'</label><div class="pr-v"><input type="email" id="mail-'+key+'" class="nv-in nv-wide" placeholder="Belum ditentukan" value="'+esc(f[key]||'')+'"></div></div>').join('')+
+        '<p class="hint">Alamat ini terpisah dari penerima formulir Volunteer dan Contact Us yang diatur ICT.</p>'+
         '<h3 class="nv-h3">Menu footer</h3><div class="nv-cols" aria-hidden="true"><span></span><span>Label Indonesia</span><span>English</span><span>Tujuan</span><span>Tampil</span></div>';
       f.links.forEach(function(l, i){ h += row('f', i, f.links.length, l, {lid:'f-' + l.key, custom:l.custom, urlText:l.url === 'donate' ? 'Sama dengan tombol Donasi' : l.url}); });
       var full = f.links.length >= MAXFOOT;
@@ -219,6 +222,7 @@ window.PECI_NAV = (function(){
   }
   function errors(){
     var e = [];
+    for(const key of ['cs','copies'])if(D.footer[key]&&!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]+$/i.test(D.footer[key]))e.push('Periksa email '+(key==='cs'?'CS':'permintaan PDF')+' pada Footer.');
     function chkL(l, n){ if (!l.id.trim() || !l.en.trim()) e.push('Label ' + n + ' wajib diisi dalam Indonesia dan English.'); }
     D.header.forEach(function(g){ chkL(g.label, g.label.id || 'menu header'); (g.children || []).forEach(function(c){ chkL(c.label, c.label.id || 'submenu'); }); });
     if (!D.header.some(function(g){ return g.show; })) e.push('Tampilkan setidaknya satu menu header.');
@@ -323,6 +327,7 @@ window.PECI_NAV = (function(){
       r.addEventListener('drop', function(e){ e.preventDefault(); if (!dragFrom || dragFrom.list !== r.dataset.list) return; var l = listOf(r.dataset.list), x = l.splice(dragFrom.i, 1)[0]; l.splice(+r.dataset.i, 0, x); dragFrom = null; draw(); });
     });
     on('#dn-url', 'input', function(e){ D.donate.url = e.target.value.trim(); e.target.classList.toggle('is-err', !/^https:\/\/\S+\.\S+/.test(D.donate.url)); softRefresh(); });
+    for(const key of ['cs','copies'])on('#mail-'+key,'input',e=>{D.footer[key]=e.target.value.trim();softRefresh()});
     on('#ft-addr', 'input', function(e){ D.footer.address = e.target.value; softRefresh(); });
     m.querySelectorAll('[data-so]').forEach(function(i){ i.addEventListener('input', function(){ var s = D.footer.social.filter(function(x){ return x.key === i.dataset.so; })[0]; s.url = i.value.trim(); i.classList.toggle('is-err', !!s.url && !/^https:\/\/\S+\.\S+/.test(s.url)); softRefresh(); }); });
     m.querySelectorAll('[data-lu]').forEach(function(i){ i.addEventListener('input', function(){ var s = D.footer.legal.filter(function(x){ return x.key === i.dataset.lu; })[0]; s.url = i.value.trim(); i.classList.toggle('is-err', !!s.url && !/^(https:\/\/\S+\.\S+|[a-z0-9-]+\.html(#[\w-]+)?)$/.test(s.url)); softRefresh(); }); });

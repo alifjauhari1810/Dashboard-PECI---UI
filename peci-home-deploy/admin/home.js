@@ -1,7 +1,7 @@
 /* Halaman Home (layout A, kanvas 3 kolom): outline kiri, preview halaman di tengah, editor section kanan.
    Klik section di outline atau di preview untuk memilih. Field yang difokus menyorot elemennya di preview, dan sebaliknya.
    Diisi di sini: Hero (4 slide), Highlight otomatis, Tentang PECI, kartu Topik.
-   Dikunci (dari modul lain): Capaian (Angka Kunci, Layer Peta, Mitra & Footer).
+   Dikunci (dari modul lain): Fakta Program (Angka Kunci, Layer Peta, Mitra & Footer).
    Seed = teks website saat ini (index.html). Teks EN masih draf. Draf terpisah dari versi terbit. */
 window.PECI_HOME = (function(){
   'use strict';
@@ -9,7 +9,7 @@ window.PECI_HOME = (function(){
   var KEY = 'peci-admin-home-v2', FEAT = 'home', MOD = 'Home', NEWS_N = 4;
   var LIM = {title:60, lead:140, btn:40, ph:110, p1:320, p2:400, card:60, alt:120};
   var A, db, W, sec = 'hero', sel = 0, card = 0, lang = 'id', state = 'normal', demoFail = false, dirty = false, err = '', q = '', restoreNav = null;
-  var SECS = [['hero', 'Hero', 'image'], ['kabar', 'Highlight', 'doc'], ['profil', 'Tentang PECI', 'info'], ['capaian', 'Capaian', 'hash'], ['topik', 'Topik', 'layers']];
+  var SECS = [['hero', 'Hero', 'image'], ['kabar', 'Highlight', 'doc'], ['profil', 'Tentang PECI', 'info'], ['capaian', 'Fakta Program', 'hash'], ['topik', 'Topik', 'layers']];
   var TOPIC = {wildlife:'Wildlife', habitat:'Habitat', community:'Community', livelihood:'Livelihood'};
 
   function seed(){
@@ -45,9 +45,9 @@ window.PECI_HOME = (function(){
 
 
   var HEADS = {
-    kabar:[['label', 'Label', 40, 'Highlight', 'Highlights'], ['title', 'Judul', 80, 'Cerita dan capaian dari lanskap Peusangan', 'Stories and achievements from the Peusangan landscape'], ['btn', 'Tombol ke semua berita', 30, 'Semua berita', 'All news']],
+    kabar:[['label', 'Label', 40, 'Highlight', 'Highlights'], ['title', 'Judul', 80, 'Lanskap Peusangan dalam angka', 'Peusangan in numbers'], ['btn', 'Tombol ke semua berita', 30, 'Semua berita', 'All news']],
     profil:[['label', 'Label', 40, 'Tentang PECI', 'About PECI'], ['donate', 'Tombol donasi', 30, 'Donasi', 'Donate'], ['btn', 'Tombol kedua', 30, 'Informasi lebih lanjut', 'Learn more']],
-    capaian:[['label', 'Label', 40, 'Capaian', 'Achievements'], ['title', 'Judul', 80, 'Cerita dan capaian dari lanskap Peusangan', 'Stories and achievements from the Peusangan landscape'], ['btn', 'Tombol peta', 30, 'Lihat peta interaktif', 'View interactive map'],
+    capaian:[['label', 'Label', 40, 'Fakta Program', 'Program Facts'], ['title', 'Judul', 80, 'Lanskap Peusangan dalam angka', 'Peusangan in numbers'], ['btn', 'Tombol peta', 30, 'Lihat peta interaktif', 'View interactive map'],
       ['cap', 'Keterangan peta', 300, 'Batas desa dampingan PECI di Koridor Peusangan, Aceh. Pilih kabupaten untuk memperbesar areanya, klik desa untuk detail. Sumber batas desa tertera di detail tiap desa. Kawasan hutan: SIGAP Kemenhut, 2026.', 'Boundaries of PECI partner villages in the Peusangan Corridor, Aceh. Choose a regency to zoom in, click a village for details. Village boundary sources are listed in each village detail. Forest areas: SIGAP Kemenhut, 2026.'], ['mitra', 'Label mitra', 30, 'Didukung oleh', 'Supported by']],
     topik:[['label', 'Label', 40, 'Topik', 'Topics'], ['title', 'Judul', 80, 'Cara kami menjaga Koridor Peusangan', 'How we protect the Peusangan Corridor'], ['btn', 'Tombol kartu', 30, 'Jelajahi topik', 'Explore topic']]};
   var HSEL = {label:'.section-label span:last-child', title:'.section-title', cap:'.peta-caption', mitra:'.mitra .label'};

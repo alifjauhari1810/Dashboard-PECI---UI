@@ -75,6 +75,7 @@
   var first = location.hash.slice(1);
   if (!topic(first)){ first = TOPICS.filter(function(t){ return of(t.k).length; })[0]; first = first ? first.k : 'wildlife'; }
   if(home)panel();else pick(first);
+  if(window.PI_NO_MAPBOX||!window.mapboxgl||(window.PI_DATA_ERROR&&!layers.length))return fail();
   if(!layers.length){
     stateEl.textContent=EN?'No layers available.':'Belum ada layer yang tersedia.';
     return;
@@ -82,12 +83,12 @@
 
   /* ---------- map ---------- */
   function fail(){
-    if(home){stateEl.textContent=EN?'Map unavailable. Please reload.':'Peta gagal dimuat. Silakan muat ulang.';return}
+    if(home||EN){stateEl.textContent=EN?'Map unavailable. ':'Peta gagal dimuat. ';const retry=document.createElement('button');retry.className='btn';retry.textContent=EN?'Retry':'Coba lagi';retry.onclick=()=>location.reload();stateEl.append(retry);return}
     stateEl.className = 'pi-state err';
     stateEl.innerHTML = '<strong>Peta belum bisa dimuat.</strong><span>Periksa koneksi internet, lalu muat ulang halaman.</span><button type="button" class="btn btn-dark">MUAT ULANG</button>';
     stateEl.querySelector('button').addEventListener('click', function(){ location.reload(); });
   }
-  if (window.PI_NO_MAPBOX || !window.mapboxgl){ fail(); return; }
+
 
   function bbox(){
     var b=[180,90,-180,-90];

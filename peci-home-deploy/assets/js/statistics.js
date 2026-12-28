@@ -33,6 +33,7 @@ window.PeciStats=(()=>{
   function landscape(){
     const layer=JSON.parse(localStorage.getItem('peci-admin-layer-v2')||'null')?.items.find(x=>x.id==='aoi');
     const live=layer?.pending?layer.pub:layer;
+    if(!layer?.file&&(!layer||layer.sample))return 57172; // demo fallback only
     if(layer?.status!=='published'||live?.access!=='public')return null;
     const a=live.area;
     return a?.official!=null&&a.official!==''?Number(a.official):a?.calculated??null;

@@ -14,8 +14,8 @@
     ],
     /* Spec 4: area per commodity (ha). TODO: dummy; total 900 ha > realisasi 400 ha, confirm the scope with the client. */
     crops: [
-      {type:'donut', size:12, label:'Luas per komoditas', source:SRC, year:'2026',
-       context:'Kopi dan kakao memberi hasil, sementara pohon seperti durian dan kemiri menjaga tutupan lahan.',
+      {type:'cropbars', headline:false, size:12, label:'Luas per komoditas', source:SRC, year:'2026',
+       context:window.PECI_LANG==='en'?'Plots can support multiple crops. Do not sum these areas.':'Satu lahan dapat ditanami beberapa komoditas. Luas tiap komoditas tidak dapat dijumlahkan sebagai luas lahan unik.',
        data:{unit:'ha', wholeWord:'lahan', share:true, countLabel:'komoditas', items:[
          {label:'Kopi', value:320, icon:'kopi'}, {label:'Kakao', value:240, icon:'kakao'}, {label:'Durian', value:150, icon:'durian'},
          {label:'Kemiri', value:110, icon:'kemiri'}, {label:'Pinang', value:80, icon:'pinang'}]}}
@@ -45,6 +45,7 @@
     const data=dataset.active;
     main.className=seeds.className='farm-panel';
     if(!data?.rows?.length){main.textContent=seeds.textContent=t('Data belum tersedia.','Data unavailable.');return;}
+    if(dataset.sample)make(main,'p',t('Contoh sebagian lahan peserta. Cakupannya berbeda dari realisasi program.','Sample participant plots. Coverage differs from program totals.'));
     make(main,'p',data.period+' · '+data.source,'farm-source');
     const names=en?['Planting zone','Tenure basis','Land condition','Land inventory','Ownership']:['Zona tanam','Dasar penguasaan','Kondisi lahan','Inventarisasi','Kepemilikan'];
     const filters=make(main,'div',null,'farm-filters');

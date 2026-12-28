@@ -411,6 +411,7 @@
     syncRoles(); renderRoleItems();
     var ok = entry && canItem(mod ? base : path, entry.group);
     renderNav(ok ? (mod && !INDEX[path] ? base : path) : null);
+    if(PeciMobile.render(path,ok)){++renderToken;return}
     if (mod && ok){ mod.render(sub, helpers); if (focus) setTimeout(function(){ var h = main.querySelector('.page-title'); if (h) h.focus({preventScroll:true}); }, 400); }
     else if (!entry) notFound(focus);
     else if (!ok) denied(entry, focus);

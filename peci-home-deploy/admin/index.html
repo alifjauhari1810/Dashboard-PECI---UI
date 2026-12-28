@@ -8,33 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=r114">
-<style>
-/* Desktop only: below 1024px the dashboard is covered by one screen that sends the admin to a laptop or computer */
-.desk-only{display:none;}
-@media (max-width:1023px){
-  .desk-only{display:flex;position:fixed;inset:0;width:100vw;box-sizing:border-box;z-index:10000;flex-direction:column;justify-content:center;gap:16px;padding:32px 28px;background:#F3F3F3;color:#1A1A1A;font-family:"Open Sans",system-ui,sans-serif;overflow:auto;}
-  body > *:not(.desk-only):not(script){display:none !important;}
-  html,body{min-width:0 !important;width:100% !important;overflow:hidden;}
-  .desk-only img{width:48px;height:auto;margin-bottom:8px;}
-  .desk-only h1{font-size:24px;line-height:30px;font-weight:600;max-width:420px;}
-  .desk-only p{font-size:15px;line-height:23px;color:#6B6B6B;max-width:420px;}
-  .desk-only .dk-url{font-size:13px;color:#1A1A1A;background:#fff;border:1px solid #E5E5E5;border-radius:6px;padding:10px 12px;word-break:break-all;max-width:420px;}
-  .desk-only a{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:6px;background:#007932;color:#fff;font-size:14px;font-weight:600;text-decoration:none;}
-}
-</style>
+<link rel="stylesheet" href="admin.css?v=batch8">
 <link rel="stylesheet" href="analytics.css?v=6">
+<link rel="stylesheet" href="mobile.css?v=batch8">
 </head>
 <body>
-<div class="desk-only" role="alertdialog" aria-labelledby="dk-t" aria-describedby="dk-d">
-  <img src="../assets/wwf-logo.svg" alt="WWF">
-  <h1 id="dk-t">Buka Admin PECI di laptop atau komputer</h1>
-  <p id="dk-d">Dashboard ini dibuat untuk layar lebar (minimal 1024 px) supaya tabel, form, dan peta bisa dikelola dengan aman. Buka alamat berikut dari perangkat desktop.</p>
-  <p class="dk-url" id="dk-url">peci/admin</p>
-  <a href="../index.html">Kembali ke website</a>
-</div>
-<script>document.getElementById('dk-url').textContent = location.origin + location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');</script>
-
 <!-- LOGIN (F-AUT-01, F-AUT-02, F-AUT-03) -->
 <main id="login" class="login" hidden>
   <div class="login-col">
@@ -85,6 +63,7 @@
   </aside>
 
   <div class="main-col">
+    <div class="mobile-bar"><strong>PECI Admin</strong><button class="btn js-logout">Keluar</button><select id="mobile-route" aria-label="Menu Admin"></select><small>Mode baca · Gunakan komputer untuk mengubah data, mengimpor dan menerbitkan.</small></div>
     <header class="topbar">
       <nav aria-label="Breadcrumb"><ol id="crumbs" class="crumbs"></ol></nav>
       <div class="topbar-right">
@@ -125,33 +104,34 @@
 <script src="samples-more.js?v=6"></script>
 <script src="taxonomy.js"></script>
 <script src="analytics.js?v=6"></script>
-<script src="ringkasan.js?v=batch6"></script>
+<script src="ringkasan.js?v=batch8"></script>
 <script src="berita.js?v=batch6"></script>
 <script src="../assets/js/gallery-data.js?v=batch3"></script>
 <script src="gallery.js?v=batch3"></script>
 <script src="../assets/js/docs-data.js?v=batch3"></script>
-<script src="knowledge.js?v=batch3"></script>
+<script src="knowledge.js?v=batch8"></script>
 <script src="../assets/js/courses-data.js?v=batch3"></script>
 <script src="hero-editor.js?v=batch6"></script>
 <script src="elearning.js?v=batch6"></script>
-<script src="../assets/js/statistics.js?v=batch5"></script>
-<script src="dataset.js?v=batch5"></script>
+<script src="../assets/js/statistics.js?v=batch8"></script>
+<script src="dataset.js?v=batch8"></script>
 <script src="angka.js?v=batch5"></script>
-<script src="katalog.js?v=batch5"></script>
+<script src="katalog.js?v=batch8"></script>
 <script src="pakan.js?v=batch5"></script>
 <script src="teknologi.js?v=batch5"></script>
-<script src="../assets/js/gis.js?v=batch4"></script>
-<script src="layer.js?v=batch7"></script>
+<script src="../assets/js/gis.js?v=batch8"></script>
+<script src="layer.js?v=batch8"></script>
 <script src="master.js?v=batch3"></script>
-<script src="home.js?v=batch6"></script>
+<script src="home.js?v=batch8"></script>
 <script src="profil.js?v=batch6"></script>
 <script src="faq.js?v=r3nd"></script>
-<script src="contact.js?v=r6nd"></script>
-<script src="topik.js?v=batch6"></script>
+<script src="contact.js?v=batch8"></script>
+<script src="topik.js?v=batch8"></script>
 <script src="log.js?v=r2nd"></script>
-<script src="navigasi.js?v=batch6"></script>
+<script src="navigasi.js?v=batch8"></script>
 <script src="../assets/js/role.js?v=batch3"></script>
 <script src="pengguna.js?v=r3"></script>
-<script src="admin.js?v=batch6"></script>
+<script src="mobile.js?v=batch8"></script>
+<script src="admin.js?v=batch8"></script>
 </body>
 </html>
