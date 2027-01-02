@@ -39,12 +39,19 @@ window.PeciStats=(()=>{
     return a?.official!=null&&a.official!==''?Number(a.official):a?.calculated??null;
   }
   function seed(){
-    const rows=[['L01',2.5,'Zona A','Kategori A','Baik','Kategori A','Milik sendiri','Kopi',120],
-      ['L02',1.2,'Zona B','Kategori B','Baik','Kategori B','Sewa','Kakao',80],
-      ['L03',0.8,'Zona A','Kategori A','Sedang','Kategori A','Milik sendiri','Durian',40],
-      ['L04',1.5,'Zona B','Kategori A','Baik','Kategori B','Milik sendiri','Kopi',90],
-      ['L05',2,'Zona A','Kategori B','Sedang','Kategori A','Sewa','Kemiri',60],
-      ['L06',1,'Zona B','Kategori A','Baik','Kategori A','Milik sendiri','Kakao',50]];
+    // DR-013: synthetic plots reproduce the original ten seedling categories.
+    const rows=[
+      ['L01',70,'Zona A','Kategori A','Baik','Kategori A','Milik sendiri','Kopi Robusta',9800],
+      ['L02',60,'Zona B','Kategori B','Baik','Kategori B','Sewa','Kopi Arabica',7600],
+      ['L03',50,'Zona A','Kategori A','Sedang','Kategori A','Milik sendiri','Kakao',6200],
+      ['L04',45,'Zona B','Kategori A','Baik','Kategori B','Milik sendiri','Durian',5100],
+      ['L05',40,'Zona A','Kategori B','Sedang','Kategori A','Sewa','Alpokat',4300],
+      ['L06',35,'Zona B','Kategori A','Baik','Kategori A','Milik sendiri','Kemiri',4000],
+      ['L07',30,'Zona A','Kategori B','Baik','Kategori B','Sewa','Jeruk Sayur',3500],
+      ['L08',25,'Zona B','Kategori A','Baik','Kategori B','Sewa','Jeruk Nipis',3150],
+      ['L09',19,'Zona A','Kategori A','Sedang','Kategori A','Milik sendiri','Petai Papan',2600],
+      ['L10',12,'Zona B','Kategori B','Baik','Kategori B','Milik sendiri','Lamtaro',2000]
+    ];
     return {sample:true,active:{rows,source:'Tim PECI · Data contoh',period:'2026',notes:'',by:'Admin 2',at:1796436000000},history:[]};
   }
   return {today,age,farms,landscape,seed};
