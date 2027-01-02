@@ -12,16 +12,57 @@
 <link rel="stylesheet" href="assets/css/topic.css?v=20261224a">
 <link rel="stylesheet" href="assets/css/mobile.css?v=14">
 <style>
-.farm-panel{width:100%;min-width:0}
-.farm-filters,.farm-summary,.farm-groups{display:flex;gap:24px;flex-wrap:wrap;margin:24px 0}
+.farm-details{margin-top:20px}
+.farm-details summary{color:var(--topic);font-weight:600;cursor:pointer}
+.farm-details[open] summary{margin-bottom:16px}
+.farm-results{margin-top:16px}
+.farm-results:empty{display:none}
+.t-livelihood .fact-grid,.t-livelihood .f-card,.t-livelihood .t-lead > *{min-width:0}
+.t-livelihood .v-statrow{grid-template-columns:repeat(4,minmax(0,1fr))}
+.t-livelihood .v-statrow .v-big{font-size:clamp(40px,5vw,76px);overflow-wrap:anywhere}
+.t-livelihood .v-statrow-ctx{height:auto;display:block}
+.t-livelihood .v-cols-name,.t-livelihood .v-share-legend span{overflow-wrap:anywhere}
+.t-livelihood .v-cols{overflow-x:auto;padding-bottom:4px}
+.t-livelihood .v-cols > li{min-width:84px}
+.t-livelihood .v-cols-name{line-height:1.3}
+.t-livelihood .v-prog-pct{display:none}
+.t-livelihood .v-cols-pct{font-size:clamp(44px,4.5vw,72px)}
+.t-livelihood .v-cols-pct small{font-size:.45em}
+.t-livelihood .v-cols-bar{padding-inline:6px}
+.t-livelihood .v-cols-all ol{column-width:200px}
+.t-livelihood .v-share .v-donut-fig{width:min(400px,42%)}
+.t-livelihood .v-share{gap:clamp(24px,5vw,72px)}
+@media(max-width:1200px){
+  .t-livelihood .v-cols-name{min-height:3em}
+  .t-livelihood .v-statrow-col{padding-inline:14px}
+  .t-livelihood .v-share .v-donut-mid b{font-size:56px}
+}
+@media(max-width:900px){
+  .t-livelihood .v-statrow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
+  .t-livelihood .v-statrow-col:nth-child(odd){border:0;padding-left:0}
+  .t-livelihood .t-next{flex-direction:column;align-items:start;padding:28px}
+  .t-livelihood .v-share{flex-direction:column;align-items:stretch}
+  .t-livelihood .v-share .v-donut-fig{align-self:center;width:300px}
+  .t-livelihood .v-share .v-share-legend{flex:auto}
+  .t-livelihood .f-columns .v-cols-unit{position:static;margin-top:8px}
+}
+@media(max-width:560px){
+  .t-livelihood .f-card{padding:20px}
+  .t-livelihood .v-share-legend li:has(.v-share-ico){grid-template-columns:32px 1fr auto 40px;gap:8px}
+  .t-livelihood .v-share-legend .v-share-ico{width:32px;height:32px}
+  .t-livelihood .v-share-legend b{font-size:24px}
+  .t-livelihood .v-share-legend span,.t-livelihood .v-share-legend em{font-size:12px}
+  .t-livelihood .v-statrow .v-big span{display:block;margin:6px 0 0}
+  .t-livelihood .v-statrow-ctx{font-size:13px;line-height:1.5}
+  .t-livelihood .v-cols-all ol{columns:1}
+}
+.farm-filters,.farm-groups{display:flex;gap:24px;flex-wrap:wrap;margin:24px 0}
 .farm-filters{align-items:end}
 .farm-filters fieldset{border:0;margin:0;padding:0;min-width:0}
-.farm-filters legend,.farm-source,.farm-summary span{font-size:14px;font-weight:600}
+.farm-filters legend,.farm-source{font-size:14px;font-weight:600}
 .farm-filters .chip{padding:9px 14px;border:1px solid #ccc;border-radius:24px;margin:6px 5px 0 0;background:white;color:#222;cursor:pointer}
 .farm-filters .chip[aria-pressed=true]{background:var(--topic,#812990);color:white}
 .farm-reset{background:none;border:0;text-decoration:underline;cursor:pointer;padding:10px 0}
-.farm-summary>div{flex:1 1 160px;border-top:2px solid var(--topic,#812990);padding:12px 0}
-.farm-summary strong{display:block;font-size:34px}
 .farm-block{flex:1 1 42%;min-width:min(100%,320px);padding:12px 0}
 .farm-block h3{font-size:19px;margin:0 0 12px}
 .farm-block table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
@@ -164,14 +205,14 @@
   <div class="wrap">
     <section class="t-section" aria-labelledby="h-petani">
       <div class="section-head">
-        <h2 class="section-title" id="h-petani">Profil lahan agroforestri</h2>
+        <h2 class="section-title" id="h-petani">Siapa yang menanam?</h2>
       </div>
       <div class="fact-grid" data-facts="farmers"></div>
     </section>
 
     <section class="t-section" aria-labelledby="h-bibit">
       <div class="section-head">
-        <h2 class="section-title" id="h-bibit">Ketersediaan bibit</h2>
+        <h2 class="section-title" id="h-bibit">Bibit apa yang paling banyak?</h2>
       </div>
       <div class="fact-grid" data-facts="seedlings"></div>
     </section>
@@ -240,7 +281,7 @@
 
 <script src="assets/js/i18n.js?v=batch8"></script>
 <script src="admin/samples-more.js?v=6"></script>
-<script src="assets/js/statistics.js?v=batch8"></script>
+<script src="assets/js/statistics.js?v=dr013"></script>
 <script src="assets/js/cms.js?v=batch8"></script>
 <script src="assets/js/site.js?v=batch6"></script>
 <script src="assets/js/role.js?v=20261223zzw"></script>
@@ -249,6 +290,6 @@
 <script src="assets/js/commodity-icons.js?v=20261223zzw"></script>
 <script src="assets/js/facts.js?v=batch8"></script>
 <script src="assets/js/topic.js?v=20261223zzw"></script>
-<script src="assets/js/livelihood.js?v=batch8"></script>
+<script src="assets/js/livelihood.js?v=dr013"></script>
 </body>
 </html>
